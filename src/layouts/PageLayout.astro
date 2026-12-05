@@ -1,7 +1,7 @@
 ---
 import { Wordmark } from '~/components';
 import BaseLayout from './BaseLayout.astro';
-import { getCountryList } from '~/sanity/queries';
+import { getCountryList } from '~/lib/content';
 
 type meta = {
   title?: string;
@@ -66,7 +66,7 @@ const currentPath = Astro.url.pathname;
                 transition:name="desktop-nav"
               >
                 {countries.map((country) => {
-                  const isActive = currentPath === `/country/${country.slug}`;
+                  const isActive = currentPath === `/country/${country.id}`;
                   return (
                     <a
                       class={`text-xs font-semibold uppercase tracking-wider rounded-full px-2.5 py-1 transition-all duration-300 backdrop-blur-sm ${
@@ -74,12 +74,12 @@ const currentPath = Astro.url.pathname;
                           ? 'bg-secondary text-black'
                           : 'bg-white/10 hover:bg-white/20 text-white'
                       }`}
-                      href={`/country/${country.slug}`}
-                      aria-label={`View all posts in ${country.name}`}
+                      href={`/country/${country.id}`}
+                      aria-label={`View all posts in ${country.data.name}`}
                       aria-current={isActive ? 'page' : undefined}
-                      transition:name={`country_list_${country._id}`}
+                      transition:name={`country_list_${country.data.id}`}
                     >
-                      {country.name}
+                      {country.data.name}
                     </a>
                   );
                 })}
@@ -135,7 +135,7 @@ const currentPath = Astro.url.pathname;
         <div class="container pt-16 pb-8">
           <div class="flex flex-col gap-2">
             {countries.map((country) => {
-              const isActive = currentPath === `/country/${country.slug}`;
+              const isActive = currentPath === `/country/${country.id}`;
               return (
                 <a
                   class={`text-xs font-semibold uppercase tracking-wider rounded-full px-4 py-3 transition-all duration-300 text-center ${
@@ -143,12 +143,12 @@ const currentPath = Astro.url.pathname;
                       ? 'bg-secondary text-black'
                       : 'bg-current/20 hover:bg-current/30 text-white'
                   }`}
-                  href={`/country/${country.slug}`}
-                  aria-label={`View all posts in ${country.name}`}
+                  href={`/country/${country.id}`}
+                  aria-label={`View all posts in ${country.data.name}`}
                   aria-current={isActive ? 'page' : undefined}
-                  transition:name={`country_list_${country._id}`}
+                  transition:name={`country_list_${country.data.id}`}
                 >
-                  {country.name}
+                  {country.data.name}
                 </a>
               );
             })}

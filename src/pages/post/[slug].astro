@@ -1,60 +1,63 @@
 ---
-import imageUrlBuilder from '@sanity/image-url';
-import type { SanityImageSource } from '@sanity/image-url';
-import { getPosts } from '~/sanity/queries';
-import { sanityClient } from 'sanity:client';
+import { decodeSlug } from 'emdash';
+import { toPlainText } from 'astro-portabletext';
+import { Image } from 'emdash/ui';
+import { getPost } from '~/lib/content';
 import { CountryShape, Credits, PortableText, PostTeaser } from '~/components';
 import PageLayout from '~/layouts/PageLayout.astro';
 
-const imageBuilder = imageUrlBuilder(sanityClient).format('webp');
+const slug = decodeSlug(Astro.params.slug);
+const result = slug ? await getPost(slug) : null;
+if (!result) return Astro.rewrite('/404');
 
-const sizes = [256, 360, 440, 529, 625, 729, 841, 961, 1024];
+const { post, locations, country, morePosts } = result;
+const { id, title, main_image: mainImage, summary, body } = post.data;
+const credits = post.data.bylines ?? [];
+const summaryText = toPlainText(summary ?? []);
+const pageUrl = new URL(`/post/${post.id}`, Astro.site).href;
 
-// @TODO: Refactor to use `astro-sanity-picture`.
-function urlFor(source: SanityImageSource, size: number): string {
-  return imageBuilder.image(source).width(size).height(size).url();
-}
+// Absolute URL of the stored (square, 2048px) original for social cards.
+const storageKey = mainImage?.meta?.storageKey as string | undefined;
+const imageUrl = mainImage
+  ? new URL(
+      (storageKey && Astro.locals.emdash?.getPublicMediaUrl?.(storageKey)) ||
+        mainImage.src ||
+        `/_emdash/api/media/file/${mainImage.id}`,
+      Astro.site,
+    ).href
+  : undefined;
 
-export async function getStaticPaths() {
-  const posts = await getPosts();
-  return posts.map((posts) => ({
-    params: { slug: posts.slug },
-    props: posts,
-  }));
-}
-
-const post = Astro.props as Post;
-
-const author = post?.credits?.find((credit) => credit.type === 'author');
+const author = credits.find((c) => (c.roleLabel ?? 'Author').startsWith('Author'))?.byline;
+const datePublished = (post.data.publishedAt ?? post.data.createdAt).toISOString();
+const dateModified = post.data.updatedAt.toISOString();
 const schema = {
   '@context': 'https://schema.org',
   '@type': 'BlogPosting',
-  mainEntityOfPage: `https://manhole.design/posts/${post.slug}`,
-  headline: post.title,
-  name: post.title,
-  description: post.summaryHTML,
-  datePublished: post._createdAt.substring(0, 10),
-  ...(post._updatedAt &&
-    post._createdAt !== post._createdAt && {
-      dateModified: post._updatedAt.substring(0, 10),
-    }),
+  mainEntityOfPage: pageUrl,
+  headline: title,
+  name: title,
+  description: summaryText,
+  datePublished: datePublished.substring(0, 10),
+  ...(dateModified !== datePublished && {
+    dateModified: dateModified.substring(0, 10),
+  }),
   ...(author && {
     author: {
       '@type': 'Person',
-      name: author?.person?.fullName,
-      url: author?.person?.website,
+      name: author.displayName,
+      url: author.websiteUrl ?? undefined,
     },
   }),
-  ...(post.mainImage && {
+  ...(imageUrl && {
     image: {
       '@type': 'ImageObject',
-      '@id': urlFor(post.mainImage, 1000),
-      url: urlFor(post.mainImage, 1000),
-      height: '1000',
-      width: '1000',
+      '@id': imageUrl,
+      url: imageUrl,
+      height: String(mainImage?.height ?? ''),
+      width: String(mainImage?.width ?? ''),
     },
   }),
-  url: `https://manhole.design/posts/${post.slug}`,
+  url: pageUrl,
   isPartOf: {
     '@type': 'Blog',
     '@id': 'https://manhole.gallery/',
@@ -66,45 +69,39 @@ const schema = {
     },
   },
 };
-
-const country = post?.locations?.find(
-  (location) => location.type === 'country'
-) as Country;
 ---
 
 <PageLayout
   meta={{
-    title: `${post.title} | Manhole Gallery`,
-    description: post?.metaDescription,
-    image:
-      post.mainImage &&
-      imageBuilder.image(post.mainImage).width(1600).height(900).url(),
+    title: `${title} | Manhole Gallery`,
+    description: summaryText,
+    image: imageUrl,
   }}
 >
   <article
     class="container mb-20 lg:mb-24"
-    transition:name={`post-article-${post._id}`}
+    transition:name={`post-article-${id}`}
   >
     <div class="mx-auto">
       <div class="mb-12 grid gap-12 lg:grid-cols-2 lg:items-start">
         <div class="order-2 lg:order-1">
           {
-            post?.mainImage && (
+            mainImage && (
               <figure
                 class="relative overflow-hidden bg-surface shadow-xl"
-                transition:name={`post-image-${post._id}`}
+                transition:name={`post-image-${id}`}
+                {...post.edit.main_image}
               >
-                <img
-                  alt={post.mainImage?.alt || post.title}
-                  title={post.mainImage?.alt || post.title}
+                <Image
+                  image={mainImage}
+                  alt={mainImage.alt || title}
+                  title={mainImage.alt || title}
                   class="aspect-square w-full object-cover"
-                  srcset={sizes
-                    .map((size) => `${urlFor(post.mainImage, size)} ${size}w`)
-                    .join(', ')}
                   sizes="(max-width: 1023px) 100vw, 50vw"
-                  src={urlFor(post.mainImage, 1024)}
-                  width="1024"
-                  height="1024"
+                  width={1024}
+                  height={1024}
+                  formats={['webp']}
+                  priority
                 />
               </figure>
             )
@@ -113,33 +110,33 @@ const country = post?.locations?.find(
 
         <div class="order-1 space-y-8 lg:order-2 lg:sticky lg:top-24">
           {
-            post?.locations?.length > 0 && (
+            locations.length > 0 && (
               <div class="flex flex-wrap items-center gap-2">
-                {country && country?.countryCode && (
+                {country?.data.country_code && (
                   <CountryShape
-                    countryCode={country.countryCode}
+                    countryCode={country.data.country_code}
                     size="xs"
-                    transition:name={`country_${country._id}`}
+                    transition:name={`country_${country.data.id}`}
                   />
                 )}
 
-                {post?.locations && (
+                {(
                   <div
                     class="flex flex-wrap items-center gap-2"
-                    transition:name={`post-locations-${post._id}`}
+                    transition:name={`post-locations-${id}`}
                   >
                     <span class="sr-only">Locations:</span>
-                    {post.locations.map((location) =>
-                      location.type === 'country' ? (
+                    {locations.map((location) =>
+                      location.data.kind === 'country' ? (
                         <a
-                          href={`/country/${location.slug}`}
+                          href={`/country/${location.id}`}
                           class="text-xs font-semibold uppercase tracking-wider rounded-full px-2.5 py-1 transition-all duration-300 backdrop-blur-sm bg-current/20 hover:bg-current/30 text-white"
                         >
-                          {location.name}
+                          {location.data.name}
                         </a>
                       ) : (
                         <span class="text-xs font-semibold uppercase tracking-wider text-current/70">
-                          {location.name}
+                          {location.data.name}
                         </span>
                       )
                     )}
@@ -149,18 +146,22 @@ const country = post?.locations?.find(
             )
           }
 
-          <h1 class="type-h1 mb-6" transition:name={`post-title-${post._id}`}>
-            {post.title}
+          <h1
+            class="type-h1 mb-6"
+            transition:name={`post-title-${id}`}
+            {...post.edit.title}
+          >
+            {title}
           </h1>
 
           {
-            (post?.body || post?.summary) && (
+            (body?.length || summary?.length) && (
               <div
                 class="prose prose-lg max-w-none text-current/80 prose-headings:font-bold prose-headings:text-current prose-a:link-reverse prose-strong:text-current"
-                transition:name={`post-description-${post._id}`}
+                transition:name={`post-description-${id}`}
               >
                 <PortableText
-                  value={post.body || post.summary}
+                  value={body?.length ? body : summary}
                   components={{}}
                 />
               </div>
@@ -168,10 +169,10 @@ const country = post?.locations?.find(
           }
 
           {
-            post?.credits && post.credits.length > 0 && (
+            credits.length > 0 && (
               <Credits
-                credits={post.credits}
-                transition:name={`post-credits-${post._id}`}
+                credits={credits}
+                transition:name={`post-credits-${id}`}
               />
             )
           }
@@ -181,7 +182,7 @@ const country = post?.locations?.find(
   </article>
 
   {
-    post?.morePosts && post?.morePosts?.length > 0 && (
+    morePosts.length > 0 && (
       <section class="mb-20 lg:mb-24" transition:name="more-posts-section">
         <div class="container mb-6">
           <h2 class="type-h4 mb-2" transition:name="more-posts-title">
@@ -195,7 +196,7 @@ const country = post?.locations?.find(
           </p>
         </div>
         <div class="gallery-grid w-full" transition:name="more-posts-grid">
-          {post.morePosts.map((post) => (
+          {morePosts.map((post) => (
             <PostTeaser
               imageSizes="(max-width: 474px) 100vw, (max-width: 1023px) 50vw, 20.625rem"
               lazy

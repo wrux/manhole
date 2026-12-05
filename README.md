@@ -1,39 +1,38 @@
 # 🕳️ Website for Manhole · Gallery
 
-Simple site built with AstroJS to experiment with the Astro v3 features and the View Transitions API.
+An image gallery of manhole covers from around the world, built with [Astro](https://astro.build) and the [EmDash](https://github.com/emdash-cms/emdash) CMS.
 
 Feel free to fork this project or take code as you please.
 
 ## 🧞 Commands
 
-This project was built using the [bun](https://bun.sh/) JavaScript runtime.
+Requires Node.js 24 (see `.node-version`). All commands are run from the root of the project:
 
-All commands are run from the root of the project, from a terminal:
+| Command                  | Action                                                      |
+| :----------------------- | :---------------------------------------------------------- |
+| `npm install`            | Installs dependencies                                       |
+| `npm run dev`            | Starts the dev server at `localhost:4321`                   |
+| `npm run build`          | Builds the server to `./dist/`                              |
+| `npm start`              | Runs the built server                                       |
+| `npm run typecheck`      | Type-checks the project with `astro check`                  |
 
-| Command                   | Action                                           |
-| :------------------------ | :----------------------------------------------- |
-| `bun run install`         | Installs dependencies                            |
-| `bun run dev`             | Starts local dev server at `localhost:4321`      |
-| `bun run build`           | Build your production site to `./dist/`          |
-| `bun run preview`         | Preview your build locally, before deploying     |
-| `bun run astro ...`       | Run CLI commands like `astro add`, `astro check` |
-| `bun run astro -- --help` | Get help using the Astro CLI                     |
+The CMS admin lives at `/_emdash/admin`. In development,
+`/_emdash/api/setup/dev-bypass?content=0&redirect=/_emdash/admin` signs you in as a local admin.
 
-## 🚀 Project Structure
+## 🗄️ Content
 
-Inside of your Astro project, you'll see the following folders and files:
+EmDash stores schema and content in a database (SQLite at `./data.db` locally) and media in `./uploads`.
+Neither is committed.
 
+- `seed/seed.json` — the schema (posts, locations, the post ↔ location relation). Applied automatically to a fresh database.
+- `seed/content.json` — the schema plus every post, location and credit exported from the old Sanity dataset.
+- `src/lib/content.ts` — the queries the pages use.
+
+### Importing the content into a fresh database
+
+```bash
+npm run migrate:seed    # apply seed/content.json and download images
+npm run migrate:dates   # restore the original publish dates
 ```
-/
-├── public/
-├── src/
-│   └── pages/
-│       └── index.astro
-└── package.json
-```
 
-Astro looks for `.astro` or `.md` files in the `src/pages/` directory. Each page is exposed as a route based on its file name.
-
-There's nothing special about `src/components/`, but that's where we like to put any Astro/React/Vue/Svelte/Preact components.
-
-Any static assets, like images, can be placed in the `public/` directory.
+`npm run migrate:export` regenerates `seed/content.json` from Sanity, for as long as the Sanity dataset exists.

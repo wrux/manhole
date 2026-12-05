@@ -1,9 +1,22 @@
 ---
+import type { ContentBylineCredit } from 'emdash';
+
 export type Props = {
-  credits: Array<Credit>;
+  credits: ContentBylineCredit[];
 };
 
-const { credits, ...props } = Astro.props;
+const { credits: bylineCredits, ...props } = Astro.props;
+
+// Role labels are "Author", "Photo" or "Edit", optionally followed by ": note".
+const credits = bylineCredits.map(({ byline, roleLabel }) => {
+  const [role = 'Author', ...note] = (roleLabel ?? '').split(':');
+  return {
+    type: role.trim().toLowerCase() || 'author',
+    note: note.join(':').trim() || undefined,
+    name: byline.displayName,
+    website: byline.websiteUrl,
+  };
+});
 ---
 
 <div {...props} class="space-y-3">
@@ -69,21 +82,21 @@ const { credits, ...props } = Astro.props;
           </span>
           <div class="flex-1">
             <p class="type-sm">
-              {credit?.person?.website ? (
+              {credit.website ? (
                 <a
-                  href={credit?.person?.website}
+                  href={credit.website}
                   class="link-reverse"
                   target="_blank"
                   rel="noreferrer"
                 >
-                  {credit?.person?.fullName}
+                  {credit.name}
                   <span class="sr-only">(opens in new tab)</span>
                 </a>
               ) : (
-                <span>{credit?.person?.fullName}</span>
+                <span>{credit.name}</span>
               )}
             </p>
-            {credit?.note && (
+            {credit.note && (
               <p class="type-sm text-current/60 mt-1">{credit.note}</p>
             )}
           </div>

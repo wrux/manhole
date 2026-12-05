@@ -1,0 +1,3395 @@
+{
+  "$schema": "https://emdashcms.com/seed.schema.json",
+  "version": "1",
+  "meta": {
+    "name": "Manhole Gallery",
+    "description": "The Pavement Chronicles. An image gallery of manhole covers from around the world. (migrated from Sanity)",
+    "author": "Callum Bonnyman"
+  },
+  "settings": {
+    "title": "Manhole Gallery",
+    "tagline": "The Pavement Chronicles",
+    "url": "https://manhole.gallery"
+  },
+  "relations": [
+    {
+      "slug": "post_locations",
+      "parentCollection": "posts",
+      "childCollection": "locations",
+      "parentLabel": "Posts",
+      "parentLabelSingular": "Post",
+      "childLabel": "Locations",
+      "childLabelSingular": "Location"
+    }
+  ],
+  "collections": [
+    {
+      "slug": "locations",
+      "label": "Locations",
+      "labelSingular": "Location",
+      "description": "Countries and cities that posts are tagged with. Countries get their own page.",
+      "icon": "globe",
+      "sortOrder": 2,
+      "titleField": "name",
+      "urlPattern": "/country/{slug}",
+      "supports": [
+        "drafts",
+        "revisions"
+      ],
+      "fields": [
+        {
+          "slug": "name",
+          "label": "Name",
+          "type": "string",
+          "required": true,
+          "searchable": true
+        },
+        {
+          "slug": "name_localised",
+          "label": "Name Localised",
+          "type": "string"
+        },
+        {
+          "slug": "kind",
+          "label": "Type",
+          "type": "select",
+          "required": true,
+          "defaultValue": "city",
+          "indexed": true,
+          "validation": {
+            "options": [
+              "country",
+              "city"
+            ]
+          }
+        },
+        {
+          "slug": "country_code",
+          "label": "Country Code",
+          "type": "string",
+          "validation": {
+            "minLength": 2,
+            "maxLength": 2
+          }
+        },
+        {
+          "slug": "emoji",
+          "label": "Flag Emoji",
+          "type": "string"
+        },
+        {
+          "slug": "posts",
+          "label": "Posts",
+          "type": "reference",
+          "validation": {
+            "relation": "post_locations"
+          }
+        }
+      ]
+    },
+    {
+      "slug": "posts",
+      "label": "Posts",
+      "labelSingular": "Post",
+      "description": "Manhole cover posts shown in the gallery.",
+      "icon": "camera",
+      "sortOrder": 1,
+      "urlPattern": "/post/{slug}",
+      "supports": [
+        "drafts",
+        "revisions",
+        "search",
+        "seo"
+      ],
+      "fields": [
+        {
+          "slug": "title",
+          "label": "Title",
+          "type": "string",
+          "required": true,
+          "searchable": true
+        },
+        {
+          "slug": "title_localised",
+          "label": "Title Localised",
+          "type": "string"
+        },
+        {
+          "slug": "main_image",
+          "label": "Main Image",
+          "type": "image",
+          "required": true
+        },
+        {
+          "slug": "summary",
+          "label": "Summary",
+          "type": "portableText",
+          "required": true,
+          "searchable": true
+        },
+        {
+          "slug": "body",
+          "label": "Body",
+          "type": "portableText",
+          "searchable": true
+        },
+        {
+          "slug": "locations",
+          "label": "Locations",
+          "type": "reference",
+          "validation": {
+            "relation": "post_locations"
+          }
+        },
+        {
+          "slug": "gallery",
+          "label": "Gallery",
+          "type": "repeater",
+          "validation": {
+            "subFields": [
+              {
+                "slug": "image",
+                "label": "Image",
+                "type": "image",
+                "required": true
+              },
+              {
+                "slug": "caption",
+                "label": "Caption",
+                "type": "string"
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "bylines": [
+    {
+      "id": "4482b6ac-c8d4-469e-a8fd-a5c877350b8b",
+      "slug": "callum-bonnyman",
+      "displayName": "Callum Bonnyman",
+      "websiteUrl": "https://callum.co.uk"
+    },
+    {
+      "id": "a4680c51-bf71-4a37-88c2-d312d9c5ebd6",
+      "slug": "john-smith",
+      "displayName": "John Smith",
+      "websiteUrl": "https://wrux.com"
+    }
+  ],
+  "content": {
+    "locations": [
+      {
+        "id": "45af6b4b-a1d8-4650-8a71-1a819242e518",
+        "slug": "sapporo",
+        "status": "published",
+        "data": {
+          "name": "Sapporo",
+          "name_localised": "札幌市",
+          "kind": "city"
+        }
+      },
+      {
+        "id": "247895a9-7f60-448f-b779-b72a694ab8f5",
+        "slug": "japan",
+        "status": "published",
+        "data": {
+          "name": "Japan",
+          "name_localised": "日本",
+          "kind": "country",
+          "country_code": "JP",
+          "emoji": "🇯🇵"
+        }
+      },
+      {
+        "id": "f3f5065c-a040-4367-969a-a1fbec381d04",
+        "slug": "nepal",
+        "status": "published",
+        "data": {
+          "name": "Nepal",
+          "name_localised": "नेपाल",
+          "kind": "country",
+          "country_code": "NP",
+          "emoji": "🇳🇵"
+        }
+      },
+      {
+        "id": "fcd7ea31-6e5e-4db0-8b3a-170e78a7f5eb",
+        "slug": "kathmandu",
+        "status": "published",
+        "data": {
+          "name": "Kathmandu",
+          "kind": "city"
+        }
+      },
+      {
+        "id": "56043146-6627-40a7-9324-2d2f59bcc924",
+        "slug": "nagoya",
+        "status": "published",
+        "data": {
+          "name": "Nagoya",
+          "kind": "city"
+        }
+      },
+      {
+        "id": "57449486-8bac-4379-915d-d21e2cd3fe20",
+        "slug": "kobe",
+        "status": "published",
+        "data": {
+          "name": "Kobe",
+          "name_localised": "神戸",
+          "kind": "city"
+        }
+      },
+      {
+        "id": "4db50dd9-b2eb-4bda-b1bb-1906da7e8cde",
+        "slug": "nara",
+        "status": "published",
+        "data": {
+          "name": "Nara",
+          "kind": "city"
+        }
+      },
+      {
+        "id": "35931528-c8f8-4ca3-9743-69c75463c99c",
+        "slug": "china",
+        "status": "published",
+        "data": {
+          "name": "China",
+          "name_localised": "中国",
+          "kind": "country",
+          "country_code": "CN",
+          "emoji": "🇨🇳"
+        }
+      },
+      {
+        "id": "7e2b6ade-c96e-4911-9e46-ccf4bf546877",
+        "slug": "changchun",
+        "status": "published",
+        "data": {
+          "name": "Changchun",
+          "kind": "city"
+        }
+      },
+      {
+        "id": "769d63fc-1974-4313-9ec0-df6193580f9f",
+        "slug": "osaka",
+        "status": "published",
+        "data": {
+          "name": "Osaka",
+          "kind": "city"
+        }
+      },
+      {
+        "id": "07ea974d-0c19-41e5-b82d-c4c85e4f0a61",
+        "slug": "dandong",
+        "status": "published",
+        "data": {
+          "name": "Dandong",
+          "kind": "city"
+        }
+      },
+      {
+        "id": "a3b47f83-0a4c-4ee6-a211-6b75af79a207",
+        "slug": "taiwan",
+        "status": "published",
+        "data": {
+          "name": "Taiwan",
+          "name_localised": "台灣",
+          "kind": "country",
+          "country_code": "TW",
+          "emoji": "🇹🇼"
+        }
+      },
+      {
+        "id": "e4ad414f-d21c-4bc4-b78a-455233e6c1b6",
+        "slug": "kamakura",
+        "status": "published",
+        "data": {
+          "name": "Kamakura",
+          "name_localised": "鎌倉",
+          "kind": "city"
+        }
+      },
+      {
+        "id": "c54543f9-5b68-4871-9c31-ed9cb2bf7b0e",
+        "slug": "taipei",
+        "status": "published",
+        "data": {
+          "name": "Taipei",
+          "name_localised": "臺北",
+          "kind": "city"
+        }
+      },
+      {
+        "id": "52dde61e-8f91-43d2-a196-7ea694d8d16d",
+        "slug": "nagano",
+        "status": "published",
+        "data": {
+          "name": "Nagano",
+          "kind": "city"
+        }
+      },
+      {
+        "id": "d63f6782-3406-44ba-a043-e1897c2a0cf5",
+        "slug": "yamanouchi",
+        "status": "published",
+        "data": {
+          "name": "Yamanouchi",
+          "kind": "city"
+        }
+      },
+      {
+        "id": "dd143ee3-46a1-437e-8012-18326d93bbf9",
+        "slug": "tainan",
+        "status": "published",
+        "data": {
+          "name": "Tainan",
+          "kind": "city"
+        }
+      },
+      {
+        "id": "0ef69c7b-8410-43c5-8d63-f75230aa5735",
+        "slug": "russia",
+        "status": "published",
+        "data": {
+          "name": "Russia",
+          "name_localised": "Россия",
+          "kind": "country",
+          "country_code": "RU",
+          "emoji": "🇷🇺"
+        }
+      },
+      {
+        "id": "41da934f-203a-41d3-90b2-1b4f8e968442",
+        "slug": "moscow",
+        "status": "published",
+        "data": {
+          "name": "Moscow",
+          "kind": "city"
+        }
+      },
+      {
+        "id": "579b6a94-9d9c-43c8-bcae-c4a65e0d85a7",
+        "slug": "fukuoka",
+        "status": "published",
+        "data": {
+          "name": "Fukuoka",
+          "kind": "city"
+        }
+      },
+      {
+        "id": "e5a1c925-69c7-47b9-8815-5cbf6ce935d8",
+        "slug": "matsumoto",
+        "status": "published",
+        "data": {
+          "name": "Matsumoto",
+          "kind": "city"
+        }
+      },
+      {
+        "id": "6c8b9713-6184-40b6-a71d-024dec2262c6",
+        "slug": "kanazawa",
+        "status": "published",
+        "data": {
+          "name": "Kanazawa",
+          "kind": "city"
+        }
+      },
+      {
+        "id": "56404f76-79cd-4084-b9d8-2a063a9a6913",
+        "slug": "otaru",
+        "status": "published",
+        "data": {
+          "name": "Otaru",
+          "name_localised": "小樽",
+          "kind": "city"
+        }
+      },
+      {
+        "id": "5bf581d4-89bf-43ab-bb9a-1fa9ab31bc41",
+        "slug": "taoyuan",
+        "status": "published",
+        "data": {
+          "name": "Taoyuan",
+          "kind": "city"
+        }
+      },
+      {
+        "id": "9381be2a-8fa4-45e1-99e1-922428265ac2",
+        "slug": "nagasaki",
+        "status": "published",
+        "data": {
+          "name": "Nagasaki",
+          "name_localised": "長崎",
+          "kind": "city"
+        }
+      },
+      {
+        "id": "10909a1c-ebe4-4a1e-88e7-fa52248e7c38",
+        "slug": "south-korea",
+        "status": "published",
+        "data": {
+          "name": "South Korea",
+          "name_localised": "대한민국",
+          "kind": "country",
+          "country_code": "KR",
+          "emoji": "🇰🇷"
+        }
+      },
+      {
+        "id": "d04b2e6b-16ba-4064-94aa-680e6b3cfb5d",
+        "slug": "seoul",
+        "status": "published",
+        "data": {
+          "name": "Seoul",
+          "name_localised": "서울",
+          "kind": "city"
+        }
+      },
+      {
+        "id": "c59f5bf9-ead6-4316-a366-412cc3c0b3b3",
+        "slug": "thailand",
+        "status": "published",
+        "data": {
+          "name": "Thailand",
+          "name_localised": "ประเทศไทย",
+          "kind": "country",
+          "country_code": "TH",
+          "emoji": "🇹🇭"
+        }
+      },
+      {
+        "id": "18bf74ef-1a76-4f69-bcf6-e8992f2ae109",
+        "slug": "pattaya",
+        "status": "published",
+        "data": {
+          "name": "Pattaya",
+          "name_localised": "พัทยา",
+          "kind": "city"
+        }
+      },
+      {
+        "id": "43c8da99-5993-48d1-8ee8-4576dd633f69",
+        "slug": "yokohama",
+        "status": "published",
+        "data": {
+          "name": "Yokohama",
+          "name_localised": "横浜",
+          "kind": "city"
+        }
+      },
+      {
+        "id": "fb2abb65-8f2e-4921-af7e-b187e9af0601",
+        "slug": "yuigahama",
+        "status": "published",
+        "data": {
+          "name": "Yuigahama",
+          "name_localised": "由比ヶ浜",
+          "kind": "city"
+        }
+      },
+      {
+        "id": "6131bced-0a71-4a59-b4a7-70a5a25a2605",
+        "slug": "germany",
+        "status": "published",
+        "data": {
+          "name": "Germany",
+          "name_localised": "Deutschland",
+          "kind": "country",
+          "country_code": "DE",
+          "emoji": "🇩🇪"
+        }
+      },
+      {
+        "id": "1fd7f734-9da4-40e1-88cd-18d97c4cd92a",
+        "slug": "berlin",
+        "status": "published",
+        "data": {
+          "name": "Berlin",
+          "kind": "city"
+        }
+      },
+      {
+        "id": "cf72f594-c61f-43d9-82a9-0eb740759d16",
+        "slug": "tokyo",
+        "status": "published",
+        "data": {
+          "name": "Tokyo",
+          "name_localised": "東京",
+          "kind": "city"
+        }
+      },
+      {
+        "id": "588301bc-65e3-4e2e-8031-b5fb0b443d70",
+        "slug": "iruma",
+        "status": "published",
+        "data": {
+          "name": "Iruma",
+          "name_localised": "入間",
+          "kind": "city"
+        }
+      },
+      {
+        "id": "46ff5ac7-a053-4289-a585-63705668bae2",
+        "slug": "kaohsiung",
+        "status": "published",
+        "data": {
+          "name": "Kaohsiung",
+          "name_localised": "高雄",
+          "kind": "city"
+        }
+      },
+      {
+        "id": "a76fed6f-869e-4230-ab40-c496589dbd71",
+        "slug": "chiang-mai",
+        "status": "published",
+        "data": {
+          "name": "Chiang Mai",
+          "name_localised": "เชียงใหม่",
+          "kind": "city"
+        }
+      }
+    ],
+    "posts": [
+      {
+        "id": "60ec7e87-7ee1-4f80-ba7e-8e405a126e75",
+        "slug": "kathmandu-swastika-manhole",
+        "status": "published",
+        "data": {
+          "title": "Kathmandu Swastika Manhole",
+          "main_image": {
+            "$media": {
+              "url": "https://cdn.sanity.io/images/mjww87j1/production/1b00d4b2f1a9f884f7246af3da8afd106d8c4cb2-3024x4032.jpg?rect=0%2C524%2C3024%2C3024&w=2048&h=2048&fm=jpg&q=90",
+              "alt": "Kathmandu Swastika Manhole",
+              "filename": "kathmandu-swastika-manhole.jpg"
+            }
+          },
+          "summary": [
+            {
+              "_key": "5c0346c107f8",
+              "_type": "block",
+              "children": [
+                {
+                  "_key": "8d9dc49fc9640",
+                  "_type": "span",
+                  "marks": [],
+                  "text": "The Kathmandu Swastika Manhole is a cultural symbol in Nepal with a swastika design, representing good fortune and reflecting the region's rich Hindu and Buddhist heritage."
+                }
+              ],
+              "markDefs": [],
+              "style": "normal"
+            }
+          ],
+          "locations": [
+            "$ref:f3f5065c-a040-4367-969a-a1fbec381d04",
+            "$ref:fcd7ea31-6e5e-4db0-8b3a-170e78a7f5eb"
+          ]
+        },
+        "bylines": [
+          {
+            "byline": "4482b6ac-c8d4-469e-a8fd-a5c877350b8b",
+            "roleLabel": "Author"
+          }
+        ]
+      },
+      {
+        "id": "a0198e5a-611e-4ef4-ba67-c28c58ddab67",
+        "slug": "nagoya-water-strider-aka-amenbo",
+        "status": "published",
+        "data": {
+          "title": "Nagoya City: The Water Strider AKA Amenbo",
+          "main_image": {
+            "$media": {
+              "url": "https://cdn.sanity.io/images/mjww87j1/production/7c5d29a97507c9064226d29cd70264fd041d4c4f-2725x3634.jpg?rect=18%2C463%2C2689%2C2689&w=2048&h=2048&fm=jpg&q=90",
+              "alt": "Nagoya City: The Water Strider AKA Amenbo",
+              "filename": "nagoya-water-strider-aka-amenbo.jpg"
+            }
+          },
+          "summary": [
+            {
+              "_key": "0b2615a275b3",
+              "_type": "block",
+              "children": [
+                {
+                  "_key": "0eb8050285970",
+                  "_type": "span",
+                  "marks": [],
+                  "text": "Amenbo is a dialectal term used in Nagoya, Japan, to refer to a type of manhole cover. These covers are often intricately designed and serve as a unique symbol of Nagoya's local culture and pride. The connection between \"amenbo\" and Nagoya exemplifies how even mundane urban elements can become meaningful representations of a city's identity."
+                }
+              ],
+              "markDefs": [],
+              "style": "normal"
+            }
+          ],
+          "locations": [
+            "$ref:247895a9-7f60-448f-b779-b72a694ab8f5",
+            "$ref:56043146-6627-40a7-9324-2d2f59bcc924"
+          ]
+        },
+        "bylines": [
+          {
+            "byline": "4482b6ac-c8d4-469e-a8fd-a5c877350b8b",
+            "roleLabel": "Author"
+          }
+        ]
+      },
+      {
+        "id": "fa233f0c-b53b-4a97-9464-b56e374123a6",
+        "slug": "kobe-city",
+        "status": "published",
+        "data": {
+          "title": "Kobe City",
+          "main_image": {
+            "$media": {
+              "url": "https://cdn.sanity.io/images/mjww87j1/production/db542375fd49a463fc5419b8440883ef2836db21-3024x4032.jpg?rect=128%2C944%2C2816%2C2816&w=2048&h=2048&fm=jpg&q=90",
+              "alt": "Kobe City",
+              "filename": "kobe-city.jpg"
+            }
+          },
+          "summary": [
+            {
+              "_key": "c54a17a3e8e0",
+              "_type": "block",
+              "children": [
+                {
+                  "_key": "4dcb565df4c80",
+                  "_type": "span",
+                  "marks": [],
+                  "text": "Kobe City, located in Hyogo Prefecture, Japan, is a dynamic and culturally rich port city. It's renowned for its scenic beauty, including the picturesque Rokko Mountains and waterfront views. Kobe is celebrated for its diverse culinary scene, notably Kobe beef, and its cosmopolitan atmosphere. "
+                }
+              ],
+              "markDefs": [],
+              "style": "normal"
+            },
+            {
+              "_key": "b4b995f5f237",
+              "_type": "block",
+              "children": [
+                {
+                  "_key": "c1e3ad52b453",
+                  "_type": "span",
+                  "marks": [],
+                  "text": "The city is also known for its resilience, having recovered from the devastating 1995 Great Hanshin Earthquake. Kobe embodies a unique blend of tradition and modernity, making it a vibrant and attractive destination."
+                }
+              ],
+              "markDefs": [],
+              "style": "normal"
+            }
+          ],
+          "locations": [
+            "$ref:247895a9-7f60-448f-b779-b72a694ab8f5",
+            "$ref:57449486-8bac-4379-915d-d21e2cd3fe20"
+          ]
+        },
+        "bylines": [
+          {
+            "byline": "4482b6ac-c8d4-469e-a8fd-a5c877350b8b",
+            "roleLabel": "Author"
+          }
+        ]
+      },
+      {
+        "id": "e88456ac-86b2-4324-9896-d36e2ad74359",
+        "slug": "nara-the-deer-city",
+        "status": "published",
+        "data": {
+          "title": "Nara: The deer city",
+          "main_image": {
+            "$media": {
+              "url": "https://cdn.sanity.io/images/mjww87j1/production/c84aadf84c3be63fe0e80eeab6b9ca419e5e63b0-3024x4032.jpg?rect=40%2C929%2C2816%2C2816&w=2048&h=2048&fm=jpg&q=90",
+              "alt": "Nara: The deer city",
+              "filename": "nara-the-deer-city.jpg"
+            }
+          },
+          "summary": [
+            {
+              "_key": "14d24e75696f",
+              "_type": "block",
+              "children": [
+                {
+                  "_key": "a892afa01f080",
+                  "_type": "span",
+                  "marks": [],
+                  "text": "Nara's manhole covers feature a distinctive design showcasing deer, which are considered sacred in the city and symbolise its cultural heritage. These covers celebrate Nara's unique connection with these animals, which freely roam in Nara Park and are protected and revered by the locals. "
+                }
+              ],
+              "markDefs": [],
+              "style": "normal"
+            }
+          ],
+          "body": [
+            {
+              "_key": "cc61c5501d42",
+              "_type": "block",
+              "children": [
+                {
+                  "_key": "36683147ce4e",
+                  "_type": "span",
+                  "marks": [],
+                  "text": "Nara's manhole covers feature a distinctive design showcasing deer, which are considered sacred in the city and symbolise its cultural heritage. These covers celebrate Nara's unique connection with these animals, which freely roam in Nara Park and are protected and revered by the locals. "
+                }
+              ],
+              "markDefs": [],
+              "style": "normal"
+            },
+            {
+              "_key": "d0aa406d70e2",
+              "_type": "block",
+              "children": [
+                {
+                  "_key": "ca2feb4f1124",
+                  "_type": "span",
+                  "marks": [],
+                  "text": "Nara, a city in Japan, holds profound historical significance as the country's first permanent capital (710-784 AD). It's renowned for its cultural heritage, including ancient temples like Todai-ji with the Great Buddha statue."
+                }
+              ],
+              "markDefs": [],
+              "style": "normal"
+            },
+            {
+              "_key": "cdec6bdcda1a",
+              "_type": "block",
+              "children": [
+                {
+                  "_key": "9b2cb5f5baf8",
+                  "_type": "span",
+                  "marks": [],
+                  "text": "Nara Park features free-roaming deer, considered sacred and symbolic of the city. Nara's preservation of traditional Japanese architecture and its status as a UNESCO World Heritage Site make it a captivating destination for tourists and a glimpse into Japan's rich past."
+                }
+              ],
+              "markDefs": [],
+              "style": "normal"
+            }
+          ],
+          "locations": [
+            "$ref:247895a9-7f60-448f-b779-b72a694ab8f5",
+            "$ref:4db50dd9-b2eb-4bda-b1bb-1906da7e8cde"
+          ]
+        },
+        "bylines": [
+          {
+            "byline": "4482b6ac-c8d4-469e-a8fd-a5c877350b8b",
+            "roleLabel": "Author"
+          }
+        ]
+      },
+      {
+        "id": "04759e69-8445-4300-ab0b-8e1305cc4cc2",
+        "slug": "changchun-jilin-china",
+        "status": "published",
+        "data": {
+          "title": "Changchun: The Capital of Jilin, China",
+          "main_image": {
+            "$media": {
+              "url": "https://cdn.sanity.io/images/mjww87j1/production/dd33351e1538358f120c86c7ece4378ce32d47a5-3024x4032.jpg?rect=183%2C1196%2C2668%2C2668&w=2048&h=2048&fm=jpg&q=90",
+              "alt": "Changchun: The Capital of Jilin, China",
+              "filename": "changchun-jilin-china.jpg"
+            }
+          },
+          "summary": [
+            {
+              "_key": "4737b6f88f73",
+              "_type": "block",
+              "children": [
+                {
+                  "_key": "ee136e57e036",
+                  "_type": "span",
+                  "marks": [],
+                  "text": "Changchun is a vibrant city located in northeastern China, known for its rich history and modern development. It serves as the capital of Jilin Province. The city also boasts beautiful parks, cultural attractions, and a distinctive blend of Manchu and Han Chinese heritage. "
+                }
+              ],
+              "markDefs": [],
+              "style": "normal"
+            }
+          ],
+          "locations": [
+            "$ref:35931528-c8f8-4ca3-9743-69c75463c99c",
+            "$ref:7e2b6ade-c96e-4911-9e46-ccf4bf546877"
+          ]
+        },
+        "bylines": [
+          {
+            "byline": "4482b6ac-c8d4-469e-a8fd-a5c877350b8b",
+            "roleLabel": "Author"
+          }
+        ]
+      },
+      {
+        "id": "00f9580d-9531-4e54-90e3-dfe2f701e94f",
+        "slug": "osaka-fire-department",
+        "status": "published",
+        "data": {
+          "title": "Osaka Fire Department",
+          "main_image": {
+            "$media": {
+              "url": "https://cdn.sanity.io/images/mjww87j1/production/83e4dca948bf274df906f492876e8704151309d2-3024x4032.jpg?rect=0%2C598%2C3024%2C3024&w=2048&h=2048&fm=jpg&q=90",
+              "alt": "Osaka Fire Department",
+              "filename": "osaka-fire-department.jpg"
+            }
+          },
+          "summary": [
+            {
+              "_key": "bac54750eaff",
+              "_type": "block",
+              "children": [
+                {
+                  "_key": "4c54719452c80",
+                  "_type": "span",
+                  "marks": [],
+                  "text": "The Osaka Fire Department manhole cover design is a distinctive and meaningful representation of the department's role and heritage. "
+                }
+              ],
+              "markDefs": [],
+              "style": "normal"
+            }
+          ],
+          "locations": [
+            "$ref:247895a9-7f60-448f-b779-b72a694ab8f5",
+            "$ref:769d63fc-1974-4313-9ec0-df6193580f9f"
+          ]
+        },
+        "bylines": [
+          {
+            "byline": "4482b6ac-c8d4-469e-a8fd-a5c877350b8b",
+            "roleLabel": "Author"
+          }
+        ]
+      },
+      {
+        "id": "5dbf038c-4765-47c9-b7cc-3e5a710848d3",
+        "slug": "dandong-gateway-north-korea",
+        "status": "published",
+        "data": {
+          "title": "Dandong: The Gateway to North Korea",
+          "main_image": {
+            "$media": {
+              "url": "https://cdn.sanity.io/images/mjww87j1/production/eeb2271c86233d7da1902d8561bb38fcc01b1316-3024x4032.jpg?rect=0%2C702%2C3024%2C3024&w=2048&h=2048&fm=jpg&q=90",
+              "alt": "Dandong: The Gateway to North Korea",
+              "filename": "dandong-gateway-north-korea.jpg"
+            }
+          },
+          "summary": [
+            {
+              "_key": "9a374a7f09ef",
+              "_type": "block",
+              "children": [
+                {
+                  "_key": "5124c6dba04a0",
+                  "_type": "span",
+                  "marks": [],
+                  "text": "Dandong is a city in northeastern China, located on the border with North Korea. It is known for its strategic location as a major gateway for trade and cultural exchange between China and North Korea. "
+                }
+              ],
+              "markDefs": [],
+              "style": "normal"
+            },
+            {
+              "_key": "de84e96abd9f",
+              "_type": "block",
+              "children": [
+                {
+                  "_key": "e2e571fb571f",
+                  "_type": "span",
+                  "marks": [],
+                  "text": "Dandong is famous for its stunning views of the Yalu River and the North Korean city of Sinuiju on the opposite bank. The city also offers historical attractions like the Broken Bridge, which was partially destroyed during the Korean War. "
+                }
+              ],
+              "markDefs": [],
+              "style": "normal"
+            }
+          ],
+          "locations": [
+            "$ref:35931528-c8f8-4ca3-9743-69c75463c99c",
+            "$ref:07ea974d-0c19-41e5-b82d-c4c85e4f0a61"
+          ]
+        },
+        "bylines": [
+          {
+            "byline": "4482b6ac-c8d4-469e-a8fd-a5c877350b8b",
+            "roleLabel": "Author"
+          }
+        ]
+      },
+      {
+        "id": "8d47854a-3e39-4de6-a6ac-c381a4045a18",
+        "slug": "generic-kamakura-design",
+        "status": "published",
+        "data": {
+          "title": "Generic Kamakura Design",
+          "main_image": {
+            "$media": {
+              "url": "https://cdn.sanity.io/images/mjww87j1/production/e07367bcf3d34ea910dc1264b19a0714c0f56420-3024x4032.jpg?rect=405%2C810%2C2243%2C2243&w=2048&h=2048&fm=jpg&q=90",
+              "alt": "Generic Kamakura Design",
+              "filename": "generic-kamakura-design.jpg"
+            }
+          },
+          "summary": [
+            {
+              "_key": "7a1149b12993",
+              "_type": "block",
+              "children": [
+                {
+                  "_key": "d5ae732f05c0",
+                  "_type": "span",
+                  "marks": [],
+                  "text": "Generic manhole cover design from Kamakura prefecture in Japan."
+                }
+              ],
+              "markDefs": [],
+              "style": "normal"
+            }
+          ],
+          "locations": [
+            "$ref:247895a9-7f60-448f-b779-b72a694ab8f5",
+            "$ref:e4ad414f-d21c-4bc4-b78a-455233e6c1b6"
+          ]
+        },
+        "bylines": [
+          {
+            "byline": "4482b6ac-c8d4-469e-a8fd-a5c877350b8b",
+            "roleLabel": "Author"
+          }
+        ]
+      },
+      {
+        "id": "c583aab1-c47e-44c7-a0de-a5ccd5c6b5fc",
+        "slug": "siong-san-rahoe-night-market",
+        "status": "published",
+        "data": {
+          "title": "Siong San design at Rahoe Night Market",
+          "main_image": {
+            "$media": {
+              "url": "https://cdn.sanity.io/images/mjww87j1/production/d01879a8b76001ff026752f9c21bbe01cb1ccd63-3024x4032.jpg?rect=119%2C1274%2C2461%2C2461&w=2048&h=2048&fm=jpg&q=90",
+              "alt": "Siong San design at Rahoe Night Market",
+              "filename": "siong-san-rahoe-night-market.jpg"
+            }
+          },
+          "summary": [
+            {
+              "_key": "5ff37b6da503",
+              "_type": "block",
+              "children": [
+                {
+                  "_key": "0f3f7a9142ad",
+                  "_type": "span",
+                  "marks": [],
+                  "text": "One of the 24 custom painted manhole cover designs of Taipei. "
+                }
+              ],
+              "markDefs": [],
+              "style": "normal"
+            }
+          ],
+          "locations": [
+            "$ref:a3b47f83-0a4c-4ee6-a211-6b75af79a207",
+            "$ref:c54543f9-5b68-4871-9c31-ed9cb2bf7b0e"
+          ]
+        },
+        "bylines": [
+          {
+            "byline": "4482b6ac-c8d4-469e-a8fd-a5c877350b8b",
+            "roleLabel": "Author"
+          }
+        ]
+      },
+      {
+        "id": "e67fff09-dbe0-41cf-ab60-09c884484ccc",
+        "slug": "apple-manhole-cover-nagano",
+        "status": "published",
+        "data": {
+          "title": "Apple manhole cover in Nagano",
+          "main_image": {
+            "$media": {
+              "url": "https://cdn.sanity.io/images/mjww87j1/production/737c12cdd2ddf491cb61ec65459f5beb08eff740-3024x4032.jpg?rect=10%2C904%2C2757%2C2757&w=2048&h=2048&fm=jpg&q=90",
+              "alt": "Apple manhole cover in Nagano",
+              "filename": "apple-manhole-cover-nagano.jpg"
+            }
+          },
+          "summary": [
+            {
+              "_key": "4a6d57e71fa4",
+              "_type": "block",
+              "children": [
+                {
+                  "_key": "939a0ffb38ea0",
+                  "_type": "span",
+                  "marks": [],
+                  "text": "Nagano, a prefecture in Japan, is renowned for its high-quality apple production. The region's crisp and flavorful apples, particularly the Shinano Sweet and Fuji varieties, are highly sought after both domestically and internationally. "
+                }
+              ],
+              "markDefs": [],
+              "style": "normal"
+            },
+            {
+              "_key": "d334c57a8b7e",
+              "_type": "block",
+              "children": [
+                {
+                  "_key": "25857dd202b4",
+                  "_type": "span",
+                  "marks": [],
+                  "text": "Nagano's cool climate and fertile soil contribute to the cultivation of these delicious fruits. Visitors to Nagano can enjoy apple picking experiences and savor a wide range of apple-based products, making it a popular destination for apple enthusiasts."
+                }
+              ],
+              "markDefs": [],
+              "style": "normal"
+            }
+          ],
+          "locations": [
+            "$ref:247895a9-7f60-448f-b779-b72a694ab8f5",
+            "$ref:52dde61e-8f91-43d2-a196-7ea694d8d16d"
+          ]
+        },
+        "bylines": [
+          {
+            "byline": "4482b6ac-c8d4-469e-a8fd-a5c877350b8b",
+            "roleLabel": "Author"
+          }
+        ]
+      },
+      {
+        "id": "b56f3ebc-5e0e-4840-926c-c6807ee6b0ac",
+        "slug": "apples-birds-yamanouchi",
+        "status": "published",
+        "data": {
+          "title": "Apples and Birds Representing Yamanouchi",
+          "main_image": {
+            "$media": {
+              "url": "https://cdn.sanity.io/images/mjww87j1/production/0b6b447a2b180f3737d829c838c97dd24673d686-3024x4032.jpg?rect=138%2C795%2C2886%2C2886&w=2048&h=2048&fm=jpg&q=90",
+              "alt": "Apples and Birds Representing Yamanouchi",
+              "filename": "apples-birds-yamanouchi.jpg"
+            }
+          },
+          "summary": [
+            {
+              "_key": "8d78698b1d97",
+              "_type": "block",
+              "children": [
+                {
+                  "_key": "aed3b86570f10",
+                  "_type": "span",
+                  "marks": [],
+                  "text": "Yamanouchi is a picturesque town located in Nagano Prefecture, Japan. It is renowned for its stunning natural beauty, hot springs, and its famous resident, the Japanese macaque or snow monkey. "
+                }
+              ],
+              "markDefs": [],
+              "style": "normal"
+            },
+            {
+              "_key": "e965f598a46d",
+              "_type": "block",
+              "children": [
+                {
+                  "_key": "ae168f6ef784",
+                  "_type": "span",
+                  "marks": [],
+                  "text": "Yamanouchi is home to the Jigokudani Monkey Park, where visitors can observe these snow monkeys enjoying hot baths in the winter months. The town also offers access to the nearby Shiga Kogen ski resort, making it a popular destination for both nature lovers and winter sports enthusiasts. "
+                }
+              ],
+              "markDefs": [],
+              "style": "normal"
+            }
+          ],
+          "locations": [
+            "$ref:247895a9-7f60-448f-b779-b72a694ab8f5",
+            "$ref:d63f6782-3406-44ba-a043-e1897c2a0cf5"
+          ]
+        },
+        "bylines": [
+          {
+            "byline": "4482b6ac-c8d4-469e-a8fd-a5c877350b8b",
+            "roleLabel": "Author"
+          }
+        ]
+      },
+      {
+        "id": "ba95619b-9a6e-4b64-989a-830f2d09e201",
+        "slug": "grey-treepie-bird-tainan",
+        "status": "published",
+        "data": {
+          "title": "Grey Treepie bird in Tainan",
+          "main_image": {
+            "$media": {
+              "url": "https://cdn.sanity.io/images/mjww87j1/production/d25f0c99d55adfd9f823f19b0ac3971628e4ff06-3024x4032.jpg?rect=119%2C835%2C2718%2C2718&w=2048&h=2048&fm=jpg&q=90",
+              "alt": "Grey Treepie bird in Tainan",
+              "filename": "grey-treepie-bird-tainan.jpg"
+            }
+          },
+          "summary": [
+            {
+              "_key": "eb917e7bcaf0",
+              "_type": "block",
+              "children": [
+                {
+                  "_key": "85c7ffceed520",
+                  "_type": "span",
+                  "marks": [],
+                  "text": "The Grey Treepie, also known as the Formosan Treepie, is a common bird in Tainan, Taiwan, found in parks and wooded areas. It's recognized by its gray plumage and black face, making it a notable sight for birdwatchers in the region."
+                }
+              ],
+              "markDefs": [],
+              "style": "normal"
+            }
+          ],
+          "locations": [
+            "$ref:a3b47f83-0a4c-4ee6-a211-6b75af79a207",
+            "$ref:dd143ee3-46a1-437e-8012-18326d93bbf9"
+          ]
+        },
+        "bylines": [
+          {
+            "byline": "4482b6ac-c8d4-469e-a8fd-a5c877350b8b",
+            "roleLabel": "Author"
+          }
+        ]
+      },
+      {
+        "id": "df815354-c456-4fc7-8279-cfefeff8ee6a",
+        "slug": "da-an--taipei",
+        "status": "published",
+        "data": {
+          "title": "Da'An District in Taipei",
+          "main_image": {
+            "$media": {
+              "url": "https://cdn.sanity.io/images/mjww87j1/production/cdfb6d211d20f1c84479d8f8be1ceed09e130e71-3024x4032.jpg?rect=0%2C504%2C3024%2C3024&w=2048&h=2048&fm=jpg&q=90",
+              "alt": "Da'An District in Taipei",
+              "filename": "da-an--taipei.jpg"
+            }
+          },
+          "summary": [
+            {
+              "_key": "d8bcadc390fe",
+              "_type": "block",
+              "children": [
+                {
+                  "_key": "22cef0bbaf940",
+                  "_type": "span",
+                  "marks": [],
+                  "text": "Da'an is a prominent district in Taipei, Taiwan, known for its vibrant urban atmosphere and diverse cultural offerings. It's renowned for Da'an Forest Park, a lush green oasis in the heart of the city, providing recreational spaces for locals and visitors alike. The district is also a hub for shopping, dining, and entertainment, with bustling streets like Zhongxiao East Road lined with shops and restaurants. Da'an is a blend of modernity and tradition, making it a lively and popular destination within Taipei."
+                }
+              ],
+              "markDefs": [],
+              "style": "normal"
+            }
+          ],
+          "locations": [
+            "$ref:a3b47f83-0a4c-4ee6-a211-6b75af79a207",
+            "$ref:c54543f9-5b68-4871-9c31-ed9cb2bf7b0e"
+          ]
+        },
+        "bylines": [
+          {
+            "byline": "4482b6ac-c8d4-469e-a8fd-a5c877350b8b",
+            "roleLabel": "Author"
+          }
+        ]
+      },
+      {
+        "id": "343bca2d-812c-4cd0-ac79-7fa433b05ee7",
+        "slug": "zaryadye-park-moscow",
+        "status": "published",
+        "data": {
+          "title": "Zaryadye Park in Moscow",
+          "main_image": {
+            "$media": {
+              "url": "https://cdn.sanity.io/images/mjww87j1/production/02f58a6633306847c8ba4c73644dac33eb0987f6-3024x4032.jpg?rect=0%2C791%2C3024%2C3024&w=2048&h=2048&fm=jpg&q=90",
+              "alt": "Zaryadye Park in Moscow",
+              "filename": "zaryadye-park-moscow.jpg"
+            }
+          },
+          "summary": [
+            {
+              "_key": "c872a49a4501",
+              "_type": "block",
+              "children": [
+                {
+                  "_key": "02120a03e6ef0",
+                  "_type": "span",
+                  "marks": [],
+                  "text": "Zaryadye Park is a remarkable urban park situated in the heart of Moscow, Russia. It stands out as a symbol of modern architecture and innovative urban planning. "
+                }
+              ],
+              "markDefs": [],
+              "style": "normal"
+            },
+            {
+              "_key": "9bf711d07cca",
+              "_type": "block",
+              "children": [
+                {
+                  "_key": "157c943abe88",
+                  "_type": "span",
+                  "marks": [],
+                  "text": "Visitors can enjoy panoramic views of iconic landmarks such as the Kremlin and St. Basil's Cathedral from the park's scenic viewpoints. "
+                }
+              ],
+              "markDefs": [],
+              "style": "normal"
+            }
+          ],
+          "locations": [
+            "$ref:0ef69c7b-8410-43c5-8d63-f75230aa5735",
+            "$ref:41da934f-203a-41d3-90b2-1b4f8e968442"
+          ]
+        },
+        "bylines": [
+          {
+            "byline": "4482b6ac-c8d4-469e-a8fd-a5c877350b8b",
+            "roleLabel": "Author"
+          }
+        ]
+      },
+      {
+        "id": "188cb8e7-d1f1-4de5-b8f3-1a711fd78693",
+        "slug": "abstract-design-fukuoka",
+        "status": "published",
+        "data": {
+          "title": "Abstract design in Fukuoka",
+          "main_image": {
+            "$media": {
+              "url": "https://cdn.sanity.io/images/mjww87j1/production/aa0450869f3fff78c1449760b1320bdf61583307-3024x4032.jpg?rect=0%2C642%2C3024%2C3024&w=2048&h=2048&fm=jpg&q=90",
+              "alt": "Abstract design in Fukuoka",
+              "filename": "abstract-design-fukuoka.jpg"
+            }
+          },
+          "summary": [
+            {
+              "_key": "9052d95103d5",
+              "_type": "block",
+              "children": [
+                {
+                  "_key": "e70fdb0c508c0",
+                  "_type": "span",
+                  "marks": [],
+                  "text": "Fukuoka is a vibrant city in southwestern Japan, known for its rich history, modern amenities, and unique cultural blend. It serves as the capital of Fukuoka Prefecture and is celebrated for its bustling Hakata district, famous for its yatai (street food stalls) offering delicious local dishes. "
+                }
+              ],
+              "markDefs": [],
+              "style": "normal"
+            },
+            {
+              "_key": "19a246eb3d06",
+              "_type": "block",
+              "children": [
+                {
+                  "_key": "d90ad34f0e49",
+                  "_type": "span",
+                  "marks": [],
+                  "text": "Fukuoka also boasts historic temples like Kushida Shrine and modern attractions such as Canal City Hakata. Its proximity to Asia has made it an international gateway, while its traditional festivals and warm hospitality reflect its deep-rooted Japanese heritage. Fukuoka is a dynamic city offering a harmonious blend of past and present."
+                }
+              ],
+              "markDefs": [],
+              "style": "normal"
+            }
+          ],
+          "locations": [
+            "$ref:247895a9-7f60-448f-b779-b72a694ab8f5",
+            "$ref:579b6a94-9d9c-43c8-bcae-c4a65e0d85a7"
+          ]
+        },
+        "bylines": [
+          {
+            "byline": "4482b6ac-c8d4-469e-a8fd-a5c877350b8b",
+            "roleLabel": "Author"
+          }
+        ]
+      },
+      {
+        "id": "94ccefb2-4fe4-44ff-af2f-d437b8a90e24",
+        "slug": "generic-taipei-design",
+        "status": "published",
+        "data": {
+          "title": "Generic Taipei Design",
+          "main_image": {
+            "$media": {
+              "url": "https://cdn.sanity.io/images/mjww87j1/production/9cad912c742b9f128a95d64509f88cc3871b6fcb-3024x4032.jpg?rect=0%2C712%2C3024%2C3024&w=2048&h=2048&fm=jpg&q=90",
+              "alt": "Generic Taipei Design",
+              "filename": "generic-taipei-design.jpg"
+            }
+          },
+          "summary": [
+            {
+              "_key": "e5ba95964847",
+              "_type": "block",
+              "children": [
+                {
+                  "_key": "00eae5c5c9c3",
+                  "_type": "span",
+                  "marks": [],
+                  "text": "The Generic manhole cover design seen all over Taipei"
+                }
+              ],
+              "markDefs": [],
+              "style": "normal"
+            }
+          ],
+          "locations": [
+            "$ref:a3b47f83-0a4c-4ee6-a211-6b75af79a207",
+            "$ref:c54543f9-5b68-4871-9c31-ed9cb2bf7b0e"
+          ]
+        },
+        "bylines": [
+          {
+            "byline": "4482b6ac-c8d4-469e-a8fd-a5c877350b8b",
+            "roleLabel": "Author"
+          }
+        ]
+      },
+      {
+        "id": "e210ba9b-a935-4c8a-a954-5db47b7fcbac",
+        "slug": "taipei-101",
+        "status": "published",
+        "data": {
+          "title": "Taipei 101",
+          "main_image": {
+            "$media": {
+              "url": "https://cdn.sanity.io/images/mjww87j1/production/80eb61cd463a2e5c64e5be66733f748995a698bf-3024x4032.jpg?rect=0%2C474%2C3024%2C3024&w=2048&h=2048&fm=jpg&q=90",
+              "alt": "Taipei 101",
+              "filename": "taipei-101.jpg"
+            }
+          },
+          "summary": [
+            {
+              "_key": "a8c13e9ce333",
+              "_type": "block",
+              "children": [
+                {
+                  "_key": "4ae9c47648560",
+                  "_type": "span",
+                  "marks": [],
+                  "text": "Taipei 101 is an iconic skyscraper in Taipei, Taiwan, known for its innovative design, once the world's tallest. It blends traditional and modern elements, houses offices and a mall, and offers stunning city views. It symbolizes Taiwan's economic progress and sustainability efforts."
+                }
+              ],
+              "markDefs": [],
+              "style": "normal"
+            }
+          ],
+          "locations": [
+            "$ref:a3b47f83-0a4c-4ee6-a211-6b75af79a207",
+            "$ref:c54543f9-5b68-4871-9c31-ed9cb2bf7b0e"
+          ]
+        },
+        "bylines": [
+          {
+            "byline": "4482b6ac-c8d4-469e-a8fd-a5c877350b8b",
+            "roleLabel": "Author"
+          }
+        ]
+      },
+      {
+        "id": "c9a2b8f8-9719-42c1-9cd6-d67af865cd7b",
+        "slug": "east-kobe-fire-hydrant",
+        "status": "published",
+        "data": {
+          "title": "East Kobe Fire Hydrant",
+          "main_image": {
+            "$media": {
+              "url": "https://cdn.sanity.io/images/mjww87j1/production/2cea3a96426311535348e0bfc143a31b9fefdc00-3024x4032.jpg?rect=0%2C1008%2C3024%2C3024&w=2048&h=2048&fm=jpg&q=90",
+              "alt": "East Kobe Fire Hydrant",
+              "filename": "east-kobe-fire-hydrant.jpg"
+            }
+          },
+          "summary": [
+            {
+              "_key": "b3a586905c7e",
+              "_type": "block",
+              "children": [
+                {
+                  "_key": "1acdf9e247f00",
+                  "_type": "span",
+                  "marks": [],
+                  "text": "Fire hydrant cover in East Kobe city, Kansai region."
+                }
+              ],
+              "markDefs": [],
+              "style": "normal"
+            },
+            {
+              "_key": "fbab603a8e1b",
+              "_type": "block",
+              "children": [
+                {
+                  "_key": "04c62b1fa100",
+                  "_type": "span",
+                  "marks": [],
+                  "text": "Original text: こうべ 消心栓"
+                }
+              ],
+              "markDefs": [],
+              "style": "normal"
+            }
+          ],
+          "locations": [
+            "$ref:247895a9-7f60-448f-b779-b72a694ab8f5",
+            "$ref:57449486-8bac-4379-915d-d21e2cd3fe20"
+          ]
+        },
+        "bylines": [
+          {
+            "byline": "4482b6ac-c8d4-469e-a8fd-a5c877350b8b",
+            "roleLabel": "Author"
+          }
+        ]
+      },
+      {
+        "id": "feedf026-3def-4d73-970c-e91b2e759b93",
+        "slug": "matsumoto",
+        "status": "published",
+        "data": {
+          "title": "Matsumoto",
+          "main_image": {
+            "$media": {
+              "url": "https://cdn.sanity.io/images/mjww87j1/production/525985394c6433511edb5648112d27de9c7fd79d-3024x4032.jpg?rect=0%2C830%2C3024%2C3024&w=2048&h=2048&fm=jpg&q=90",
+              "alt": "Matsumoto",
+              "filename": "matsumoto.jpg"
+            }
+          },
+          "summary": [
+            {
+              "_key": "ccbfe52c4a8d",
+              "_type": "block",
+              "children": [
+                {
+                  "_key": "64266f12e5b20",
+                  "_type": "span",
+                  "marks": [],
+                  "text": "Matsumoto, Japan, is a historic city in Nagano Prefecture, known for its well-preserved Matsumoto Castle, one of Japan's oldest and most beautiful castles. This charming city is surrounded by scenic mountains and offers cultural attractions, including art museums and traditional architecture. It's a gateway to the Japanese Alps and serves as a popular destination for outdoor enthusiasts and cultural travellers alike."
+                }
+              ],
+              "markDefs": [],
+              "style": "normal"
+            }
+          ],
+          "locations": [
+            "$ref:247895a9-7f60-448f-b779-b72a694ab8f5",
+            "$ref:e5a1c925-69c7-47b9-8815-5cbf6ce935d8"
+          ],
+          "gallery": [
+            {
+              "image": {
+                "$media": {
+                  "url": "https://cdn.sanity.io/images/mjww87j1/production/f43b4247f2747460b84ea932cf5e7d716781f872-3024x4032.jpg?rect=0%2C712%2C3024%2C3024&w=2048&h=2048&fm=jpg&q=90",
+                  "alt": "Matsumoto",
+                  "filename": "matsumoto-gallery-1.jpg"
+                }
+              }
+            },
+            {
+              "image": {
+                "$media": {
+                  "url": "https://cdn.sanity.io/images/mjww87j1/production/d584b2be5e74969beccceb65783d506ab506821b-3024x4032.jpg?rect=0%2C544%2C3024%2C3024&w=2048&h=2048&fm=jpg&q=90",
+                  "alt": "Matsumoto",
+                  "filename": "matsumoto-gallery-2.jpg"
+                }
+              }
+            }
+          ]
+        },
+        "bylines": [
+          {
+            "byline": "4482b6ac-c8d4-469e-a8fd-a5c877350b8b",
+            "roleLabel": "Author"
+          }
+        ]
+      },
+      {
+        "id": "3d8bfb52-df5a-4512-9c3a-d8f19f847c4e",
+        "slug": "osaka-castle",
+        "status": "published",
+        "data": {
+          "title": "Osaka Castle",
+          "main_image": {
+            "$media": {
+              "url": "https://cdn.sanity.io/images/mjww87j1/production/d785490ef392c7de9a8f2f5e3869b6e78605da10-3024x4032.jpg?rect=0%2C623%2C3024%2C3024&w=2048&h=2048&fm=jpg&q=90",
+              "alt": "Osaka Castle",
+              "filename": "osaka-castle.jpg"
+            }
+          },
+          "summary": [
+            {
+              "_key": "50482b9384ec",
+              "_type": "block",
+              "children": [
+                {
+                  "_key": "4cc08b96219e0",
+                  "_type": "span",
+                  "marks": [],
+                  "text": "Osaka Castle is an iconic symbol of Osaka, Japan. This historic castle, originally built in the 16th century, is known for its stunning architecture and historical significance. It played a pivotal role in Japan's unification during the samurai era. "
+                }
+              ],
+              "markDefs": [],
+              "style": "normal"
+            },
+            {
+              "_key": "18ccf0202231",
+              "_type": "block",
+              "children": [
+                {
+                  "_key": "7041934f4e0e",
+                  "_type": "span",
+                  "marks": [],
+                  "text": "Today, the castle "
+                },
+                {
+                  "_key": "f8a9d15df0cc",
+                  "_type": "span",
+                  "marks": [
+                    "636b237b2926"
+                  ],
+                  "text": "houses a museum"
+                },
+                {
+                  "_key": "ef2cd37fc82d",
+                  "_type": "span",
+                  "marks": [],
+                  "text": " showcasing its history and offers panoramic views of Osaka from its observation decks, making it a popular tourist attraction and a testament to Japan's rich heritage."
+                }
+              ],
+              "markDefs": [
+                {
+                  "_key": "636b237b2926",
+                  "_type": "link",
+                  "href": "https://www.osakacastle.net/"
+                }
+              ],
+              "style": "normal"
+            }
+          ],
+          "locations": [
+            "$ref:247895a9-7f60-448f-b779-b72a694ab8f5",
+            "$ref:769d63fc-1974-4313-9ec0-df6193580f9f"
+          ]
+        },
+        "bylines": [
+          {
+            "byline": "4482b6ac-c8d4-469e-a8fd-a5c877350b8b",
+            "roleLabel": "Author"
+          }
+        ]
+      },
+      {
+        "id": "bff29fd1-62a0-480e-900d-9a7c9dd5293e",
+        "slug": "kanazawa-fire-hydrant",
+        "status": "published",
+        "data": {
+          "title": "Kanazawa Fire Hydrant",
+          "main_image": {
+            "$media": {
+              "url": "https://cdn.sanity.io/images/mjww87j1/production/12693f9f17eb715b3ce8e0e3ba9bf7597fff882b-3024x4032.jpg?rect=0%2C544%2C3024%2C3024&w=2048&h=2048&fm=jpg&q=90",
+              "alt": "Kanazawa Fire Hydrant",
+              "filename": "kanazawa-fire-hydrant.jpg"
+            }
+          },
+          "summary": [
+            {
+              "_key": "b8fa416da485",
+              "_type": "block",
+              "children": [
+                {
+                  "_key": "0a5e7ebfffa50",
+                  "_type": "span",
+                  "marks": [],
+                  "text": "Kanazawa is a captivating city in Ishikawa Prefecture, Japan, celebrated for its rich cultural heritage and beautifully preserved samurai and geisha districts. This city boasts exquisite traditional architecture, including the Kenrokuen Garden, one of Japan's most renowned gardens. "
+                }
+              ],
+              "markDefs": [],
+              "style": "normal"
+            },
+            {
+              "_key": "0148e2caaaca",
+              "_type": "block",
+              "children": [
+                {
+                  "_key": "01c2d52a264c",
+                  "_type": "span",
+                  "marks": [],
+                  "text": "Kanazawa is also famous for its flourishing arts and crafts scene, including intricate gold leaf production. With its historical charm and modern amenities, it's a must-visit destination for those seeking to explore Japan's cultural treasures."
+                }
+              ],
+              "markDefs": [],
+              "style": "normal"
+            }
+          ],
+          "locations": [
+            "$ref:247895a9-7f60-448f-b779-b72a694ab8f5",
+            "$ref:6c8b9713-6184-40b6-a71d-024dec2262c6"
+          ]
+        },
+        "bylines": [
+          {
+            "byline": "4482b6ac-c8d4-469e-a8fd-a5c877350b8b",
+            "roleLabel": "Author"
+          }
+        ]
+      },
+      {
+        "id": "b0c9e933-46bd-45a6-bacb-e8966a341ee7",
+        "slug": "otters-otaru",
+        "status": "published",
+        "data": {
+          "title": "Otters in Otaru, Hokkaido",
+          "main_image": {
+            "$media": {
+              "url": "https://cdn.sanity.io/images/mjww87j1/production/cadfff36b2210ead856f935dbdbfa11b96c866df-3024x4032.jpg?rect=0%2C771%2C3024%2C3024&w=2048&h=2048&fm=jpg&q=90",
+              "alt": "Otters in Otaru, Hokkaido",
+              "filename": "otters-otaru.jpg"
+            }
+          },
+          "summary": [
+            {
+              "_key": "cd6ea420ebf0",
+              "_type": "block",
+              "children": [
+                {
+                  "_key": "deb8285266760",
+                  "_type": "span",
+                  "marks": [],
+                  "text": "Otaru, Japan, is home to charming Asian small-clawed otters that delight locals and tourists. These playful creatures are often seen in the city's canals and waterfront areas. "
+                }
+              ],
+              "markDefs": [],
+              "style": "normal"
+            },
+            {
+              "_key": "b9bca752e88b",
+              "_type": "block",
+              "children": [
+                {
+                  "_key": "0510bfe8318d",
+                  "_type": "span",
+                  "marks": [],
+                  "text": "Otaru embraces its otter population, with businesses offering otter-themed experiences. Conservation efforts protect these beloved animals, making them a must-see attraction for visitors."
+                }
+              ],
+              "markDefs": [],
+              "style": "normal"
+            }
+          ],
+          "locations": [
+            "$ref:247895a9-7f60-448f-b779-b72a694ab8f5",
+            "$ref:56404f76-79cd-4084-b9d8-2a063a9a6913"
+          ]
+        },
+        "bylines": [
+          {
+            "byline": "4482b6ac-c8d4-469e-a8fd-a5c877350b8b",
+            "roleLabel": "Author"
+          }
+        ]
+      },
+      {
+        "id": "2d6eee17-dde7-40bb-b9b8-3f763805a190",
+        "slug": "taipei-generic-design",
+        "status": "published",
+        "data": {
+          "title": "Taipei Generic Design",
+          "main_image": {
+            "$media": {
+              "url": "https://cdn.sanity.io/images/mjww87j1/production/51112d6a02244560753f2e6bd6d1927c4204c2b4-3024x4032.jpg?rect=0%2C692%2C3024%2C3024&w=2048&h=2048&fm=jpg&q=90",
+              "alt": "Taipei Generic Design",
+              "filename": "taipei-generic-design.jpg"
+            }
+          },
+          "summary": [
+            {
+              "_key": "844c69381564",
+              "_type": "block",
+              "children": [
+                {
+                  "_key": "d8b9ea35f115",
+                  "_type": "span",
+                  "marks": [],
+                  "text": "Generic manhole cover design of Taipei, Taiwan"
+                }
+              ],
+              "markDefs": [],
+              "style": "normal"
+            }
+          ],
+          "locations": [
+            "$ref:a3b47f83-0a4c-4ee6-a211-6b75af79a207",
+            "$ref:c54543f9-5b68-4871-9c31-ed9cb2bf7b0e"
+          ]
+        },
+        "bylines": [
+          {
+            "byline": "4482b6ac-c8d4-469e-a8fd-a5c877350b8b",
+            "roleLabel": "Author"
+          }
+        ]
+      },
+      {
+        "id": "93912b77-a228-4c50-8c2b-38db5d065fdc",
+        "slug": "sapporo-city",
+        "status": "published",
+        "data": {
+          "title": "Sapporo City",
+          "main_image": {
+            "$media": {
+              "url": "https://cdn.sanity.io/images/mjww87j1/production/07e22bcbe911bb7e779faa592c3e10a83d05c413-3024x4032.jpg?rect=0%2C830%2C3024%2C3024&w=2048&h=2048&fm=jpg&q=90",
+              "alt": "Sapporo City",
+              "filename": "sapporo-city.jpg"
+            }
+          },
+          "summary": [
+            {
+              "_key": "3abd386cb1e2",
+              "_type": "block",
+              "children": [
+                {
+                  "_key": "0daa488322f30",
+                  "_type": "span",
+                  "marks": [],
+                  "text": "Sapporo is a vibrant city located on Japan's northern island of Hokkaido. Known for its stunning snow festivals, rich culinary scene, and beautiful parks, Sapporo is a popular destination for tourists. It's the largest city on Hokkaido, offering a mix of modern amenities and natural beauty, making it a captivating destination year-round."
+                }
+              ],
+              "markDefs": [],
+              "style": "normal"
+            }
+          ],
+          "locations": [
+            "$ref:247895a9-7f60-448f-b779-b72a694ab8f5",
+            "$ref:45af6b4b-a1d8-4650-8a71-1a819242e518"
+          ]
+        },
+        "bylines": [
+          {
+            "byline": "4482b6ac-c8d4-469e-a8fd-a5c877350b8b",
+            "roleLabel": "Author"
+          }
+        ]
+      },
+      {
+        "id": "6d701058-f9e9-453c-8937-18eb038bec00",
+        "slug": "osaka-city-100th-anniversary",
+        "status": "published",
+        "data": {
+          "title": "Osaka City 100th Anniversary",
+          "main_image": {
+            "$media": {
+              "url": "https://cdn.sanity.io/images/mjww87j1/production/b0322d326d7dd81f32554b710a72e15a1dd5a90d-3024x4032.jpg?rect=0%2C504%2C3024%2C3024&w=2048&h=2048&fm=jpg&q=90",
+              "alt": "Osaka City 100th Anniversary",
+              "filename": "osaka-city-100th-anniversary.jpg"
+            }
+          },
+          "summary": [
+            {
+              "_key": "0cbe39cd9e6a",
+              "_type": "block",
+              "children": [
+                {
+                  "_key": "4d323eb478af0",
+                  "_type": "span",
+                  "marks": [],
+                  "text": "Osaka City celebrates its 100th anniversary, marking a century of history and cultural significance. This milestone is a time to honor the city's growth and contributions to Japan, with special events and celebrations."
+                }
+              ],
+              "markDefs": [],
+              "style": "normal"
+            }
+          ],
+          "locations": [
+            "$ref:247895a9-7f60-448f-b779-b72a694ab8f5",
+            "$ref:769d63fc-1974-4313-9ec0-df6193580f9f"
+          ]
+        },
+        "bylines": [
+          {
+            "byline": "4482b6ac-c8d4-469e-a8fd-a5c877350b8b",
+            "roleLabel": "Author"
+          }
+        ]
+      },
+      {
+        "id": "43376b6e-5f71-400f-8285-73a289b98414",
+        "slug": "taoyuan-generic-design",
+        "status": "published",
+        "data": {
+          "title": "Taoyuan Generic Design",
+          "main_image": {
+            "$media": {
+              "url": "https://cdn.sanity.io/images/mjww87j1/production/ec70530f577a55e77a4e7969108431608991d44e-3024x4032.jpg?rect=0%2C642%2C3024%2C3024&w=2048&h=2048&fm=jpg&q=90",
+              "alt": "Taoyuan Generic Design",
+              "filename": "taoyuan-generic-design.jpg"
+            }
+          },
+          "summary": [
+            {
+              "_key": "13651137377d",
+              "_type": "block",
+              "children": [
+                {
+                  "_key": "fc1599e8b2530",
+                  "_type": "span",
+                  "marks": [],
+                  "text": "Taoyuan is a vibrant city located in northern Taiwan. Known for its modern infrastructure, bustling economy, and proximity to Taoyuan International Airport, it serves as a gateway to Taiwan for many travelers. "
+                }
+              ],
+              "markDefs": [],
+              "style": "normal"
+            },
+            {
+              "_key": "1d180d36b706",
+              "_type": "block",
+              "children": [
+                {
+                  "_key": "2e3cc2ee78df",
+                  "_type": "span",
+                  "marks": [],
+                  "text": "The city is also recognized for its rich cultural heritage, with various temples, traditional markets, and festivals that showcase Taiwan's history and traditions. As a key part of Taiwan's growth and development, Taoyuan continues to evolve as a dynamic urban center, attracting both residents and visitors alike."
+                }
+              ],
+              "markDefs": [],
+              "style": "normal"
+            }
+          ],
+          "locations": [
+            "$ref:a3b47f83-0a4c-4ee6-a211-6b75af79a207",
+            "$ref:5bf581d4-89bf-43ab-bb9a-1fa9ab31bc41"
+          ]
+        },
+        "bylines": [
+          {
+            "byline": "4482b6ac-c8d4-469e-a8fd-a5c877350b8b",
+            "roleLabel": "Author"
+          }
+        ]
+      },
+      {
+        "id": "9259d7b5-fe54-4442-99cc-169de5dfa648",
+        "slug": "odori-park",
+        "status": "published",
+        "data": {
+          "title": "Odori Park",
+          "main_image": {
+            "$media": {
+              "url": "https://cdn.sanity.io/images/mjww87j1/production/b23503ed12d4acde78b5f068fa9fe5051747c68c-3024x4032.jpg?rect=0%2C642%2C3024%2C3024&w=2048&h=2048&fm=jpg&q=90",
+              "alt": "Odori Park",
+              "filename": "odori-park.jpg"
+            }
+          },
+          "summary": [
+            {
+              "_key": "a2786d143f3c",
+              "_type": "block",
+              "children": [
+                {
+                  "_key": "7014b038f6140",
+                  "_type": "span",
+                  "marks": [],
+                  "text": "Odori Park in Sapporo, Japan, is a beloved central green space that hosts events and offers a peaceful escape. It's famous for the Sapporo Snow Festival and is a must-visit for visitors and locals alike."
+                }
+              ],
+              "markDefs": [],
+              "style": "normal"
+            }
+          ],
+          "locations": [
+            "$ref:247895a9-7f60-448f-b779-b72a694ab8f5",
+            "$ref:45af6b4b-a1d8-4650-8a71-1a819242e518"
+          ]
+        },
+        "bylines": [
+          {
+            "byline": "4482b6ac-c8d4-469e-a8fd-a5c877350b8b",
+            "roleLabel": "Author"
+          }
+        ]
+      },
+      {
+        "id": "8f5058c8-7e6c-4be6-96b4-72ee9752e0dd",
+        "slug": "dotonbori",
+        "status": "published",
+        "data": {
+          "title": "Dotonbori",
+          "main_image": {
+            "$media": {
+              "url": "https://cdn.sanity.io/images/mjww87j1/production/88ebdf1eb968c948a987dffc579f2e3df3f5261d-3024x4032.jpg?rect=0%2C603%2C3024%2C3024&w=2048&h=2048&fm=jpg&q=90",
+              "alt": "Dotonbori",
+              "filename": "dotonbori.jpg"
+            }
+          },
+          "summary": [
+            {
+              "_key": "4b82a5fc6f56",
+              "_type": "block",
+              "children": [
+                {
+                  "_key": "73eda16c75760",
+                  "_type": "span",
+                  "marks": [],
+                  "text": "Dotonbori is a bustling district in Osaka, Japan, famous for its vibrant street food scene, restaurants, and nightlife along the Dotonbori Canal."
+                }
+              ],
+              "markDefs": [],
+              "style": "normal"
+            }
+          ],
+          "locations": [
+            "$ref:247895a9-7f60-448f-b779-b72a694ab8f5",
+            "$ref:769d63fc-1974-4313-9ec0-df6193580f9f"
+          ]
+        },
+        "bylines": [
+          {
+            "byline": "4482b6ac-c8d4-469e-a8fd-a5c877350b8b",
+            "roleLabel": "Author"
+          }
+        ]
+      },
+      {
+        "id": "8032d9ea-f1c0-4154-a568-d222e5920506",
+        "slug": "kinnikuman-manga",
+        "status": "published",
+        "data": {
+          "title": "Kinnikuman Manga",
+          "title_localised": "キン肉マン",
+          "main_image": {
+            "$media": {
+              "url": "https://cdn.sanity.io/images/mjww87j1/production/cabfc21484745de7fb2b2ee4ce2234841ca73ef5-3024x4032.jpg?rect=0%2C761%2C3024%2C3024&w=2048&h=2048&fm=jpg&q=90",
+              "alt": "Kinnikuman Manga",
+              "filename": "kinnikuman-manga.jpg"
+            }
+          },
+          "summary": [
+            {
+              "_key": "d85652a1112a",
+              "_type": "block",
+              "children": [
+                {
+                  "_key": "6e2da6aab1b40",
+                  "_type": "span",
+                  "marks": [],
+                  "text": "Kinnikuman is a popular Japanese manga and anime series created by Yudetamago. It revolves around a clumsy superhero wrestler named Kinnikuman who competes in outrageous wrestling matches to save the world from various villains. Known for its humor, action, and memorable characters, Kinnikuman has gained a dedicated fan base and remains an enduring part of Japanese pop culture."
+                }
+              ],
+              "markDefs": [],
+              "style": "normal"
+            }
+          ],
+          "locations": [
+            "$ref:247895a9-7f60-448f-b779-b72a694ab8f5",
+            "$ref:769d63fc-1974-4313-9ec0-df6193580f9f"
+          ]
+        },
+        "bylines": [
+          {
+            "byline": "4482b6ac-c8d4-469e-a8fd-a5c877350b8b",
+            "roleLabel": "Author"
+          }
+        ]
+      },
+      {
+        "id": "aac7d74b-97e5-4040-896d-68e910932183",
+        "slug": "beitou",
+        "status": "published",
+        "data": {
+          "title": "Beitou",
+          "title_localised": "北投",
+          "main_image": {
+            "$media": {
+              "url": "https://cdn.sanity.io/images/mjww87j1/production/f3d4370e7699c9b11b26c6c23b8a0dad8989c813-828x1104.jpg?rect=0%2C176%2C828%2C828&w=828&h=828&fm=jpg&q=90",
+              "alt": "Beitou",
+              "filename": "beitou.jpg"
+            }
+          },
+          "summary": [
+            {
+              "_key": "ba385f864a3c",
+              "_type": "block",
+              "children": [
+                {
+                  "_key": "64477fe4f6ef0",
+                  "_type": "span",
+                  "marks": [],
+                  "text": "Beitou is a scenic district in Taipei, Taiwan, renowned for its natural hot springs and lush greenery. It's a tranquil escape from the bustling city, offering visitors a chance to relax in rejuvenating thermal baths and explore beautiful parks like Beitou Thermal Valley and Beitou Park. "
+                }
+              ],
+              "markDefs": [],
+              "style": "normal"
+            },
+            {
+              "_key": "67b5ff2a43dd",
+              "_type": "block",
+              "children": [
+                {
+                  "_key": "2060f368169f",
+                  "_type": "span",
+                  "marks": [],
+                  "text": "The district also features Japanese-era architecture, museums, and hiking trails, making it a popular destination for both relaxation and cultural exploration."
+                }
+              ],
+              "markDefs": [],
+              "style": "normal"
+            }
+          ],
+          "locations": [
+            "$ref:a3b47f83-0a4c-4ee6-a211-6b75af79a207",
+            "$ref:c54543f9-5b68-4871-9c31-ed9cb2bf7b0e"
+          ]
+        },
+        "bylines": [
+          {
+            "byline": "4482b6ac-c8d4-469e-a8fd-a5c877350b8b",
+            "roleLabel": "Author"
+          }
+        ]
+      },
+      {
+        "id": "f01a3e03-6e2b-495f-bd39-bcb9bb006afb",
+        "slug": "osaka-expo-2025",
+        "status": "published",
+        "data": {
+          "title": "Osaka Expo 2025",
+          "main_image": {
+            "$media": {
+              "url": "https://cdn.sanity.io/images/mjww87j1/production/095f121badfa1d56afc59101bddfbf6c0c38b75a-3024x4032.jpg?rect=0%2C524%2C3024%2C3024&w=2048&h=2048&fm=jpg&q=90",
+              "alt": "Osaka Expo 2025",
+              "filename": "osaka-expo-2025.jpg"
+            }
+          },
+          "summary": [
+            {
+              "_key": "5b8a14f53483",
+              "_type": "block",
+              "children": [
+                {
+                  "_key": "2f96a9d199dc0",
+                  "_type": "span",
+                  "marks": [],
+                  "text": "The Osaka Kansai Expo 2025 is a global event in Osaka, Japan, focusing on the theme \"Designing Future Society for Our Lives.\" It will showcase innovations and solutions for global challenges like sustainability and healthcare, bringing together people from around the world to collaborate and share ideas.................."
+                }
+              ],
+              "markDefs": [],
+              "style": "normal"
+            }
+          ],
+          "locations": [
+            "$ref:247895a9-7f60-448f-b779-b72a694ab8f5",
+            "$ref:769d63fc-1974-4313-9ec0-df6193580f9f"
+          ]
+        },
+        "bylines": [
+          {
+            "byline": "4482b6ac-c8d4-469e-a8fd-a5c877350b8b",
+            "roleLabel": "Author"
+          }
+        ]
+      },
+      {
+        "id": "9bba633e-35c0-4847-887f-a1c815ca93e6",
+        "slug": "sakai",
+        "status": "published",
+        "data": {
+          "title": "Sakai",
+          "title_localised": "堺",
+          "main_image": {
+            "$media": {
+              "url": "https://cdn.sanity.io/images/mjww87j1/production/65d3875548a13a5ac27da3cfa3f61cdf89735b5b-3024x4032.jpg?rect=0%2C593%2C3024%2C3024&w=2048&h=2048&fm=jpg&q=90",
+              "alt": "Sakai",
+              "filename": "sakai.jpg"
+            }
+          },
+          "summary": [
+            {
+              "_key": "dbeedacc409d",
+              "_type": "block",
+              "children": [
+                {
+                  "_key": "740cccd9985b0",
+                  "_type": "span",
+                  "marks": [],
+                  "text": "Sakai is a city in Osaka, Japan, known for its rich history, including ancient burial mounds like the Mozu-Furuichi Kofun Group, and traditional craftsmanship in knife-making. It offers a blend of historical and modern attractions for visitors."
+                }
+              ],
+              "markDefs": [],
+              "style": "normal"
+            }
+          ],
+          "locations": [
+            "$ref:247895a9-7f60-448f-b779-b72a694ab8f5",
+            "$ref:769d63fc-1974-4313-9ec0-df6193580f9f"
+          ]
+        },
+        "bylines": [
+          {
+            "byline": "4482b6ac-c8d4-469e-a8fd-a5c877350b8b",
+            "roleLabel": "Author"
+          }
+        ]
+      },
+      {
+        "id": "b4ffb96e-7b58-4935-8f01-6db0e8277476",
+        "slug": "sakai-100-years-anniversary",
+        "status": "published",
+        "data": {
+          "title": "Sakai 100 Years Anniversary",
+          "main_image": {
+            "$media": {
+              "url": "https://cdn.sanity.io/images/mjww87j1/production/7d3992cf8b89798ba7046fa725ffaae2717e7bb1-3024x4032.jpg?rect=0%2C652%2C3024%2C3024&w=2048&h=2048&fm=jpg&q=90",
+              "alt": "Sakai 100 Years Anniversary",
+              "filename": "sakai-100-years-anniversary.jpg"
+            }
+          },
+          "summary": [
+            {
+              "_key": "98a1ecf9a809",
+              "_type": "block",
+              "children": [
+                {
+                  "_key": "4fcaeefd6e8a",
+                  "_type": "span",
+                  "marks": [],
+                  "text": "Sakai is a city in Osaka, Japan, known for its rich history, including ancient burial mounds like the Mozu-Furuichi Kofun Group, and traditional craftsmanship in knife-making. It offers a blend of historical and modern attractions for visitors."
+                }
+              ],
+              "markDefs": [],
+              "style": "normal"
+            },
+            {
+              "_key": "85dfb3625c69",
+              "_type": "block",
+              "children": [
+                {
+                  "_key": "5b52e1be6259",
+                  "_type": "span",
+                  "marks": [],
+                  "text": "Original text:\n市制100周年\n平成元年・合流"
+                }
+              ],
+              "markDefs": [],
+              "style": "normal"
+            }
+          ],
+          "locations": [
+            "$ref:247895a9-7f60-448f-b779-b72a694ab8f5",
+            "$ref:769d63fc-1974-4313-9ec0-df6193580f9f"
+          ]
+        },
+        "bylines": [
+          {
+            "byline": "4482b6ac-c8d4-469e-a8fd-a5c877350b8b",
+            "roleLabel": "Author"
+          }
+        ]
+      },
+      {
+        "id": "1b716044-1028-40e5-8cf6-eca18a4c8c35",
+        "slug": "kobe-generic-design",
+        "status": "published",
+        "data": {
+          "title": "Kobe Generic Design",
+          "main_image": {
+            "$media": {
+              "url": "https://cdn.sanity.io/images/mjww87j1/production/7cbac587e089b6340524bdcf90596456a33a8b8e-3024x4032.jpg?rect=0%2C632%2C3024%2C3024&w=2048&h=2048&fm=jpg&q=90",
+              "alt": "Kobe Generic Design",
+              "filename": "kobe-generic-design.jpg"
+            }
+          },
+          "summary": [
+            {
+              "_key": "f3c53c5630a8",
+              "_type": "block",
+              "children": [
+                {
+                  "_key": "226618820cac",
+                  "_type": "span",
+                  "marks": [],
+                  "text": "Kobe's generic manhole cover design."
+                }
+              ],
+              "markDefs": [],
+              "style": "normal"
+            },
+            {
+              "_key": "befa0e5f859c",
+              "_type": "block",
+              "children": [
+                {
+                  "_key": "386165016452",
+                  "_type": "span",
+                  "marks": [],
+                  "text": "Kobe is a beautiful city in Japan, known for its stunning scenery, international port, delicious Kobe beef, and rich cultural heritage."
+                }
+              ],
+              "markDefs": [],
+              "style": "normal"
+            }
+          ],
+          "locations": [
+            "$ref:247895a9-7f60-448f-b779-b72a694ab8f5",
+            "$ref:57449486-8bac-4379-915d-d21e2cd3fe20"
+          ]
+        },
+        "bylines": [
+          {
+            "byline": "4482b6ac-c8d4-469e-a8fd-a5c877350b8b",
+            "roleLabel": "Author"
+          }
+        ]
+      },
+      {
+        "id": "11448732-81f4-459b-a160-dfcc97705181",
+        "slug": "kobe-port",
+        "status": "published",
+        "data": {
+          "title": "Kobe Port",
+          "main_image": {
+            "$media": {
+              "url": "https://cdn.sanity.io/images/mjww87j1/production/3956131ff29f0f5cf28ee0ea8ed22934ee1c9a1f-3024x4032.jpg?rect=0%2C642%2C3024%2C3024&w=2048&h=2048&fm=jpg&q=90",
+              "alt": "Kobe Port",
+              "filename": "kobe-port.jpg"
+            }
+          },
+          "summary": [
+            {
+              "_key": "33ad246bedbf",
+              "_type": "block",
+              "children": [
+                {
+                  "_key": "137f16b884020",
+                  "_type": "span",
+                  "marks": [],
+                  "text": "Kobe Port is a prominent and historic seaport in Japan, situated in Kobe City. It has been a vital hub for international trade and commerce for centuries, connecting Japan to the world. "
+                }
+              ],
+              "markDefs": [],
+              "style": "normal"
+            },
+            {
+              "_key": "0345ce013732",
+              "_type": "block",
+              "children": [
+                {
+                  "_key": "fba9cda9114b0",
+                  "_type": "span",
+                  "marks": [],
+                  "text": "Kobe Tower is an iconic landmark in Kobe, Japan, known for its unique red steel structure and panoramic observation deck."
+                }
+              ],
+              "markDefs": [],
+              "style": "normal"
+            }
+          ],
+          "locations": [
+            "$ref:247895a9-7f60-448f-b779-b72a694ab8f5",
+            "$ref:57449486-8bac-4379-915d-d21e2cd3fe20"
+          ]
+        },
+        "bylines": [
+          {
+            "byline": "4482b6ac-c8d4-469e-a8fd-a5c877350b8b",
+            "roleLabel": "Author"
+          }
+        ]
+      },
+      {
+        "id": "11afd6e7-10f9-4b19-86a9-aa5707cf3211",
+        "slug": "kobe-port-150th-anniversary",
+        "status": "published",
+        "data": {
+          "title": "Kobe Port 150th Anniversary ",
+          "main_image": {
+            "$media": {
+              "url": "https://cdn.sanity.io/images/mjww87j1/production/9caebdc8b602a136ad3c0ad415de607f2e8e9757-3024x4032.jpg?rect=0%2C613%2C3024%2C3024&w=2048&h=2048&fm=jpg&q=90",
+              "alt": "Kobe Port 150th Anniversary ",
+              "filename": "kobe-port-150th-anniversary.jpg"
+            }
+          },
+          "summary": [
+            {
+              "_key": "218af4cfbd7d",
+              "_type": "block",
+              "children": [
+                {
+                  "_key": "c7f2fdf6c47c0",
+                  "_type": "span",
+                  "marks": [],
+                  "text": "The 150th anniversary of Kobe Port in 2017 celebrated its vital role in Japan's history and economy since its establishment in 1867."
+                }
+              ],
+              "markDefs": [],
+              "style": "normal"
+            }
+          ],
+          "locations": [
+            "$ref:247895a9-7f60-448f-b779-b72a694ab8f5",
+            "$ref:57449486-8bac-4379-915d-d21e2cd3fe20"
+          ]
+        },
+        "bylines": [
+          {
+            "byline": "4482b6ac-c8d4-469e-a8fd-a5c877350b8b",
+            "roleLabel": "Author"
+          }
+        ]
+      },
+      {
+        "id": "e570ba6e-4c09-416d-af4d-f914d3b97d3a",
+        "slug": "takashima",
+        "status": "published",
+        "data": {
+          "title": "Takashima",
+          "main_image": {
+            "$media": {
+              "url": "https://cdn.sanity.io/images/mjww87j1/production/a122ab974547d75139e17e8f43901ff51a11aff4-3024x4032.jpg?rect=0%2C593%2C3024%2C3024&w=2048&h=2048&fm=jpg&q=90",
+              "alt": "Takashima",
+              "filename": "takashima.jpg"
+            }
+          },
+          "summary": [
+            {
+              "_key": "bc63967da194",
+              "_type": "block",
+              "children": [
+                {
+                  "_key": "d9dd5ce2ea89",
+                  "_type": "span",
+                  "marks": [],
+                  "text": "Takashima is a neighbouring island to Hashima and serves as a muesum to the now uninhabited island of Hashima. "
+                }
+              ],
+              "markDefs": [],
+              "style": "normal"
+            },
+            {
+              "_key": "86809bb9a784",
+              "_type": "block",
+              "children": [
+                {
+                  "_key": "9d8aaf7911d6",
+                  "_type": "span",
+                  "marks": [],
+                  "text": "Hashima, also known as Gunkanjima or Battleship Island, is an abandoned island off Nagasaki's coast in Japan. Once a bustling coal mining community, it's now a popular tourist attraction known for its eerie, high-rise concrete buildings, offering a glimpse into Japan's industrial history."
+                }
+              ],
+              "markDefs": [],
+              "style": "normal"
+            },
+            {
+              "_key": "7f7b03d60cee",
+              "_type": "block",
+              "children": [
+                {
+                  "_key": "ab3a859ea0de",
+                  "_type": "span",
+                  "marks": [],
+                  "text": ""
+                }
+              ],
+              "markDefs": [],
+              "style": "normal"
+            }
+          ],
+          "locations": [
+            "$ref:247895a9-7f60-448f-b779-b72a694ab8f5",
+            "$ref:9381be2a-8fa4-45e1-99e1-922428265ac2"
+          ]
+        },
+        "bylines": [
+          {
+            "byline": "4482b6ac-c8d4-469e-a8fd-a5c877350b8b",
+            "roleLabel": "Author"
+          }
+        ]
+      },
+      {
+        "id": "59b3e99c-c4a8-4e8c-90ea-3537f9cf0cb6",
+        "slug": "nagasaki-fire-hydrant",
+        "status": "published",
+        "data": {
+          "title": "Nagasaki Fire Hydrant",
+          "main_image": {
+            "$media": {
+              "url": "https://cdn.sanity.io/images/mjww87j1/production/397f32720819bddb83dc3aae7d0d8c0668c5e4ef-3024x4032.jpg?rect=0%2C425%2C3024%2C3024&w=2048&h=2048&fm=jpg&q=90",
+              "alt": "Nagasaki Fire Hydrant",
+              "filename": "nagasaki-fire-hydrant.jpg"
+            }
+          },
+          "summary": [
+            {
+              "_key": "dcfb3324fa2e",
+              "_type": "block",
+              "children": [
+                {
+                  "_key": "985578c1fb330",
+                  "_type": "span",
+                  "marks": [],
+                  "text": "Nagasaki is a historic city in Japan, famous for its international influences, picturesque harbor, and tragic role as one of the atomic bomb targets during World War II."
+                }
+              ],
+              "markDefs": [],
+              "style": "normal"
+            }
+          ],
+          "locations": [
+            "$ref:247895a9-7f60-448f-b779-b72a694ab8f5",
+            "$ref:9381be2a-8fa4-45e1-99e1-922428265ac2"
+          ]
+        },
+        "bylines": [
+          {
+            "byline": "4482b6ac-c8d4-469e-a8fd-a5c877350b8b",
+            "roleLabel": "Author"
+          }
+        ]
+      },
+      {
+        "id": "b1e9be13-19e2-426e-a850-1f93efe185e3",
+        "slug": "seoul-generic-design",
+        "status": "published",
+        "data": {
+          "title": "Seoul Generic Design",
+          "main_image": {
+            "$media": {
+              "url": "https://cdn.sanity.io/images/mjww87j1/production/2af5c43ff9929916d36ec8d9463f22fa63d9f2ff-3024x4032.jpg?rect=0%2C573%2C3024%2C3024&w=2048&h=2048&fm=jpg&q=90",
+              "alt": "Seoul Generic Design",
+              "filename": "seoul-generic-design.jpg"
+            }
+          },
+          "summary": [
+            {
+              "_key": "8af885cda42b",
+              "_type": "block",
+              "children": [
+                {
+                  "_key": "ac7e8e8048d00",
+                  "_type": "span",
+                  "marks": [],
+                  "text": "Seoul, South Korea's capital, is a bustling metropolis known for its rich history and modernity. With a population of over 9 million, it seamlessly blends ancient traditions with cutting-edge technology. Visitors can explore historic palaces, enjoy diverse cuisine, and experience a lively nightlife."
+                }
+              ],
+              "markDefs": [],
+              "style": "normal"
+            }
+          ],
+          "locations": [
+            "$ref:10909a1c-ebe4-4a1e-88e7-fa52248e7c38",
+            "$ref:d04b2e6b-16ba-4064-94aa-680e6b3cfb5d"
+          ]
+        },
+        "bylines": [
+          {
+            "byline": "4482b6ac-c8d4-469e-a8fd-a5c877350b8b",
+            "roleLabel": "Author"
+          }
+        ]
+      },
+      {
+        "id": "e9bbb0ea-4926-4551-9baa-78a110b613e5",
+        "slug": "pattaya-beach",
+        "status": "published",
+        "data": {
+          "title": "Pattaya Beach",
+          "main_image": {
+            "$media": {
+              "url": "https://cdn.sanity.io/images/mjww87j1/production/674e821a73b6fff3e7d819987a494ec61dba774a-3024x4032.jpg?rect=246%2C1167%2C2376%2C2376&w=2048&h=2048&fm=jpg&q=90",
+              "alt": "Pattaya Beach",
+              "filename": "pattaya-beach.jpg"
+            }
+          },
+          "summary": [
+            {
+              "_key": "862fcfe936ae",
+              "_type": "block",
+              "children": [
+                {
+                  "_key": "6330367e74980",
+                  "_type": "span",
+                  "marks": [],
+                  "text": "Pattaya is a bustling coastal city in Thailand, known for its vibrant nightlife, beautiful beaches, and diverse attractions. Located 150 km southeast of Bangkok, it offers lively entertainment, water sports, and cultural sites like the Sanctuary of Truth."
+                }
+              ],
+              "markDefs": [],
+              "style": "normal"
+            }
+          ],
+          "locations": [
+            "$ref:c59f5bf9-ead6-4316-a366-412cc3c0b3b3",
+            "$ref:18bf74ef-1a76-4f69-bcf6-e8992f2ae109"
+          ]
+        },
+        "bylines": [
+          {
+            "byline": "4482b6ac-c8d4-469e-a8fd-a5c877350b8b",
+            "roleLabel": "Author"
+          }
+        ]
+      },
+      {
+        "id": "6038d8dd-cd32-49f5-a65c-f23f9d16f654",
+        "slug": "yokohama-ship",
+        "status": "published",
+        "data": {
+          "title": "Yokohama Ship",
+          "main_image": {
+            "$media": {
+              "url": "https://cdn.sanity.io/images/mjww87j1/production/bcedb4c2f14034532ed54e138d98230807f8b1cb-3024x4032.jpg?rect=0%2C454%2C3024%2C3024&w=2048&h=2048&fm=jpg&q=90",
+              "alt": "Yokohama Ship",
+              "filename": "yokohama-ship.jpg"
+            }
+          },
+          "summary": [
+            {
+              "_key": "0f7e16de9518",
+              "_type": "block",
+              "children": [
+                {
+                  "_key": "f38c668a300e0",
+                  "_type": "span",
+                  "marks": [],
+                  "text": "Yokohama, Japan’s second-largest city, is a major port known for its modern skyline, waterfront, and cultural sites like Minato Mirai and Chinatown. A key landmark is "
+                },
+                {
+                  "_key": "f38c668a300e1",
+                  "_type": "span",
+                  "marks": [
+                    "strong"
+                  ],
+                  "text": "The Nippon Maru"
+                },
+                {
+                  "_key": "f38c668a300e2",
+                  "_type": "span",
+                  "marks": [],
+                  "text": ", a historic sailing ship docked at the Yokohama Maritime Museum. Built in 1930, the ship once served as a training vessel and now stands as a symbol of Yokohama’s maritime history, open for public tours and exploration."
+                }
+              ],
+              "markDefs": [],
+              "style": "normal"
+            }
+          ],
+          "locations": [
+            "$ref:247895a9-7f60-448f-b779-b72a694ab8f5",
+            "$ref:43c8da99-5993-48d1-8ee8-4576dd633f69"
+          ]
+        },
+        "bylines": [
+          {
+            "byline": "4482b6ac-c8d4-469e-a8fd-a5c877350b8b",
+            "roleLabel": "Author"
+          }
+        ]
+      },
+      {
+        "id": "df86961f-a27d-4f1f-ab53-3dcc722d25fd",
+        "slug": "yokohama-port",
+        "status": "published",
+        "data": {
+          "title": "Yokohama Port",
+          "main_image": {
+            "$media": {
+              "url": "https://cdn.sanity.io/images/mjww87j1/production/27ff8819f111fcded2fb8fe96c5a9a795947cf00-3024x4032.jpg?rect=0%2C330%2C3024%2C3024&w=2048&h=2048&fm=jpg&q=90",
+              "alt": "Yokohama Port",
+              "filename": "yokohama-port.jpg"
+            }
+          },
+          "summary": [
+            {
+              "_key": "9a5e96378ca7",
+              "_type": "block",
+              "children": [
+                {
+                  "_key": "773e9356149b0",
+                  "_type": "span",
+                  "marks": [],
+                  "text": "Yokohama Port, one of Japan’s largest and busiest, plays a crucial role in international trade. Established in 1859, it was among the first Japanese ports to open to foreign ships. The port is known for its modern facilities and expansive container terminals, handling both cargo and passenger ships. It also features popular tourist spots, including Osanbashi Pier, where visitors can enjoy scenic views of the city, and the historic Nippon Maru sailing ship, symbolizing Yokohama’s maritime heritage."
+                }
+              ],
+              "markDefs": [],
+              "style": "normal"
+            }
+          ],
+          "locations": [
+            "$ref:247895a9-7f60-448f-b779-b72a694ab8f5",
+            "$ref:43c8da99-5993-48d1-8ee8-4576dd633f69"
+          ]
+        },
+        "bylines": [
+          {
+            "byline": "4482b6ac-c8d4-469e-a8fd-a5c877350b8b",
+            "roleLabel": "Author"
+          }
+        ]
+      },
+      {
+        "id": "594bdec9-7fef-4a17-bde1-b1c0dd641526",
+        "slug": "yokohama-bay-bridge",
+        "status": "published",
+        "data": {
+          "title": "Yokohama Bay Bridge",
+          "main_image": {
+            "$media": {
+              "url": "https://cdn.sanity.io/images/mjww87j1/production/4d8acaf22a5c78881b3bd3f3f19e5f514d77b03a-3024x4032.jpg?rect=0%2C682%2C3024%2C3024&w=2048&h=2048&fm=jpg&q=90",
+              "alt": "Yokohama Bay Bridge",
+              "filename": "yokohama-bay-bridge.jpg"
+            }
+          },
+          "summary": [
+            {
+              "_key": "a31644277bc8",
+              "_type": "block",
+              "children": [
+                {
+                  "_key": "deb72d62f8e90",
+                  "_type": "span",
+                  "marks": [],
+                  "text": "The Yokohama Bay Bridge is a prominent cable-stayed bridge that spans Tokyo Bay, connecting Yokohama with the Honmoku Pier. Opened in 1989, the bridge is part of the Bayshore Route and stretches 860 meters, offering stunning views of the bay and the city skyline. It’s a key transportation route, facilitating trade through the port. The bridge is also a popular sightseeing spot, especially at night when it is beautifully illuminated."
+                }
+              ],
+              "markDefs": [],
+              "style": "normal"
+            }
+          ],
+          "locations": [
+            "$ref:247895a9-7f60-448f-b779-b72a694ab8f5",
+            "$ref:43c8da99-5993-48d1-8ee8-4576dd633f69"
+          ]
+        },
+        "bylines": [
+          {
+            "byline": "4482b6ac-c8d4-469e-a8fd-a5c877350b8b",
+            "roleLabel": "Author"
+          }
+        ]
+      },
+      {
+        "id": "6869029d-33e2-43be-8458-054288ca6e26",
+        "slug": "yuigahama-kamakura",
+        "status": "published",
+        "data": {
+          "title": "Yuigahama, Kamakura",
+          "main_image": {
+            "$media": {
+              "url": "https://cdn.sanity.io/images/mjww87j1/production/510de537b7ee7fdca8e5e201ba3a5db1f58f8b1a-3024x4032.jpg?rect=0%2C682%2C3024%2C3024&w=2048&h=2048&fm=jpg&q=90",
+              "alt": "Yuigahama, Kamakura",
+              "filename": "yuigahama-kamakura.jpg"
+            }
+          },
+          "summary": [
+            {
+              "_key": "d11f866f23b9",
+              "_type": "block",
+              "children": [
+                {
+                  "_key": "41f9e35a87e60",
+                  "_type": "span",
+                  "marks": [],
+                  "text": "Yuigahama, located in Kamakura, Japan, is a well-known beach offering a wide stretch of sand and gentle waves, ideal for swimming and surfing. It’s a popular destination for both locals and tourists, providing a peaceful escape with beautiful ocean views. Close to Kamakura’s historic temples and shrines, Yuigahama combines beach relaxation with cultural exploration, making it a favourite spot year-round, especially during the summer months."
+                }
+              ],
+              "markDefs": [],
+              "style": "normal"
+            }
+          ],
+          "locations": [
+            "$ref:247895a9-7f60-448f-b779-b72a694ab8f5",
+            "$ref:fb2abb65-8f2e-4921-af7e-b187e9af0601"
+          ]
+        },
+        "bylines": [
+          {
+            "byline": "4482b6ac-c8d4-469e-a8fd-a5c877350b8b",
+            "roleLabel": "Author"
+          }
+        ]
+      },
+      {
+        "id": "d499be89-f978-4f4e-aefe-b5f52b031863",
+        "slug": "kamakura-station-gairoto",
+        "status": "published",
+        "data": {
+          "title": "Kamakura Station, Gairoto",
+          "main_image": {
+            "$media": {
+              "url": "https://cdn.sanity.io/images/mjww87j1/production/ce23329e479237fcb348d670f9b6ed689db882f2-3024x4032.jpg?rect=0%2C724%2C3024%2C3024&w=2048&h=2048&fm=jpg&q=90",
+              "alt": "Kamakura Station, Gairoto",
+              "filename": "kamakura-station-gairoto.jpg"
+            }
+          },
+          "summary": [
+            {
+              "_key": "3ee33ffc8635",
+              "_type": "block",
+              "children": [
+                {
+                  "_key": "102e935939f20",
+                  "_type": "span",
+                  "marks": [],
+                  "text": "Kamakura Station is the main railway hub in Kamakura, Japan, located on the JR Yokosuka Line and the Enoden Line. It serves as a gateway to the city’s historical attractions, such as the Great Buddha (Daibutsu) and various temples and shrines. "
+                }
+              ],
+              "markDefs": [],
+              "style": "normal"
+            },
+            {
+              "_key": "721ec9b34e04",
+              "_type": "block",
+              "children": [
+                {
+                  "_key": "2e1007f928eb",
+                  "_type": "span",
+                  "marks": [],
+                  "text": "Nearby, "
+                },
+                {
+                  "_key": "102e935939f21",
+                  "_type": "span",
+                  "marks": [
+                    "strong"
+                  ],
+                  "text": "Gairoto"
+                },
+                {
+                  "_key": "102e935939f22",
+                  "_type": "span",
+                  "marks": [],
+                  "text": " is a bustling street filled with shops, cafes, and restaurants, offering a vibrant mix of local crafts, souvenirs, and food. It’s a popular spot for visitors to experience Kamakura’s charm and culture."
+                }
+              ],
+              "markDefs": [],
+              "style": "normal"
+            }
+          ],
+          "locations": [
+            "$ref:247895a9-7f60-448f-b779-b72a694ab8f5",
+            "$ref:e4ad414f-d21c-4bc4-b78a-455233e6c1b6"
+          ]
+        },
+        "bylines": [
+          {
+            "byline": "4482b6ac-c8d4-469e-a8fd-a5c877350b8b",
+            "roleLabel": "Author"
+          }
+        ]
+      },
+      {
+        "id": "61888363-777d-4e22-adf5-1f00bbe3027a",
+        "slug": "welcome-to-japan",
+        "status": "published",
+        "data": {
+          "title": "Welcome to Japan",
+          "main_image": {
+            "$media": {
+              "url": "https://cdn.sanity.io/images/mjww87j1/production/5e958622ac414f42257162b7fa391811569bd3ff-3024x4032.jpg?rect=0%2C611%2C3024%2C3024&w=2048&h=2048&fm=jpg&q=90",
+              "alt": "Welcome to Japan",
+              "filename": "welcome-to-japan.jpg"
+            }
+          },
+          "summary": [
+            {
+              "_key": "487206fb2fcb",
+              "_type": "block",
+              "children": [
+                {
+                  "_key": "529aa0482f190",
+                  "_type": "span",
+                  "marks": [],
+                  "text": "The “Welcome to Japan” manhole cover at Narita Airport is a unique and charming feature that greets visitors upon arrival. These artistic covers have become popular among tourists, offering a memorable first impression of Japan’s culture and aesthetic values."
+                }
+              ],
+              "markDefs": [],
+              "style": "normal"
+            }
+          ],
+          "locations": [
+            "$ref:247895a9-7f60-448f-b779-b72a694ab8f5"
+          ]
+        },
+        "bylines": [
+          {
+            "byline": "4482b6ac-c8d4-469e-a8fd-a5c877350b8b",
+            "roleLabel": "Author"
+          }
+        ]
+      },
+      {
+        "id": "6c6791e9-90a3-4624-a6ce-537a60580feb",
+        "slug": "berliner",
+        "status": "published",
+        "data": {
+          "title": "Berliner",
+          "main_image": {
+            "$media": {
+              "url": "https://cdn.sanity.io/images/mjww87j1/production/4f129ce9e5a70b8cedcb88671ef3ed13f4736c04-3024x4032.jpg?rect=0%2C602%2C3024%2C3024&w=2048&h=2048&fm=jpg&q=90",
+              "alt": "Berliner",
+              "filename": "berliner.jpg"
+            }
+          },
+          "summary": [
+            {
+              "_key": "f7e1e8188df1",
+              "_type": "block",
+              "children": [
+                {
+                  "_key": "f922c0f12ece0",
+                  "_type": "span",
+                  "marks": [
+                    "strong"
+                  ],
+                  "text": "Berliner Wasserbetriebe"
+                },
+                {
+                  "_key": "f922c0f12ece1",
+                  "_type": "span",
+                  "marks": [],
+                  "text": " is the largest water supply and wastewater management company in Germany."
+                }
+              ],
+              "markDefs": [],
+              "style": "normal"
+            }
+          ],
+          "locations": [
+            "$ref:6131bced-0a71-4a59-b4a7-70a5a25a2605",
+            "$ref:1fd7f734-9da4-40e1-88cd-18d97c4cd92a"
+          ]
+        },
+        "bylines": [
+          {
+            "byline": "4482b6ac-c8d4-469e-a8fd-a5c877350b8b",
+            "roleLabel": "Author"
+          }
+        ]
+      },
+      {
+        "id": "d24cba69-5f2d-42e7-8cfb-b27d7d9e2044",
+        "slug": "hibiya-park",
+        "status": "published",
+        "data": {
+          "title": "Hibiya Park",
+          "main_image": {
+            "$media": {
+              "url": "https://cdn.sanity.io/images/mjww87j1/production/71ce4886c707afbfe3bb82ba12f3ead0c512952a-3024x4032.jpg?rect=0%2C538%2C3024%2C3024&w=2048&h=2048&fm=jpg&q=90",
+              "alt": "Hibiya Park",
+              "filename": "hibiya-park.jpg"
+            }
+          },
+          "summary": [
+            {
+              "_key": "2074d76aa078",
+              "_type": "block",
+              "children": [
+                {
+                  "_key": "5b773d2aeb6d0",
+                  "_type": "span",
+                  "marks": [],
+                  "text": "Hibiya Park is a historic public park located in central Tokyo, Japan, near the Imperial Palace and the bustling Ginza district. Opened in 1903, it was the first Western-style park in the country, featuring landscaped gardens, large open spaces, and beautiful seasonal flowers."
+                }
+              ],
+              "markDefs": [],
+              "style": "normal"
+            }
+          ],
+          "locations": [
+            "$ref:247895a9-7f60-448f-b779-b72a694ab8f5",
+            "$ref:cf72f594-c61f-43d9-82a9-0eb740759d16"
+          ]
+        },
+        "bylines": [
+          {
+            "byline": "4482b6ac-c8d4-469e-a8fd-a5c877350b8b",
+            "roleLabel": "Author"
+          }
+        ]
+      },
+      {
+        "id": "cc2c3a30-b064-4bd4-a123-2e08256d9e36",
+        "slug": "iruma-iru-tea-and-blue-impulse",
+        "status": "published",
+        "data": {
+          "title": "Iruma: Iru-Tea and Blue Impulse",
+          "main_image": {
+            "$media": {
+              "url": "https://cdn.sanity.io/images/mjww87j1/production/ae3d87515a9625021381176a15761078492388b2-720x1280.jpg?rect=0%2C358%2C720%2C720&w=720&h=720&fm=jpg&q=90",
+              "alt": "Iruma: Iru-Tea and Blue Impulse",
+              "filename": "iruma-iru-tea-and-blue-impulse.jpg"
+            }
+          },
+          "summary": [
+            {
+              "_key": "198a745cc487",
+              "_type": "block",
+              "children": [
+                {
+                  "_key": "774859b27f2e0",
+                  "_type": "span",
+                  "marks": [],
+                  "text": "Iruma is a city in Saitama Prefecture, Japan, known for its beautiful "
+                },
+                {
+                  "_key": "774859b27f2e1",
+                  "_type": "span",
+                  "marks": [
+                    "strong"
+                  ],
+                  "text": "satoyama"
+                },
+                {
+                  "_key": "774859b27f2e2",
+                  "_type": "span",
+                  "marks": [],
+                  "text": " landscapes, which are traditional rural areas combining farmland and forests. "
+                }
+              ],
+              "markDefs": [],
+              "style": "normal"
+            },
+            {
+              "_key": "c47c584b08a1",
+              "_type": "block",
+              "children": [
+                {
+                  "_key": "c95a8d26dd38",
+                  "_type": "span",
+                  "marks": [],
+                  "text": "The city is also famous for its local specialty, "
+                },
+                {
+                  "_key": "774859b27f2e3",
+                  "_type": "span",
+                  "marks": [
+                    "strong"
+                  ],
+                  "text": "Iru-Tea"
+                },
+                {
+                  "_key": "774859b27f2e4",
+                  "_type": "span",
+                  "marks": [],
+                  "text": ", a high-quality green tea cultivated in the region’s rich soil. Additionally, Iruma is home to the "
+                },
+                {
+                  "_key": "774859b27f2e5",
+                  "_type": "span",
+                  "marks": [
+                    "strong"
+                  ],
+                  "text": "Blue Impulse"
+                },
+                {
+                  "_key": "774859b27f2e6",
+                  "_type": "span",
+                  "marks": [],
+                  "text": ", Japan’s aerobatic demonstration team, which is based at the nearby Iruma Air Base. The team performs impressive aerial displays during events, attracting aviation enthusiasts from across the country."
+                }
+              ],
+              "markDefs": [],
+              "style": "normal"
+            }
+          ],
+          "locations": [
+            "$ref:247895a9-7f60-448f-b779-b72a694ab8f5",
+            "$ref:588301bc-65e3-4e2e-8031-b5fb0b443d70"
+          ]
+        },
+        "bylines": [
+          {
+            "byline": "4482b6ac-c8d4-469e-a8fd-a5c877350b8b",
+            "roleLabel": "Author"
+          }
+        ]
+      },
+      {
+        "id": "034210e3-2254-4c4f-a3be-31819829358e",
+        "slug": "johnson-town-park-saitama",
+        "status": "published",
+        "data": {
+          "title": "Johnson Town Park, Saitama",
+          "main_image": {
+            "$media": {
+              "url": "https://cdn.sanity.io/images/mjww87j1/production/53484354601c8510894e23defc865e3892f185ee-3024x4032.jpg?rect=0%2C638%2C3024%2C3024&w=2048&h=2048&fm=jpg&q=90",
+              "alt": "Johnson Town Park, Saitama",
+              "filename": "johnson-town-park-saitama.jpg"
+            }
+          },
+          "summary": [
+            {
+              "_key": "9dc024abf2b4",
+              "_type": "block",
+              "children": [
+                {
+                  "_key": "44a1362062990",
+                  "_type": "span",
+                  "marks": [],
+                  "text": "Johnson Town, located in Saitama, Japan, is a unique area known for its American-style townscape, reminiscent of post-World War II housing built for U.S. military personnel. The town features vintage American-style houses, cafes, shops, and parks, offering a nostalgic atmosphere."
+                }
+              ],
+              "markDefs": [],
+              "style": "normal"
+            }
+          ],
+          "locations": [
+            "$ref:247895a9-7f60-448f-b779-b72a694ab8f5",
+            "$ref:588301bc-65e3-4e2e-8031-b5fb0b443d70"
+          ]
+        },
+        "bylines": [
+          {
+            "byline": "4482b6ac-c8d4-469e-a8fd-a5c877350b8b",
+            "roleLabel": "Author"
+          }
+        ]
+      },
+      {
+        "id": "04688226-68a2-49b1-ba81-7e26f93517c9",
+        "slug": "godzilla-kabukicho",
+        "status": "published",
+        "data": {
+          "title": "Godzilla, Kabukicho",
+          "main_image": {
+            "$media": {
+              "url": "https://cdn.sanity.io/images/mjww87j1/production/1b2671596b035e8d4d4e68afa71c9ab76a7be5c2-3024x4032.jpg?rect=0%2C530%2C3024%2C3024&w=2048&h=2048&fm=jpg&q=90",
+              "alt": "Godzilla, Kabukicho",
+              "filename": "godzilla-kabukicho.jpg"
+            }
+          },
+          "summary": [
+            {
+              "_key": "1e6e11e533fc",
+              "_type": "block",
+              "children": [
+                {
+                  "_key": "aa2dfee200110",
+                  "_type": "span",
+                  "marks": [],
+                  "text": "The "
+                },
+                {
+                  "_key": "aa2dfee200111",
+                  "_type": "span",
+                  "marks": [
+                    "strong"
+                  ],
+                  "text": "Godzilla statue"
+                },
+                {
+                  "_key": "aa2dfee200112",
+                  "_type": "span",
+                  "marks": [],
+                  "text": " in Kabukicho, Shinjuku, Tokyo, is a popular attraction located atop the Toho Cinemas building. Standing over the entertainment district, this massive replica of Godzilla’s head towers 12 metres above ground, symbolising the city’s love for the iconic movie monster."
+                }
+              ],
+              "markDefs": [],
+              "style": "normal"
+            }
+          ],
+          "locations": [
+            "$ref:247895a9-7f60-448f-b779-b72a694ab8f5",
+            "$ref:cf72f594-c61f-43d9-82a9-0eb740759d16"
+          ]
+        },
+        "bylines": [
+          {
+            "byline": "4482b6ac-c8d4-469e-a8fd-a5c877350b8b",
+            "roleLabel": "Author"
+          }
+        ]
+      },
+      {
+        "id": "6852a3a4-d0c8-4bfb-a5c6-1294af645e8f",
+        "slug": "shirakawa-village",
+        "status": "published",
+        "data": {
+          "title": "Shirakawa Village",
+          "main_image": {
+            "$media": {
+              "url": "https://cdn.sanity.io/images/mjww87j1/production/e1759ec4137ddd23d8584e0dc6c9b65de202bc54-720x1280.jpg?rect=0%2C292%2C720%2C720&w=720&h=720&fm=jpg&q=90",
+              "alt": "Shirakawa Village",
+              "filename": "shirakawa-village.jpg"
+            }
+          },
+          "summary": [
+            {
+              "_key": "1c6109f2b052",
+              "_type": "block",
+              "children": [
+                {
+                  "_key": "a9ee6850f7d60",
+                  "_type": "span",
+                  "marks": [
+                    "strong"
+                  ],
+                  "text": "Shirakawa Village"
+                },
+                {
+                  "_key": "a9ee6850f7d61",
+                  "_type": "span",
+                  "marks": [],
+                  "text": ", located in Gifu Prefecture, Japan, is a UNESCO World Heritage Site known for its traditional "
+                },
+                {
+                  "_key": "a9ee6850f7d62",
+                  "_type": "span",
+                  "marks": [
+                    "strong"
+                  ],
+                  "text": "gassho-zukuri"
+                },
+                {
+                  "_key": "a9ee6850f7d63",
+                  "_type": "span",
+                  "marks": [],
+                  "text": " farmhouses. These unique thatched-roof homes, designed to withstand heavy snowfall, have steep, triangular roofs resembling hands in prayer. "
+                }
+              ],
+              "markDefs": [],
+              "style": "normal"
+            },
+            {
+              "_key": "75751f521015",
+              "_type": "block",
+              "children": [
+                {
+                  "_key": "75a0f80b9a6c",
+                  "_type": "span",
+                  "marks": [],
+                  "text": "The village offers a picturesque view of rural Japan, particularly stunning in winter when the houses are blanketed in snow. Visitors come to Shirakawa to experience the charm of Japan’s historical architecture and tranquil countryside, making it a popular spot for cultural tourism."
+                }
+              ],
+              "markDefs": [],
+              "style": "normal"
+            }
+          ],
+          "locations": [
+            "$ref:247895a9-7f60-448f-b779-b72a694ab8f5"
+          ]
+        },
+        "bylines": []
+      },
+      {
+        "id": "1bb7eb13-95b0-4ef1-99b4-d9861ce63910",
+        "slug": "dadaocheng-wharf",
+        "status": "published",
+        "data": {
+          "title": "Dadaocheng Wharf",
+          "main_image": {
+            "$media": {
+              "url": "https://cdn.sanity.io/images/mjww87j1/production/55d6abed2130eb8ea8b66a210f3c23753a7a0861-3024x4032.jpg?rect=0%2C479%2C3024%2C3024&w=2048&h=2048&fm=jpg&q=90",
+              "alt": "Dadaocheng Wharf",
+              "filename": "dadaocheng-wharf.jpg"
+            }
+          },
+          "summary": [
+            {
+              "_key": "85e29f1ac075",
+              "_type": "block",
+              "children": [
+                {
+                  "_key": "bf4b2a74d2160",
+                  "_type": "span",
+                  "marks": [
+                    "strong"
+                  ],
+                  "text": "Dadaocheng Wharf"
+                },
+                {
+                  "_key": "bf4b2a74d2161",
+                  "_type": "span",
+                  "marks": [],
+                  "text": " is a scenic riverside area in Taipei, Taiwan, located along the Tamsui River. Known for its vibrant atmosphere, the wharf is popular for leisurely walks, cycling, and riverside activities. It offers beautiful views of the sunset and the city skyline, especially in the evening. "
+                }
+              ],
+              "markDefs": [],
+              "style": "normal"
+            }
+          ],
+          "locations": [
+            "$ref:a3b47f83-0a4c-4ee6-a211-6b75af79a207",
+            "$ref:c54543f9-5b68-4871-9c31-ed9cb2bf7b0e"
+          ]
+        },
+        "bylines": [
+          {
+            "byline": "4482b6ac-c8d4-469e-a8fd-a5c877350b8b",
+            "roleLabel": "Author"
+          }
+        ]
+      },
+      {
+        "id": "61403579-a46e-4e34-b51a-8bfeeea3a375",
+        "slug": "zuoying-disctrict-kaohsiung",
+        "status": "published",
+        "data": {
+          "title": "Zuoying Disctrict, Kaohsiung",
+          "main_image": {
+            "$media": {
+              "url": "https://cdn.sanity.io/images/mjww87j1/production/2cea17c840b1487cc956986dd1a7b2ce16e94fd8-3024x4032.jpg?rect=0%2C535%2C3024%2C3024&w=2048&h=2048&fm=jpg&q=90",
+              "alt": "Zuoying Disctrict, Kaohsiung",
+              "filename": "zuoying-disctrict-kaohsiung.jpg"
+            }
+          },
+          "summary": [
+            {
+              "_key": "5ed14e988c6a",
+              "_type": "block",
+              "children": [
+                {
+                  "_key": "efa051377e910",
+                  "_type": "span",
+                  "marks": [
+                    "strong"
+                  ],
+                  "text": "Zuoying District"
+                },
+                {
+                  "_key": "efa051377e911",
+                  "_type": "span",
+                  "marks": [],
+                  "text": " in Kaohsiung, Taiwan, is a historically significant area known for its cultural landmarks and scenic beauty. It is home to the famous "
+                },
+                {
+                  "_key": "efa051377e912",
+                  "_type": "span",
+                  "marks": [
+                    "strong"
+                  ],
+                  "text": "Lotus Pond"
+                },
+                {
+                  "_key": "efa051377e913",
+                  "_type": "span",
+                  "marks": [],
+                  "text": ", surrounded by vibrant temples such as the Dragon and Tiger Pagodas, and the Spring and Autumn Pavilions. "
+                }
+              ],
+              "markDefs": [],
+              "style": "normal"
+            },
+            {
+              "_key": "2a996dcd418a",
+              "_type": "block",
+              "children": [
+                {
+                  "_key": "692333267059",
+                  "_type": "span",
+                  "marks": [],
+                  "text": "The district also houses "
+                },
+                {
+                  "_key": "efa051377e914",
+                  "_type": "span",
+                  "marks": [
+                    "strong"
+                  ],
+                  "text": "Zuoying Old City"
+                },
+                {
+                  "_key": "efa051377e915",
+                  "_type": "span",
+                  "marks": [],
+                  "text": ", one of the oldest fortified cities in Taiwan, offering a glimpse into the region’s history. Zuoying combines cultural heritage with natural beauty, making it a key tourist destination in Kaohsiung."
+                }
+              ],
+              "markDefs": [],
+              "style": "normal"
+            }
+          ],
+          "locations": [
+            "$ref:a3b47f83-0a4c-4ee6-a211-6b75af79a207",
+            "$ref:46ff5ac7-a053-4289-a585-63705668bae2"
+          ]
+        },
+        "bylines": [
+          {
+            "byline": "4482b6ac-c8d4-469e-a8fd-a5c877350b8b",
+            "roleLabel": "Author"
+          }
+        ]
+      },
+      {
+        "id": "d7c5ebd7-ed6a-4b74-ab08-7947f14443db",
+        "slug": "eastin-tan-station",
+        "status": "published",
+        "data": {
+          "title": "Eastin Tan Station",
+          "main_image": {
+            "$media": {
+              "url": "https://cdn.sanity.io/images/mjww87j1/production/f1fc15e8dffbf13b2447fd4f304cde3157b04cfc-3024x4032.jpg?rect=0%2C504%2C3024%2C3024&w=2048&h=2048&fm=jpg&q=90",
+              "alt": "Eastin Tan Station",
+              "filename": "eastin-tan-station.jpg"
+            }
+          },
+          "summary": [
+            {
+              "_key": "80c05ed325de",
+              "_type": "block",
+              "children": [
+                {
+                  "_key": "7265f34db0c70",
+                  "_type": "span",
+                  "marks": [
+                    "strong"
+                  ],
+                  "text": "Eastin Tan Hotel"
+                },
+                {
+                  "_key": "7265f34db0c71",
+                  "_type": "span",
+                  "marks": [],
+                  "text": " is a modern hotel located near "
+                },
+                {
+                  "_key": "7265f34db0c72",
+                  "_type": "span",
+                  "marks": [
+                    "strong"
+                  ],
+                  "text": "Nimmanhaemin Road"
+                },
+                {
+                  "_key": "7265f34db0c73",
+                  "_type": "span",
+                  "marks": [],
+                  "text": " in Chiang Mai, Thailand. It’s conveniently situated close to many popular attractions, including Chiang Mai University and trendy cafes and boutiques. "
+                }
+              ],
+              "markDefs": [],
+              "style": "normal"
+            },
+            {
+              "_key": "f09d9d9edb9f",
+              "_type": "block",
+              "children": [
+                {
+                  "_key": "25bb092f4800",
+                  "_type": "span",
+                  "marks": [],
+                  "text": "Though not an actual station, the hotel is named after the nearby "
+                },
+                {
+                  "_key": "7265f34db0c74",
+                  "_type": "span",
+                  "marks": [
+                    "strong"
+                  ],
+                  "text": "Maya Lifestyle Shopping Centre"
+                },
+                {
+                  "_key": "7265f34db0c75",
+                  "_type": "span",
+                  "marks": [],
+                  "text": " and is well-positioned for easy access to public transport and the city’s vibrant areas."
+                }
+              ],
+              "markDefs": [],
+              "style": "normal"
+            }
+          ],
+          "locations": [
+            "$ref:c59f5bf9-ead6-4316-a366-412cc3c0b3b3",
+            "$ref:a76fed6f-869e-4230-ab40-c496589dbd71"
+          ]
+        },
+        "bylines": [
+          {
+            "byline": "4482b6ac-c8d4-469e-a8fd-a5c877350b8b",
+            "roleLabel": "Author"
+          }
+        ]
+      }
+    ]
+  }
+}
