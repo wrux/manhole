@@ -25,6 +25,7 @@ import { join } from 'node:path';
 import sharp from 'sharp';
 
 const BOARD = new URL('../design/brand-board.png', import.meta.url).pathname;
+const OUTLINE_BOARD = new URL('../design/logo-outline-board.webp', import.meta.url).pathname;
 const OUT = new URL('../src/assets/brand/', import.meta.url).pathname;
 const SCALE = Number(process.env.TRACE_SCALE ?? 3);
 const OPT_TOLERANCE = process.env.TRACE_OPT ?? '1.0';
@@ -40,6 +41,16 @@ const SAMPLES = [
   { rgb: [0xde, 0x50, 0x22], cls: 'rust' },
   { rgb: [0xf8, 0xb8, 0x17], cls: 'mustard' },
   { rgb: [0x54, 0x86, 0x9f], cls: 'slate' },
+];
+
+/**
+ * Light-on-dark outline art: the cream linework is what gets drawn (as the
+ * `ink` layer, i.e. currentColor) and the dark board is background, with no
+ * plate, so the mascot's interior stays transparent over dark surfaces.
+ */
+const OUTLINE_SAMPLES = [
+  { rgb: [0x15, 0x20, 0x2c], cls: 'cream' },
+  { rgb: [0xfc, 0xf7, 0xeb], cls: 'ink' },
 ];
 
 const FILLS = {
@@ -71,32 +82,41 @@ const ASSETS = {
   'mascot-map': { box: [865, 240, 1057, 412] },
   'mascot-explorer': { box: [1075, 215, 1277, 417] },
   'mascot-sleepy': { box: [1305, 238, 1505, 407] },
+  // Outline variant for dark backgrounds, from design/logo-outline-board.webp.
+  'mascot-outline': { source: OUTLINE_BOARD, samples: OUTLINE_SAMPLES, box: [165, 232, 686, 584], plate: [] },
+  'wordmark-outline': {
+    source: OUTLINE_BOARD,
+    samples: OUTLINE_SAMPLES,
+    box: [718, 330, 1392, 562],
+    drop: [[1330, 500, 1390, 560]],
+    plate: [],
+  },
   'badge-grate': { box: [343, 768, 462, 884] },
   'badge-sakura': { box: [468, 768, 580, 884] },
   'badge-waves': { box: [583, 768, 700, 884] },
 };
 
-function classify(r, g, b) {
+function classify(r, g, b, samples = SAMPLES) {
   let best = 0;
   let bestDist = Infinity;
-  for (let i = 0; i < SAMPLES.length; i++) {
-    const [sr, sg, sb] = SAMPLES[i].rgb;
+  for (let i = 0; i < samples.length; i++) {
+    const [sr, sg, sb] = samples[i].rgb;
     const d = (r - sr) ** 2 + (g - sg) ** 2 + (b - sb) ** 2;
     if (d < bestDist) {
       bestDist = d;
       best = i;
     }
   }
-  return SAMPLES[best].cls;
+  return samples[best].cls;
 }
 
 const inside = (x, y, rects) => rects.some(([l, t, r, b]) => x >= l && x < r && y >= t && y < b);
 
-async function trace(name, { box, erase = [], drop = [], plate }) {
+async function trace(name, { source = BOARD, samples = SAMPLES, box, erase = [], drop = [], plate }) {
   const [left, top, right, bottom] = box;
   const width = (right - left) * SCALE;
   const height = (bottom - top) * SCALE;
-  const { data } = await sharp(BOARD)
+  const { data } = await sharp(source)
     .extract({ left, top, width: right - left, height: bottom - top })
     .resize(width, height, { kernel: 'lanczos3' })
     .removeAlpha()
@@ -107,7 +127,7 @@ async function trace(name, { box, erase = [], drop = [], plate }) {
   const classes = new Array(width * height);
   for (let i = 0; i < width * height; i++) {
     const [bx, by] = toBoard(i % width, Math.floor(i / width));
-    classes[i] = inside(bx, by, erase) ? 'cream' : classify(data[i * 3], data[i * 3 + 1], data[i * 3 + 2]);
+    classes[i] = inside(bx, by, erase) ? 'cream' : classify(data[i * 3], data[i * 3 + 1], data[i * 3 + 2], samples);
   }
 
   // Background: cream pixels reachable from the crop edge.
