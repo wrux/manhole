@@ -1,38 +1,52 @@
 ---
-import { getPostTeasers } from '~/sanity/queries';
+import { getCatalogue } from '~/lib/content';
 import PageLayout from '~/layouts/PageLayout.astro';
-import { PostTeaser } from '~/components';
+import { CoverCard, Mascot } from '~/components';
 
-const posts = await getPostTeasers(6);
+const { items } = await getCatalogue(Astro.locals);
+const recent = items.slice(0, 4);
 ---
 
-<PageLayout>
-  <div class="container mb-16 md:mb-20 lg:mb-24">
-    <div class="mx-auto max-w-2xl text-center">
-      <div class="mb-8 flex justify-center">
-        <div class="manhole-accent">
-          <div class="h-24 w-24 rounded-full border-8 border-current"></div>
-        </div>
-      </div>
-      <h1 class="type-h1 mb-6">404: Manhole not found!</h1>
-      <p class="type-lg mb-8 text-current/80">
-        Looks like our cover got away. While we search, enjoy more hole-some
-        content on our site!
+<PageLayout meta={{ title: 'Page not found | Manhole Gallery', noindex: true }}>
+  <section class="container">
+    <div class="lost">
+      <Mascot expression="map" loading="eager" class="mx-auto mb-8 h-36 md:h-44" label="Our collector, lost, reading a map" />
+      <p class="type-label mb-5 text-rust-deep">Error 404</p>
+      <h1 class="type-display mx-auto mb-6 max-w-3xl text-balance">Even our collector is lost.</h1>
+      <p class="type-lg mx-auto mb-10 max-w-xl text-ink/75">
+        We couldn't find the page you were after. While we lift a few more covers looking for it, there's plenty more
+        to discover in the gallery.
       </p>
-      <a class="button" href="/">
-        <span>Return to Gallery</span>
-      </a>
+      <div class="flex flex-wrap justify-center gap-3">
+        <a class="button" href="/">Back to the gallery</a>
+      </div>
     </div>
-  </div>
+  </section>
 
-  <div class="gallery-grid w-full">
-    {
-      posts.map((post) => (
-        <PostTeaser
-          imageSizes="(max-width: 474px) 100vw, (max-width: 1023px) 50vw, (max-width: 125rem) 33.334vw, 40rem"
-          post={post}
-        />
-      ))
-    }
-  </div>
+  {
+    recent.length > 0 && (
+      <section class="container pt-section" aria-labelledby="recent-title">
+        <h2 id="recent-title" class="type-h2 mb-8">
+          Recent discoveries
+        </h2>
+        <div class="gallery-grid">
+          {recent.map((item) => (
+            <CoverCard item={item} />
+          ))}
+        </div>
+      </section>
+    )
+  }
 </PageLayout>
+
+<style>
+  .lost {
+    border-radius: var(--mg-radius-lg);
+    border: 2px solid var(--mg-ink);
+    background-color: var(--mg-cream);
+    background-image: url('/brand/pattern-seigaiha-subtle.svg');
+    background-size: 120px 60px;
+    padding: 4rem 1.5rem;
+    text-align: center;
+  }
+</style>

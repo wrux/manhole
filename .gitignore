@@ -20,3 +20,17 @@ pnpm-debug.log*
 # macOS-specific files
 .DS_Store
 .vercel
+
+# EmDash local data
+data.db
+data.db-*
+uploads/
+.emdash/
+
+# Cloudflare local state and secrets
+.wrangler/
+.dev.vars
+.dev.vars.*
+
+# Migration package (large, regenerate with emdash site export)
+migration/

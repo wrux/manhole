@@ -1,85 +1,39 @@
 ---
-import { getPostTeasers } from '~/sanity/queries';
+import { getCatalogue } from '~/lib/content';
+import { coverList, siteSchema } from '~/lib/schema';
 import PageLayout from '~/layouts/PageLayout.astro';
-import { PostTeaser } from '~/components';
+import PageHero from '~/components/PageHero.astro';
+import { CoverCard, EndNote, Icon } from '~/components';
 
-const posts = await getPostTeasers();
+const { items, countries } = await getCatalogue(Astro.locals);
+
+const intro = `An international visual archive of ${items.length} manhole covers from ${countries.length} countries, photographed where they lie and catalogued one by one.`;
+// The first row loads straight away; the rest as they near the viewport.
+const EAGER = 4;
 ---
 
-<PageLayout>
-  <div class="container mb-16 md:mb-20 lg:mb-24">
-    <div class="mx-auto max-w-4xl text-center">
-      <h1 class="type-h1 mb-6 md:mb-8" transition:name="home-title">
-        <span class="sr-only">Manhole Gallery</span>
-        <span class="block">The Pavement</span>
-        <span
-          class="block bg-linear-to-r from-secondary to-tertiary bg-clip-text text-transparent"
-          >Chronicles</span
-        >
-      </h1>
-      <p class="type-lg mb-8 leading-relaxed text-current/80 md:mb-12" transition:name="home-description">
-        Discover the <em class="not-italic font-semibold text-secondary"
-          >unseen</em
-        > artistry of manhole covers from cities around the world. Each design tells
-        a story of culture, craftsmanship, and the beauty found in everyday infrastructure.
-      </p>
+<PageLayout
+  fullBleed
+  schema={[
+    siteSchema(),
+    coverList({ name: 'Manhole Gallery · The Pavement Chronicles', description: intro, path: '/', items }),
+  ]}
+>
+  <PageHero title="The Pavement Chronicles" eyebrow="Manhole Gallery" />
+
+  <section id="catalogue" class="container pt-10 lg:pt-16" aria-label="The catalogue">
+    <p class="type-lg mb-10 max-w-2xl text-ink/75 text-pretty lg:mb-14">
+      {intro} Pick a cover to read its story.
+    </p>
+    <div class="gallery-grid">
+      {items.map((item, index) => <CoverCard item={item} as="h2" lazy={index >= EAGER} />)}
+      <EndNote class="col-span-full" expression="camera" title={`That's all ${items.length}, for now.`}>
+        <p>Spotted one we're missing? Send us a photograph and where you found it.</p>
+        <a class="button mt-5" href="mailto:callum@wrux.com?subject=A%20manhole%20cover%20for%20the%20gallery">
+          Share a cover
+          <Icon name="camera" class="h-4 w-4" />
+        </a>
+      </EndNote>
     </div>
-  </div>
-
-  <div class="gallery-grid w-full" transition:name="home-gallery-grid">
-    {
-      posts.map((post, index) => (
-        <PostTeaser
-          imageSizes="(max-width: 474px) 100vw, (max-width: 1023px) 50vw, (max-width: 125rem) 33.334vw, 40rem"
-          post={post}
-          lazy={index >= 6}
-        />
-      ))
-    }
-    {
-      posts.length % 3 !== 0 && (
-        <div class="col-span-[-1] teaser-placeholder hidden flex-col items-center justify-center space-y-6 rounded-lg border-2 border-dashed border-current/20 bg-surface/50 p-12 text-center">
-          <div class="manhole-accent">
-            <div class="h-16 w-16 rounded-full border-4 border-current" />
-          </div>
-          <p class="type-h4">Feel free to contribute</p>
-          <p class="type-sm text-current/70 max-w-md">
-            Have a manhole cover design you'd like to share? We'd love to
-            feature it!
-          </p>
-          <a href="mailto:callum@wrux.com" class="button">
-            <span>Get in Touch</span>
-          </a>
-        </div>
-      )
-    }
-  </div>
+  </section>
 </PageLayout>
-
-<style>
-  .teaser-placeholder:nth-child(3n):nth-last-of-type(1) {
-    @screen xs {
-      display: flex;
-    }
-  }
-
-  .teaser-placeholder:nth-child(3n-1):nth-last-of-type(1) {
-    grid-column: span 1;
-
-    @screen xs {
-      display: flex;
-    }
-
-    @screen lg {
-      grid-column: span 2;
-    }
-  }
-
-  .teaser-placeholder:nth-child(3n-2):nth-last-of-type(1) {
-    grid-column: span 3;
-
-    @screen xs {
-      display: flex;
-    }
-  }
-</style>

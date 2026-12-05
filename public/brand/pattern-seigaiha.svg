@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 100" width="200" height="100">
+  <defs><symbol id="fan" overflow="visible">
+    <circle r="100" fill="#F8F4E9"/>
+    <circle r="92" fill="none" stroke="#7FA7BC" stroke-width="12"/>
+    <circle r="70" fill="none" stroke="#7FA7BC" stroke-width="16"/>
+    <circle r="46" fill="none" stroke="#7FA7BC" stroke-width="16"/>
+    <circle r="20" fill="#7FA7BC"/>
+    <path d="M59.26 9.39L79.02 12.51M53.46 27.24L71.28 36.32M42.43 42.43L56.57 56.57M27.24 53.46L36.32 71.28M9.39 59.26L12.51 79.02M-9.39 59.26L-12.51 79.02M-27.24 53.46L-36.32 71.28M-42.43 42.43L-56.57 56.57M-53.46 27.24L-71.28 36.32M-59.26 9.39L-79.02 12.51M-59.26 -9.39L-79.02 -12.51M-53.46 -27.24L-71.28 -36.32M-42.43 -42.43L-56.57 -56.57M-27.24 -53.46L-36.32 -71.28M-9.39 -59.26L-12.51 -79.02M9.39 -59.26L12.51 -79.02M27.24 -53.46L36.32 -71.28M42.43 -42.43L56.57 -56.57M53.46 -27.24L71.28 -36.32M59.26 -9.39L79.02 -12.51M36.00 0.00L56.00 0.00M31.18 18.00L48.50 28.00M18.00 31.18L28.00 48.50M0.00 36.00L0.00 56.00M-18.00 31.18L-28.00 48.50M-31.18 18.00L-48.50 28.00M-36.00 0.00L-56.00 0.00M-31.18 -18.00L-48.50 -28.00M-18.00 -31.18L-28.00 -48.50M-0.00 -36.00L-0.00 -56.00M18.00 -31.18L28.00 -48.50M31.18 -18.00L48.50 -28.00" stroke="#F8F4E9" stroke-width="7"/>
+  </symbol></defs>
+  <rect width="200" height="100" fill="#F8F4E9"/>
+  <use href="#fan" x="-200" y="-100"/><use href="#fan" x="0" y="-100"/><use href="#fan" x="200" y="-100"/><use href="#fan" x="400" y="-100"/><use href="#fan" x="-100" y="-50"/><use href="#fan" x="100" y="-50"/><use href="#fan" x="300" y="-50"/><use href="#fan" x="500" y="-50"/><use href="#fan" x="-200" y="0"/><use href="#fan" x="0" y="0"/><use href="#fan" x="200" y="0"/><use href="#fan" x="400" y="0"/><use href="#fan" x="-100" y="50"/><use href="#fan" x="100" y="50"/><use href="#fan" x="300" y="50"/><use href="#fan" x="500" y="50"/><use href="#fan" x="-200" y="100"/><use href="#fan" x="0" y="100"/><use href="#fan" x="200" y="100"/><use href="#fan" x="400" y="100"/><use href="#fan" x="-100" y="150"/><use href="#fan" x="100" y="150"/><use href="#fan" x="300" y="150"/><use href="#fan" x="500" y="150"/><use href="#fan" x="-200" y="200"/><use href="#fan" x="0" y="200"/><use href="#fan" x="200" y="200"/><use href="#fan" x="400" y="200"/><use href="#fan" x="-100" y="250"/><use href="#fan" x="100" y="250"/><use href="#fan" x="300" y="250"/><use href="#fan" x="500" y="250"/>
+</svg>

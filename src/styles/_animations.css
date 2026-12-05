@@ -1,105 +1,134 @@
-@keyframes fadeIn {
-  0% {
+/*
+ * View transitions between pages.
+ *
+ * The header and the pattern band behave as if they never left: the header's
+ * two pills hold still with no effect, the band changes height with its ink rule sliding to the new
+ * position, and the title swaps inside it. The content below fades up, and a
+ * cover's photo travels from its card to its page and back.
+ */
+@keyframes vt-out {
+  to {
     opacity: 0;
-  }
-  100% {
-    opacity: 1;
+    transform: translateY(-8px);
   }
 }
 
-/* View Transition Animations */
-@keyframes fade {
+@keyframes vt-in {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+}
+
+@keyframes vt-fade-out {
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes vt-fade-in {
   from {
     opacity: 0;
   }
-  to {
-    opacity: 1;
-  }
 }
 
-@keyframes slideFromRight {
-  from {
-    opacity: 0;
-    transform: translateX(20px);
-  }
-  to {
-    opacity: 1;
-    transform: translateX(0);
-  }
+::view-transition-group(*) {
+  animation-duration: 0.45s;
+  animation-timing-function: cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
-@keyframes slideFromLeft {
-  from {
-    opacity: 0;
-    transform: translateX(-20px);
-  }
-  to {
-    opacity: 1;
-    transform: translateX(0);
-  }
-}
-
-@keyframes slideFromBottom {
-  from {
-    opacity: 0;
-    transform: translateY(20px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-@keyframes scaleIn {
-  from {
-    opacity: 0;
-    transform: scale(0.95);
-  }
-  to {
-    opacity: 1;
-    transform: scale(1);
-  }
-}
-
-/* View Transition Styles */
 ::view-transition-old(root),
 ::view-transition-new(root) {
-  animation-duration: 0.3s;
-  animation-timing-function: ease-in-out;
+  animation-duration: 0.25s;
+  animation-timing-function: ease;
 }
 
-/* Smooth image transitions */
-::view-transition-old(post-image),
-::view-transition-new(post-image) {
-  animation-duration: 0.4s;
-  animation-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+/*
+ * Header: no effect at all. The two pills are named only so they are drawn
+ * above the page while it changes; the old snapshot is dropped and the new
+ * one shown as it is, so nothing fades or flashes.
+ */
+::view-transition-group(header-logo),
+::view-transition-group(header-nav) {
+  animation: none;
 }
 
-/* Header transitions */
-::view-transition-old(site-header),
-::view-transition-new(site-header) {
-  animation-duration: 0.2s;
-  animation-timing-function: ease-out;
+::view-transition-old(header-logo),
+::view-transition-old(header-nav) {
+  display: none;
 }
 
-/* Gallery grid transitions */
-::view-transition-old(home-gallery-grid),
-::view-transition-new(home-gallery-grid) {
+::view-transition-new(header-logo),
+::view-transition-new(header-nav) {
+  animation: none;
+}
+
+/* The band: the new one is simply there, revealed or cropped as its box resizes. */
+::view-transition-group(page-hero) {
+  overflow: clip;
+}
+
+::view-transition-old(page-hero):not(:only-child),
+::view-transition-old(page-hero-rule):not(:only-child) {
+  display: none;
+}
+
+::view-transition-new(page-hero):not(:only-child),
+::view-transition-new(page-hero-rule):not(:only-child) {
+  animation: none;
+}
+
+/* Title and the line above it: the old lifts away, the new rises in. */
+::view-transition-old(page-hero-title),
+::view-transition-old(page-hero-eyebrow) {
+  animation: 0.16s ease-in both vt-out;
+}
+
+::view-transition-new(page-hero-title) {
+  animation: 0.45s 0.1s cubic-bezier(0.2, 0.8, 0.2, 1) both vt-in;
+}
+
+::view-transition-new(page-hero-eyebrow) {
+  animation: 0.45s 0.06s cubic-bezier(0.2, 0.8, 0.2, 1) both vt-in;
+}
+
+/* Content below the band. */
+::view-transition-old(page-main) {
+  animation: 0.16s ease-in both vt-fade-out;
+}
+
+::view-transition-new(page-main) {
+  animation: 0.45s 0.08s cubic-bezier(0.2, 0.8, 0.2, 1) both vt-in;
+}
+
+::view-transition-old(site-footer) {
+  animation: 0.16s ease both vt-fade-out;
+}
+
+::view-transition-new(site-footer) {
+  animation: 0.3s 0.15s ease both vt-fade-in;
+}
+
+/*
+ * A cover's photo, travelling between its card and its page. Only the card
+ * you clicked (or are returning to) takes part: the `$_morph` signal names one
+ * cover, and that cover's card and page photo take the name from it.
+ */
+::view-transition-group(cover-photo) {
   animation-duration: 0.5s;
-  animation-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+  animation-timing-function: cubic-bezier(0.3, 0.7, 0.1, 1);
 }
 
-/* Title transitions */
-::view-transition-old(home-title),
-::view-transition-new(home-title) {
-  animation-duration: 0.3s;
-  animation-timing-function: ease-out;
+::view-transition-old(cover-photo),
+::view-transition-new(cover-photo) {
+  block-size: 100%;
+  object-fit: cover;
 }
 
-/* Ensure view transitions are enabled */
-@supports (view-transition-name: none) {
-  /* Default transition for all elements */
-  * {
-    view-transition-name: none;
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
   }
 }

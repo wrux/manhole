@@ -1,12 +1,54 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
-  "name": "manhole",
-  "main": "./dist/_worker.js/index.js",
-  "compatibility_date": "2026-11-01",
-  "compatibility_flags": ["nodejs_compat"],
-  "assets": {
-    "binding": "ASSETS",
-    "directory": "./dist"
+  "name": "manhole-gallery",
+  // The wrux account, which holds the manhole.gallery zone.
+  "account_id": "6a12adbe800ddda358220d2b4ccf4fd4",
+  "main": "./src/worker.ts",
+  // Pre-launch address. At go-live, add { "pattern": "manhole.gallery", "custom_domain": true }
+  // (after detaching the domain from the old `manhole` Worker); see README.
+  "routes": [{ "pattern": "preview.manhole.gallery", "custom_domain": true }],
+  "vars": {
+    // Admin passkeys belong to manhole.gallery (siteUrl); this lets the preview
+    // subdomain sign in with them too.
+    "EMDASH_ALLOWED_ORIGINS": "https://preview.manhole.gallery",
   },
-  "observability": { "enabled": true }
+  "compatibility_date": "2026-12-05",
+  "compatibility_flags": ["nodejs_compat"],
+  // EmDash content database (created by the first deploy, 2026-12-05).
+  // `remote`: a production build (`npm run build`) prerenders from the live database.
+  // Dev, local builds and `wrangler dev --local` keep to .wrangler/state.
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "manhole-gallery",
+      "database_id": "87788419-3c90-45a4-9c0c-ca22db895ee2",
+      "remote": true,
+    },
+  ],
+  // EmDash media library. Create it once with `npx wrangler r2 bucket create
+  // manhole-gallery-media` (R2 must be enabled on the account in the dashboard).
+  "r2_buckets": [
+    {
+      "binding": "MEDIA",
+      "bucket_name": "manhole-gallery-media",
+    },
+  ],
+  // Resizes and re-encodes media for the Image component.
+  "images": {
+    "binding": "IMAGES",
+  },
+  // Co-editing rooms, one Durable Object per entry being edited.
+  "durable_objects": {
+    "bindings": [{ "name": "EMDASH_ROOMS", "class_name": "EmDashRoom" }],
+  },
+  "exports": {
+    "EmDashRoom": { "type": "durable-object", "storage": "sqlite" },
+  },
+  // Scheduled publishing and general EmDash maintenance.
+  "triggers": {
+    "crons": ["* * * * *"],
+  },
+  "observability": {
+    "enabled": true,
+  },
 }

@@ -31,13 +31,13 @@ const styleIs = (style: string) => style === node.style;
     </h6>
   ) : styleIs('blockquote') ? (
     <blockquote
-      class="my-6 border-l-4 border-secondary/50 bg-surface/50 py-4 pl-6 italic"
+      class="my-6 border-l-4 border-rust py-1 pl-6 font-display text-xl italic text-ink"
       {...attrs}
     >
       <slot />
     </blockquote>
   ) : styleIs('normal') ? (
-    <p class="type-md my-4" {...attrs}>
+    <p class="type-md my-4 first:mt-0 [&_a]:link" {...attrs}>
       <slot />
     </p>
   ) : (

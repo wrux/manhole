@@ -3,46 +3,50 @@
   "type": "module",
   "version": "0.0.1",
   "scripts": {
-    "dev": "astro dev",
-    "start": "astro dev",
+    "dev": "node scripts/dev.mjs",
+    "dev:astro": "astro dev",
+    "start": "wrangler dev --local",
     "build": "astro build",
-    "preview": "astro preview",
-    "astro": "astro"
+    "build:local": "MANHOLE_BUILD=local astro build",
+    "preview": "npm run build:local && wrangler dev --local --port 8787",
+    "astro": "astro",
+    "typecheck": "astro check",
+    "deploy": "astro build && wrangler deploy",
+    "deploy:bootstrap": "MANHOLE_BUILD=bootstrap astro build && wrangler deploy",
+    "cf-typegen": "wrangler types",
+    "migrate:import": "emdash site import migration/manhole.emdash",
+    "brand:trace": "node scripts/trace-brand.mjs",
+    "brand:build": "node scripts/build-brand-assets.mjs"
   },
   "dependencies": {
-    "@astrojs/cloudflare": "^12.6.13",
-    "@astrojs/react": "^4.4.2",
-    "@astrojs/sitemap": "^3.6.0",
-    "@phosphor-icons/react": "^2.1.10",
-    "@sanity/astro": "^3.2.11",
-    "@sanity/dashboard": "^5.0.1",
-    "@sanity/image-url": "^2.0.2",
-    "@sanity/vision": "^5.1.0",
+    "@astrojs/cloudflare": "^14.4.10",
+    "@astrojs/react": "^7.1.9",
+    "@emdash-cms/cloudflare": "^1.7.0",
+    "@sigmx/astro": "^0.3.0",
     "@tailwindcss/vite": "^4.1.18",
-    "@types/react": "^19.2.7",
-    "@types/react-dom": "^19.2.3",
-    "astro": "^5.16.6",
-    "astro-portabletext": "^0.12.0",
-    "astro-seo": "^0.8.4",
+    "astro": "^7.4.14",
+    "astro-portabletext": "^1.0.1",
+    "astro-seo": "^1.2.0",
     "class-variance-authority": "^0.7.1",
-    "groq": "^5.1.0",
+    "emdash": "^1.7.0",
     "react": "^19.2.3",
     "react-dom": "^19.2.3",
-    "rollup": "^4.54.0",
-    "sanity": "^5.1.0",
-    "sanity-plugin-asset-source-unsplash": "^7.0.0",
-    "sanity-plugin-dashboard-widget-document-list": "^2.1.1",
-    "sanity-plugin-media": "^4.1.1",
-    "styled-components": "^6.1.19",
+    "sigmx": "^0.3.0",
     "tailwindcss": "^4.1.18"
   },
-  "optionalDependencies": {
-    "@esbuild/linux-x64": "^0.25.12",
-    "@rollup/rollup-linux-x64-gnu": "^4.54.0",
-    "@tailwindcss/oxide-linux-x64-gnu": "^4.1.18",
-    "lightningcss-linux-x64-gnu": "^1.30.2"
+  "engines": {
+    "node": ">=22.16"
+  },
+  "emdash": {
+    "seed": "seed/seed.json"
   },
   "devDependencies": {
-    "wrangler": "^4.158.0"
+    "@astrojs/check": "^0.9.12",
+    "@cloudflare/workers-types": "^5.20261203.1",
+    "@types/react": "^19.2.7",
+    "@types/react-dom": "^19.2.3",
+    "sharp": "^0.35.6",
+    "typescript": "^6.0.3",
+    "wrangler": "^4.171.0"
   }
 }

@@ -1,372 +1,249 @@
 ---
-import { Wordmark } from '~/components';
-import BaseLayout from './BaseLayout.astro';
-import { getCountryList } from '~/sanity/queries';
-
-type meta = {
-  title?: string;
-  description?: string;
-  image?: string;
-};
+import { CountryShape, Icon, Logo } from '~/components';
+import BaseLayout, { type Meta } from './BaseLayout.astro';
+import { getCatalogue } from '~/lib/content';
+import { pagePath } from '~/lib/path';
 
 export type Props = {
-  meta?: meta;
+  meta?: Meta;
+  /** schema.org JSON-LD for the page. */
+  schema?: object | object[];
+  /** The page's first section (a PageHero) runs up behind the floating header. */
+  fullBleed?: boolean;
 };
 
-const { meta } = Astro.props;
-const countries = await getCountryList();
-const currentPath = Astro.url.pathname;
+const { meta, schema, fullBleed = false } = Astro.props;
+const { countries, items } = await getCatalogue(Astro.locals);
+const currentPath = pagePath(Astro.url);
+const onCountryPage = currentPath.startsWith('/country/');
+const currentCountry = countries.find(({ country }) => currentPath === `/country/${country.id}`);
+const year = new Date().getFullYear();
+
+// The header is two floating pills (logo on cream, navigation on ink). They
+// lift when the page scrolls or the menu opens: sigmx toggles `is-scrolled`
+// and `is-menu-open` on the header (`group/header`).
+const pill =
+  'pointer-events-auto flex h-13 items-center rounded-full border-2 border-ink shadow-pill transition-[box-shadow,translate] duration-300 lg:h-15 group-[.is-scrolled]/header:shadow-pill-raised group-[.is-menu-open]/header:shadow-pill-raised';
+// Nav items sit 4px (6px on large screens) inside the pill all round.
+const navItem = 'h-10 focus-visible:outline-mustard focus-visible:outline-offset-2 lg:h-11';
+const navLink = `${navItem} inline-flex cursor-pointer items-center gap-1.5 rounded-full px-[1.1rem] text-sm leading-none font-semibold text-cream transition-colors hover:bg-cream/15 aria-expanded:bg-cream aria-expanded:text-ink`;
+const navActive = 'shadow-[inset_0_0_0_2px_rgb(248_244_233/0.35)]';
+const menuItem =
+  'group flex items-center gap-3 rounded-md px-3 py-[0.7rem] transition-colors hover:bg-paper aria-[current=page]:bg-ink aria-[current=page]:text-cream';
+const menuName = 'block truncate font-display text-lg leading-tight font-bold';
+const menuMuted = 'text-ink/70 group-aria-[current=page]:text-cream/70';
+const footerHeading = 'flex items-center gap-2 text-[11px] leading-none font-bold tracking-[0.14em] text-mustard uppercase';
 ---
 
-<BaseLayout meta={meta}>
+<BaseLayout meta={meta} schema={schema}>
+  <a
+    href="#main"
+    class="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[60] focus:rounded-full focus:bg-ink focus:px-4 focus:py-2 focus:text-cream"
+  >
+    Skip to content
+  </a>
+
   <header
     id="site-header"
-    class="sticky top-0 z-50 mb-8 w-full py-3 lg:py-6 transition-all duration-300 lg:mb-12 lg:mix-blend-difference"
-    transition:name="site-header"
+    class="group/header pointer-events-none fixed inset-x-0 top-0 z-50"
+    data-signals="{ _menuOpen: false, _headerScrolled: false }"
+    data-init="$_headerScrolled = scrollY > 8"
+    data-on:scroll__window="$_headerScrolled = scrollY > 8"
+    data-on:keydown__window="evt.key === 'Escape' && $_menuOpen && ($_menuOpen = false, $_menuToggle.focus())"
+    data-class:is-scrolled="$_headerScrolled"
+    data-class:is-menu-open="$_menuOpen"
   >
-    <div class="container max-w-full">
-      <div class="flex items-center justify-between gap-4">
+    <div class="container pt-3 lg:pt-4" data-on:click__outside="$_menuOpen = false">
+      <div class="pointer-events-none flex items-center justify-between gap-3">
         <a
           href="/"
-          class="group header-branding inline-flex items-center gap-3 rounded-full bg-white/10 px-3 py-2 transition-all duration-300 backdrop-blur-sm"
-          aria-label="Manhole Gallery - Home"
-          transition:name="header-logo"
+          class:list={[
+            pill,
+            'shrink-0 gap-2.5 bg-cream pr-[1.15rem] pl-[0.9rem] [view-transition-name:header-logo] hover:-translate-y-px hover:shadow-pill-hover lg:pr-[1.4rem] lg:pl-[1.1rem]',
+          ]}
+          aria-label="Manhole Gallery, home"
         >
-          <div class="relative h-2 w-2" aria-hidden="true">
-            <svg
-              class="h-full w-full header-branding-svg"
-              viewBox="0 0 16 16"
-              fill="none"
-              xmlns="http://www.w3.org/2000/svg"
-            >
-              <circle
-                cx="8"
-                cy="8"
-                r="7"
-                stroke="white"
-                stroke-width="2"
-                fill="none"
-                class="header-circle"></circle>
-            </svg>
-          </div>
-          <span
-            class="text-xs font-semibold uppercase tracking-wider text-white transition-all duration-300"
-          >
-            Manhole Gallery
-          </span>
+          <Logo variant="mark" alt="" loading="eager" class="h-8 lg:h-10" />
+          <Logo variant="wordmark" alt="" loading="eager" class="h-[1.3rem] lg:h-[1.6rem]" />
         </a>
 
-        {
-          countries && countries.length > 0 && (
-            <>
-              {/* Desktop Navigation */}
-              <nav
-                class="hidden lg:flex flex-wrap items-center gap-2"
-                aria-label="Countries"
-                transition:name="desktop-nav"
-              >
-                {countries.map((country) => {
-                  const isActive = currentPath === `/country/${country.slug}`;
-                  return (
-                    <a
-                      class={`text-xs font-semibold uppercase tracking-wider rounded-full px-2.5 py-1 transition-all duration-300 backdrop-blur-sm ${
-                        isActive
-                          ? 'bg-secondary text-black'
-                          : 'bg-white/10 hover:bg-white/20 text-white'
-                      }`}
-                      href={`/country/${country.slug}`}
-                      aria-label={`View all posts in ${country.name}`}
-                      aria-current={isActive ? 'page' : undefined}
-                      transition:name={`country_list_${country._id}`}
-                    >
-                      {country.name}
-                    </a>
-                  );
-                })}
-              </nav>
-
-              {/* Mobile Menu Button */}
+        <nav aria-label="Main" class:list={[pill, 'gap-1 bg-ink px-1 [view-transition-name:header-nav] lg:px-1.5']}>
+          <a href="/catalogue" class:list={[navLink, 'max-sm:hidden', currentPath === '/catalogue' && navActive]}>
+            Catalogue
+          </a>
+          {
+            countries.length > 0 && (
               <button
-                id="mobile-menu-button"
-                class="lg:hidden rounded-full bg-white/10 p-2 text-white transition-all duration-300 hover:bg-white/20 backdrop-blur-sm"
-                aria-label="Toggle menu"
+                type="button"
+                class:list={[navLink, onCountryPage && navActive]}
                 aria-expanded="false"
-                aria-controls="mobile-menu"
+                aria-controls="country-menu"
+                data-ref="_menuToggle"
+                data-on:click="$_menuOpen = !$_menuOpen"
+                data-attr:aria-expanded="$_menuOpen ? 'true' : 'false'"
               >
+                <span class="sm:hidden">Menu</span>
+                <span class="hidden sm:inline">Countries</span>
+                {currentCountry && <span class="sr-only">, currently {currentCountry.country.data.name}</span>}
                 <svg
-                  class="h-5 w-5"
+                  class="h-4 w-4 transition-transform duration-200 [[aria-expanded=true]_&]:rotate-180"
+                  viewBox="0 0 24 24"
                   fill="none"
                   stroke="currentColor"
-                  viewBox="0 0 24 24"
-                  xmlns="http://www.w3.org/2000/svg"
+                  stroke-width="2.25"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
                 >
-                  <path
-                    id="menu-icon"
-                    stroke-linecap="round"
-                    stroke-linejoin="round"
-                    stroke-width="2"
-                    d="M4 6h16M4 12h16M4 18h16"
-                  />
-                  <path
-                    id="close-icon"
-                    class="hidden"
-                    stroke-linecap="round"
-                    stroke-linejoin="round"
-                    stroke-width="2"
-                    d="M6 18L18 6M6 6l12 12"
-                  />
+                  <path d="m6 9 6 6 6-6" />
                 </svg>
               </button>
-            </>
-          )
-        }
+            )
+          }
+          <a href="mailto:callum@wrux.com?subject=A%20manhole%20cover%20for%20the%20gallery" class:list={['button hidden px-5 py-0 md:inline-flex', navItem]}>
+            <Icon name="camera" class="h-4 w-4" />
+            Share a cover
+          </a>
+        </nav>
       </div>
+
+      {
+        countries.length > 0 && (
+          <div
+            id="country-menu"
+            class="pointer-events-auto mt-2 hidden max-h-[calc(100svh-6rem)] origin-top-right overflow-auto rounded-lg border-2 border-ink bg-cream p-2 shadow-menu sm:p-5 [&.is-open]:block [&.is-open]:animate-menu-in motion-reduce:[&.is-open]:animate-none"
+            data-class:is-open="$_menuOpen"
+            data-on:click="evt.target.closest('a') && ($_menuOpen = false)"
+          >
+            <p class="type-label hidden items-center gap-2 px-1 pb-4 text-ink/70 sm:flex">
+              <Icon name="map" class="h-4 w-4" />
+              Explore by country
+            </p>
+            {/* Phones: one plain list, catalogue first, then countries with their counts. */}
+            <ul class="grid gap-0.5 sm:grid-cols-3 sm:gap-2 lg:grid-cols-4">
+              <li class="sm:hidden">
+                <a class={menuItem} href="/catalogue" aria-current={currentPath === '/catalogue' ? 'page' : undefined}>
+                  <span class={menuName}>Catalogue</span>
+                  <span class:list={['ml-auto text-sm tabular-nums', menuMuted]}>{items.length}</span>
+                </a>
+              </li>
+              <li class="mx-3 my-1.5 h-px bg-ink/10 sm:hidden" aria-hidden="true"></li>
+              {countries.map(({ country, items: countryItems, cities }) => {
+                const href = `/country/${country.id}`;
+                return (
+                  <li>
+                    <a class={menuItem} href={href} aria-current={currentPath === href ? 'page' : undefined}>
+                      <span class="hidden h-12 w-14 shrink-0 items-center justify-center sm:flex">
+                        <CountryShape
+                          countryCode={country.data.country_code}
+                          class="max-h-12 max-w-14 text-slate transition-colors group-hover:text-rust"
+                          size="xs"
+                        />
+                      </span>
+                      <span class="min-w-0 flex-1">
+                        <span class={menuName}>{country.data.name}</span>
+                        <span class:list={['hidden truncate text-xs sm:block', menuMuted]}>
+                          {countryItems.length} {countryItems.length === 1 ? 'cover' : 'covers'}
+                          {cities.length > 0 && ` · ${cities.length} ${cities.length === 1 ? 'city' : 'cities'}`}
+                        </span>
+                      </span>
+                      <span class:list={['ml-auto text-sm tabular-nums sm:hidden', menuMuted]}>
+                        {countryItems.length}
+                        <span class="sr-only">{countryItems.length === 1 ? 'cover' : 'covers'}</span>
+                      </span>
+                    </a>
+                  </li>
+                );
+              })}
+            </ul>
+          </div>
+        )
+      }
     </div>
   </header>
 
-  {/* Mobile Navigation - Slides down from top */}
-  {
-    countries && countries.length > 0 && (
-      <nav
-        id="mobile-menu"
-        class="mobile-menu fixed top-0 left-0 right-0 z-40 w-full bg-surface transform -translate-y-full transition-transform duration-300 ease-in-out lg:hidden shadow-lg"
-        aria-label="Countries"
-      >
-        <div class="container pt-16 pb-8">
-          <div class="flex flex-col gap-2">
-            {countries.map((country) => {
-              const isActive = currentPath === `/country/${country.slug}`;
-              return (
-                <a
-                  class={`text-xs font-semibold uppercase tracking-wider rounded-full px-4 py-3 transition-all duration-300 text-center ${
-                    isActive
-                      ? 'bg-secondary text-black'
-                      : 'bg-current/20 hover:bg-current/30 text-white'
-                  }`}
-                  href={`/country/${country.slug}`}
-                  aria-label={`View all posts in ${country.name}`}
-                  aria-current={isActive ? 'page' : undefined}
-                  transition:name={`country_list_${country._id}`}
-                >
-                  {country.name}
-                </a>
-              );
-            })}
-          </div>
-        </div>
-      </nav>
-    )
-  }
-
-  <main class="w-full flex-1" transition:animate="fade">
+  <main
+    id="main"
+    class:list={['w-full flex-1 [view-transition-name:page-main]', !fullBleed && 'pt-24 lg:pt-32']}
+    data-signals__ifmissing="{ _morph: '' }"
+  >
     <slot />
   </main>
 
-  <footer class="mt-16 w-full py-8 md:mt-20" transition:name="site-footer">
-    <div class="container">
-      <div class="flex flex-wrap items-center justify-center gap-4 text-center">
-        <p class="type-sm text-current/50">
-          © {new Date().getFullYear()} Manhole Gallery
-        </p>
-        <span class="text-current/30">·</span>
-        <p class="type-sm text-current/50">
-          Created by{' '}
+  <footer class="mt-section [view-transition-name:site-footer]">
+    <div
+      class="h-18 bg-cream bg-[url(/brand/pattern-seigaiha.svg)] bg-size-[112px_56px] bg-bottom [mask-image:linear-gradient(to_bottom,transparent,#000_70%)]"
+      aria-hidden="true"
+    >
+    </div>
+    <div class="bg-ink text-cream">
+      <div class="container grid gap-12 py-16 md:grid-cols-2 lg:grid-cols-[1.3fr_1fr_1fr_1.2fr] lg:py-20">
+        <div class="space-y-5">
+          <Logo variant="outline-stacked" class="w-40 lg:w-48" />
+          <p class="max-w-xs font-display text-xl italic text-cream/80">The Pavement Chronicles.</p>
+        </div>
+
+        <nav aria-labelledby="footer-explore" class="space-y-4">
+          <p id="footer-explore" class={footerHeading}><Icon name="compass" class="h-4 w-4" />Explore</p>
+          <ul class="space-y-2.5 text-cream/80">
+            <li><a href="/" class="link-reverse hover:text-cream">The gallery</a></li>
+            <li><a href="/catalogue" class="link-reverse hover:text-cream">The catalogue</a></li>
+            {
+              items[0] && (
+                <li>
+                  <a href={`/post/${items[0].post.id}`} class="link-reverse hover:text-cream">
+                    Latest discovery
+                  </a>
+                </li>
+              )
+            }
+          </ul>
+        </nav>
+
+        <nav aria-labelledby="footer-countries" class="space-y-4">
+          <p id="footer-countries" class={footerHeading}><Icon name="globe" class="h-4 w-4" />Countries</p>
+          <ul class="grid grid-cols-2 gap-x-4 gap-y-2.5 text-cream/80 lg:grid-cols-1">
+            {
+              countries.map(({ country }) => (
+                <li>
+                  <a href={`/country/${country.id}`} class="link-reverse hover:text-cream">
+                    {country.data.name}
+                  </a>
+                </li>
+              ))
+            }
+          </ul>
+        </nav>
+
+        <div class="space-y-4">
+          <p class={footerHeading}><Icon name="info" class="h-4 w-4" />About</p>
+          <p class="text-cream/80">
+            An international visual archive of manhole covers, photographed where they lie and catalogued one by one.
+          </p>
           <a
-            href="https://wrux.com"
-            class="transition-opacity hover:opacity-70"
-            target="_blank"
-            rel="nofollow"
+            href="mailto:callum@wrux.com?subject=A%20manhole%20cover%20for%20the%20gallery"
+            class="inline-flex items-center gap-2 font-semibold text-cream underline decoration-rust decoration-2 underline-offset-4 transition-colors hover:text-mustard"
           >
+            Share a discovery
+          </a>
+        </div>
+      </div>
+
+      <div class="container flex flex-col gap-4 border-t border-cream/10 py-6 text-sm text-cream/60 sm:flex-row sm:items-center sm:justify-between">
+        <p>
+          © {year} Manhole Gallery · Created by{' '}
+          <a href="https://wrux.com" class="link-reverse text-cream" target="_blank" rel="noreferrer">
             Callum Bonnyman
           </a>
         </p>
-        <span class="text-current/30">·</span>
-        <a
-          href="https://github.com/wrux/manhole"
-          rel="nofollow"
-          class="type-sm text-current/50 transition-opacity hover:opacity-70"
-          target="_blank"
-        >
-          GitHub
-        </a>
+        <div class="flex items-center gap-5">
+          <a href="https://github.com/wrux/manhole" class="link-reverse text-cream" target="_blank" rel="noreferrer">
+            GitHub
+          </a>
+          <Logo variant="outline-mark" alt="" class="h-9" />
+        </div>
       </div>
     </div>
   </footer>
 
-  <script>
-    // Mobile menu toggle - works with Astro view transitions
-    let handleMenuToggle: ((e: any) => void) | null = null;
-    let handleLinkClick: ((e: any) => void) | null = null;
-    let handleOutsideClick: ((e: any) => void) | null = null;
-
-    function setupMobileMenu() {
-      const menuButton = document.getElementById('mobile-menu-button');
-      const mobileMenu = document.getElementById('mobile-menu');
-      const body = document.body;
-
-      if (!menuButton || !mobileMenu) return;
-
-      // Remove old listeners if they exist
-      if (handleMenuToggle) {
-        document.removeEventListener('click', handleMenuToggle);
-      }
-      if (handleLinkClick) {
-        document.removeEventListener('click', handleLinkClick);
-      }
-      if (handleOutsideClick) {
-        document.removeEventListener('click', handleOutsideClick);
-      }
-
-      // Use event delegation on document to work with view transitions
-      handleMenuToggle = function (e: any) {
-        const target = e.target;
-        if (
-          target.id === 'mobile-menu-button' ||
-          target.closest('#mobile-menu-button')
-        ) {
-          const button = document.getElementById('mobile-menu-button');
-          const menu = document.getElementById('mobile-menu');
-          const menuIconEl = document.getElementById('menu-icon');
-          const closeIconEl = document.getElementById('close-icon');
-
-          if (!button || !menu) return;
-
-          const isExpanded = button.getAttribute('aria-expanded') === 'true';
-
-          if (isExpanded) {
-            // Close menu
-            menu.classList.remove('translate-y-0');
-            menu.classList.add('-translate-y-full');
-            button.setAttribute('aria-expanded', 'false');
-            if (menuIconEl) menuIconEl.classList.remove('hidden');
-            if (closeIconEl) closeIconEl.classList.add('hidden');
-            body.style.overflow = '';
-          } else {
-            // Open menu
-            menu.classList.remove('-translate-y-full');
-            menu.classList.add('translate-y-0');
-            button.setAttribute('aria-expanded', 'true');
-            if (menuIconEl) menuIconEl.classList.add('hidden');
-            if (closeIconEl) closeIconEl.classList.remove('hidden');
-            body.style.overflow = 'hidden';
-          }
-        }
-      };
-
-      // Close menu when clicking on a link
-      handleLinkClick = function (e: any) {
-        const target = e.target;
-        const currentMenu = document.getElementById('mobile-menu');
-        if (
-          target.tagName === 'A' &&
-          currentMenu &&
-          currentMenu.contains(target)
-        ) {
-          const menu = document.getElementById('mobile-menu');
-          const button = document.getElementById('mobile-menu-button');
-          const menuIconEl = document.getElementById('menu-icon');
-          const closeIconEl = document.getElementById('close-icon');
-
-          if (menu) menu.classList.remove('translate-y-0');
-          if (menu) menu.classList.add('-translate-y-full');
-          if (button) button.setAttribute('aria-expanded', 'false');
-          if (menuIconEl) menuIconEl.classList.remove('hidden');
-          if (closeIconEl) closeIconEl.classList.add('hidden');
-          body.style.overflow = '';
-        }
-      };
-
-      // Close menu when clicking outside
-      handleOutsideClick = function (e: any) {
-        const target = e.target;
-        const menu = document.getElementById('mobile-menu');
-        const button = document.getElementById('mobile-menu-button');
-
-        if (!menu || !button) return;
-
-        const isMenuOpen = button.getAttribute('aria-expanded') === 'true';
-        const isClickInsideMenu = menu.contains(target);
-        const isClickOnButton =
-          target.id === 'mobile-menu-button' ||
-          target.closest('#mobile-menu-button');
-
-        if (isMenuOpen && !isClickInsideMenu && !isClickOnButton) {
-          const menuIconEl = document.getElementById('menu-icon');
-          const closeIconEl = document.getElementById('close-icon');
-
-          menu.classList.remove('translate-y-0');
-          menu.classList.add('-translate-y-full');
-          button.setAttribute('aria-expanded', 'false');
-          if (menuIconEl) menuIconEl.classList.remove('hidden');
-          if (closeIconEl) closeIconEl.classList.add('hidden');
-          body.style.overflow = '';
-        }
-      };
-
-      // Add new listeners
-      document.addEventListener('click', handleMenuToggle);
-      document.addEventListener('click', handleLinkClick);
-      document.addEventListener('click', handleOutsideClick);
-    }
-
-    // Setup on page load
-    if (document.readyState === 'loading') {
-      document.addEventListener('DOMContentLoaded', setupMobileMenu);
-    } else {
-      setupMobileMenu();
-    }
-
-    // Re-setup after view transitions
-    document.addEventListener('astro:page-load', setupMobileMenu);
-  </script>
-
-  <script>
-    // Enhanced view transition handling
-    document.addEventListener('astro:before-preparation', (event) => {
-      // Add loading state during transitions
-      document.body.style.pointerEvents = 'none';
-
-      // Ensure view transitions are enabled
-      if (typeof document.startViewTransition === 'function') {
-        // View transitions are supported
-      }
-    });
-
-    document.addEventListener('astro:after-swap', () => {
-      // Restore pointer events after transition
-      document.body.style.pointerEvents = '';
-
-      // Don't scroll to top automatically - let user control scroll position
-      // Smooth scroll to top on navigation (optional)
-      // if (window.scrollY > 100) {
-      //   window.scrollTo({ top: 0, behavior: 'smooth' });
-      // }
-    });
-
-    // Optimize image loading during transitions
-    document.addEventListener('astro:page-load', () => {
-      // Preload images for smoother transitions
-      const images = document.querySelectorAll('img[transition\\:name]');
-      images.forEach((img) => {
-        if (img instanceof HTMLImageElement && !img.complete) {
-          img.loading = 'eager';
-        }
-      });
-    });
-
-    // Ensure view transitions work on all links
-    document.addEventListener(
-      'click',
-      (e) => {
-        const target = e.target as HTMLElement;
-        if (target) {
-          const link = target.closest('a[href]') as HTMLAnchorElement;
-          if (link && link.href && link.hostname === window.location.hostname) {
-            // Internal link - view transitions will handle it
-          }
-        }
-      },
-      true
-    );
-  </script>
 </BaseLayout>

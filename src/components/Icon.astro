@@ -1,0 +1,37 @@
+---
+/** Brand outline icons: 24px grid, 2px rounded strokes, currentColor. */
+import Globe from '~/assets/icons/globe.svg';
+import Location from '~/assets/icons/location.svg';
+import Pin from '~/assets/icons/pin.svg';
+import Camera from '~/assets/icons/camera.svg';
+import Grid from '~/assets/icons/grid.svg';
+import Search from '~/assets/icons/search.svg';
+import MapIcon from '~/assets/icons/map.svg';
+import Bookmark from '~/assets/icons/bookmark.svg';
+import Info from '~/assets/icons/info.svg';
+import Compass from '~/assets/icons/compass.svg';
+import ArrowRight from '~/assets/icons/arrow-right.svg';
+
+const icons = {
+  globe: Globe,
+  location: Location,
+  /** Solid pin, as on the brand board's location label. */
+  pin: Pin,
+  camera: Camera,
+  grid: Grid,
+  search: Search,
+  map: MapIcon,
+  bookmark: Bookmark,
+  info: Info,
+  compass: Compass,
+  'arrow-right': ArrowRight,
+};
+
+export type IconName = keyof typeof icons;
+export type Props = { name: IconName; class?: string };
+
+const { name, class: className } = Astro.props;
+const Svg = icons[name];
+---
+
+<Svg class:list={['h-5 w-5 shrink-0', className]} aria-hidden="true" />

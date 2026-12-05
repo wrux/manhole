@@ -1,0 +1,14 @@
+{
+  "$schema": "https://emdashcms.com/seed.schema.json",
+  "version": "1",
+  "meta": {
+    "name": "Manhole Gallery",
+    "description": "The Pavement Chronicles. An image gallery of manhole covers from around the world.",
+    "author": "Callum Bonnyman"
+  },
+  "settings": {
+    "title": "Manhole Gallery",
+    "tagline": "The Pavement Chronicles",
+    "url": "https://manhole.gallery"
+  }
+}

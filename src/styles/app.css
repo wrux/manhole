@@ -1,130 +1,225 @@
 @import 'tailwindcss';
+
+/* Path data in the traced SVGs and country outlines reads like utility classes (`m-1005`); don't scan it. */
+@source not '../assets';
+@source not '../lib/countries.ts';
 @import './_animations.css';
 @import './_links.css';
 
+/*
+ * Manhole Gallery brand tokens (Brand Identity v1.0).
+ * Colour proportions: ~55% cream, 25% ink, 10% rust, 7% slate, 3% mustard.
+ */
+:root {
+  --mg-ink: #1f2933;
+  --mg-cream: #f8f4e9;
+  --mg-rust: #d5543c;
+  --mg-slate: #7fa7bc;
+  --mg-mustard: #e7b744;
+
+  --mg-font-display: var(--font-fraunces), Georgia, serif;
+  --mg-font-body: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+
+  --mg-radius-sm: 6px;
+  --mg-radius-md: 12px;
+  --mg-radius-lg: 20px;
+
+  --mg-content-width: 1280px;
+  --mg-spacing-section: 96px;
+}
+
 @theme {
-  /* Modern manhole-inspired palette - industrial yet vibrant */
-  --color-primary: #ffffff;
-  --color-primary-alt: #e0e0e0;
-  --color-secondary: #ff6b35;
-  --color-tertiary: #f7931e;
-  --color-accent: #4ecdc4;
-  --color-surface: #0a0a0a;
+  --color-ink: #1f2933;
+  --color-cream: #f8f4e9;
+  --color-rust: #d5543c;
+  --color-slate: #7fa7bc;
+  --color-mustard: #e7b744;
+  /* Slightly deeper cream for cards and bands on cream. */
+  --color-paper: #f1ead8;
+  /* Rust at a contrast that passes AA for text on cream. */
+  --color-rust-deep: #b8432d;
 
-  --font-family-sans:
-    'InterVariable', Inter, ui-sans-serif, system-ui, sans-serif,
-    'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
+  --font-display: var(--font-fraunces), Georgia, serif;
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
 
-  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.05);
-  --shadow-md: 0 4px 6px rgba(0, 0, 0, 0.1);
-  --shadow-lg: 0 10px 15px rgba(0, 0, 0, 0.1);
-  --shadow-xl: 0 20px 25px rgba(0, 0, 0, 0.15);
-  --shadow-heavy: 0 4px 20px rgba(0, 0, 0, 0.3);
+  --radius-sm: 6px;
+  --radius-md: 12px;
+  --radius-lg: 20px;
 
-  --width-screen-xl: 90rem;
+  --container-content: 1280px;
+  --spacing-section: 96px;
 
-  --radius-sm: 0.25rem;
-  --radius-md: 0.5rem;
-  --radius-lg: 1rem;
-  --radius-full: 9999px;
+  --shadow-card: 0 1px 0 rgb(31 41 51 / 0.06), 0 8px 24px -12px rgb(31 41 51 / 0.25);
+  --shadow-card-hover: 0 1px 0 rgb(31 41 51 / 0.06), 0 18px 40px -16px rgb(31 41 51 / 0.35);
+  /* The header's floating pills: resting, hovered, and lifted (scrolled or menu open). */
+  --shadow-pill: 0 10px 22px -14px rgb(31 41 51 / 0.55);
+  --shadow-pill-hover: 0 14px 24px -14px rgb(31 41 51 / 0.6);
+  --shadow-pill-raised: 0 16px 30px -16px rgb(31 41 51 / 0.7);
+  --shadow-menu: 0 30px 60px -30px rgb(31 41 51 / 0.55);
+
+  --animate-menu-in: menu-in 0.22s cubic-bezier(0.2, 0.8, 0.2, 1);
+
+  @keyframes menu-in {
+    from {
+      opacity: 0;
+      transform: translateY(-6px) scale(0.98);
+    }
+  }
+}
+
+@layer base {
+  html {
+    color-scheme: light;
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    @apply bg-cream font-sans text-ink antialiased;
+  }
+
+  ::selection {
+    @apply bg-mustard text-ink;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--mg-rust);
+    outline-offset: 3px;
+  }
 }
 
 @layer components {
   .container {
-    @apply mx-auto w-full max-w-screen-xl px-4 sm:px-6 lg:px-8 xl:px-12;
+    @apply mx-auto w-full max-w-content px-5 sm:px-8 lg:px-10;
   }
 
-  /* Typography - Headings */
+  /* Typography: Fraunces for headings, Inter for everything else. */
+  .type-display {
+    @apply font-display font-black tracking-[-0.03em];
+    font-size: clamp(2.9rem, 1.6rem + 5.4vw, 6.75rem);
+    line-height: 0.95;
+    font-variation-settings: 'SOFT' 50, 'WONK' 1;
+  }
+
   .type-h1 {
-    @apply font-sans font-bold leading-[1.1] tracking-tight text-4xl md:text-5xl lg:text-6xl xl:text-7xl;
+    @apply font-display text-[2.25rem] leading-[1.08] font-bold tracking-[-0.015em] lg:text-5xl;
   }
 
   .type-h2 {
-    @apply font-sans font-bold leading-tight tracking-tight text-3xl md:text-4xl lg:text-5xl;
+    @apply font-display text-[1.75rem] leading-[1.15] font-semibold tracking-[-0.01em] lg:text-4xl;
   }
 
   .type-h3 {
-    @apply font-sans font-bold leading-tight tracking-tight text-2xl md:text-3xl lg:text-4xl;
+    @apply font-display text-[1.375rem] leading-[1.2] font-semibold lg:text-[1.625rem];
   }
 
   .type-h4 {
-    @apply font-sans font-semibold leading-tight text-xl md:text-2xl;
+    @apply font-display text-xl leading-tight font-semibold;
   }
 
   .type-h5 {
-    @apply font-sans font-semibold leading-tight text-lg md:text-xl tracking-wider;
+    @apply font-display text-lg leading-tight font-semibold;
   }
 
   .type-h6 {
-    @apply font-sans font-semibold leading-tight text-base md:text-lg;
-  }
-
-  /* Typography - Text sizes */
-  .type-sm {
-    @apply font-sans font-normal leading-relaxed text-sm lg:text-base;
-  }
-
-  .type-md {
-    @apply font-sans font-normal leading-relaxed text-base lg:text-lg;
+    @apply font-sans text-base leading-tight font-semibold;
   }
 
   .type-lg {
-    @apply font-sans font-normal leading-relaxed text-lg lg:text-xl;
+    @apply font-sans text-lg leading-relaxed lg:text-xl;
   }
 
-  /* Gallery grid - dynamic columns, ~360px card width */
+  .type-md {
+    @apply font-sans text-base leading-relaxed;
+  }
+
+  .type-label {
+    @apply font-sans text-[11px] leading-none font-bold tracking-[0.14em] uppercase;
+  }
+
+  /* Gallery grid: large photographs with generous spacing. */
   .gallery-grid {
-    gap: 0;
-    width: 100%;
-    max-width: none;
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(min(360px, 100%), 1fr));
+    gap: 2rem 1rem;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
-  /* Card hover effect */
-  .card-hover {
-    @apply transition-all duration-300 ease-out;
-    @apply hover:scale-[1.02] hover:shadow-xl;
+  @media (min-width: 40rem) {
+    .gallery-grid {
+      gap: 2.5rem 1.5rem;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    }
   }
 
-  /* Circular accent - manhole cover inspired */
-  .manhole-accent {
-    @apply relative;
+  @media (min-width: 64rem) {
+    .gallery-grid {
+      gap: 3rem 2rem;
+    }
   }
 
-  .manhole-accent::before {
+  /*
+   * The three labels from the brand board's graphic elements: the country
+   * ticket, the city pill and the catalogue stamp. All set in heavy Inter
+   * capitals, as on the board.
+   */
+
+  /*
+   * Country label: an admission ticket. Ink outline with scooped corners
+   * (a 9-slice SVG, so the corners keep their shape at any width) and a fine
+   * rule above and below the name.
+   */
+  .label-ticket {
+    @apply relative inline-flex items-center gap-1.5 px-4 py-2.5 font-sans text-sm leading-none font-extrabold tracking-[0.04em] text-ink uppercase transition-colors duration-200;
+    border: 0 solid;
+    border-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Cpath d='M10.5 1.5H37.5A9 9 0 0 0 46.5 10.5V37.5A9 9 0 0 0 37.5 46.5H10.5A9 9 0 0 0 1.5 37.5V10.5A9 9 0 0 0 10.5 1.5Z' fill='%23F8F4E9' stroke='%231F2933' stroke-width='3'/%3E%3C/svg%3E")
+      16 fill / 14px;
+  }
+
+  .label-ticket::before,
+  .label-ticket::after {
     content: '';
-    @apply absolute -inset-1 rounded-full border-2 border-current opacity-20;
-    @apply transition-opacity duration-300;
+    position: absolute;
+    inset-inline: 0.8rem;
+    height: 1.5px;
+    background: currentColor;
   }
 
-  .manhole-accent:hover::before {
-    @apply opacity-40;
+  .label-ticket::before {
+    top: 0.35rem;
   }
 
-  /* Line clamp utility */
+  .label-ticket::after {
+    bottom: 0.35rem;
+  }
+
+  a.label-ticket:hover {
+    @apply text-cream;
+    border-image-source: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Cpath d='M10.5 1.5H37.5A9 9 0 0 0 46.5 10.5V37.5A9 9 0 0 0 37.5 46.5H10.5A9 9 0 0 0 1.5 37.5V10.5A9 9 0 0 0 10.5 1.5Z' fill='%231F2933' stroke='%231F2933' stroke-width='3'/%3E%3C/svg%3E");
+  }
+
+  /* City label: a rounded outline with a solid pin. */
+  .label-location {
+    @apply inline-flex items-center gap-1.5 rounded-full border-[2.5px] border-ink bg-cream py-1.5 pr-3.5 pl-2.5 font-sans text-sm leading-none font-extrabold tracking-[0.02em] text-ink uppercase;
+  }
+
+  /*
+   * Catalogue number: a rust postage stamp, scalloped all the way round.
+   * Deep rust keeps the cream number at 4.8:1 (brand rust is 3.7:1).
+   */
+  .stamp {
+    --scallop: 3px;
+    @apply inline-flex items-center bg-rust-deep font-sans text-sm leading-none font-extrabold tracking-[0.01em] text-cream;
+    padding: calc(var(--scallop) + 0.4rem) calc(var(--scallop) + 0.55rem);
+    /* Half-circles punched along every edge, evenly spaced (`round`). */
+    mask:
+      radial-gradient(var(--scallop), #0000 98%, #000) round calc(-1.25 * var(--scallop)) calc(-1.25 * var(--scallop)) /
+        calc(2.5 * var(--scallop)) calc(2.5 * var(--scallop)),
+      linear-gradient(#000 0 0) 50% / calc(100% - 2.5 * var(--scallop)) calc(100% - 2.5 * var(--scallop)) no-repeat;
+  }
+
   .line-clamp-2 {
     display: -webkit-box;
     -webkit-line-clamp: 2;
     -webkit-box-orient: vertical;
     overflow: hidden;
-  }
-
-  /* Header branding SVG hover effect */
-  .header-branding {
-    position: relative;
-  }
-
-  .header-circle {
-    transition:
-      stroke 0.5s ease,
-      fill 0.5s ease,
-      stroke-width 0.5s ease;
-    fill: transparent;
-  }
-
-  .header-branding:hover .header-circle {
-    stroke: #ff6b35;
-    fill: #ff6b35;
   }
 }

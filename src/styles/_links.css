@@ -1,65 +1,34 @@
+/*
+ * In the components layer, so utilities on the same element win: `hidden
+ * md:inline-flex` can hide a button, `hover:text-cream` can recolour a link.
+ */
+@layer components {
+/*
+ * Buttons: rust primary, ink outline secondary. Rounded but restrained.
+ * Primary uses the deep rust: cream on brand rust is 3.7:1, under WCAG AA
+ * for button-sized text; on deep rust it is 4.8:1.
+ */
 .button {
-  @apply relative px-8 py-4 text-sm font-semibold uppercase tracking-wider transition-all duration-300;
-  @apply border-2 border-current bg-transparent;
-  @apply hover:bg-current hover:text-white;
-  @apply focus:outline-none focus:ring-2 focus:ring-current focus:ring-offset-2;
-
-  display: inline-block;
-  border-radius: 9999px;
+  @apply inline-flex items-center justify-center gap-2 rounded-full px-6 py-3.5 font-sans text-sm leading-none font-semibold transition-colors duration-200;
+  @apply bg-rust-deep text-cream hover:bg-ink;
   cursor: pointer;
-  line-height: 1;
-  overflow: hidden;
 }
 
-.button::before {
-  content: '';
-  @apply absolute inset-0 rounded-full bg-current opacity-0 transition-opacity duration-300;
-  transform: scale(0);
+.button-secondary {
+  @apply inline-flex items-center justify-center gap-2 rounded-full border-2 border-ink px-6 py-3 font-sans text-sm leading-none font-semibold text-ink transition-colors duration-200;
+  @apply hover:bg-ink hover:text-cream;
+  cursor: pointer;
 }
 
-.button:hover::before {
-  @apply opacity-100;
-  transform: scale(1);
-}
-
-.button span {
-  @apply relative z-10;
-}
-
+/* Inline text link: underlined, rust on hover. */
 .link {
-  @apply relative text-current transition-colors duration-200;
-  @apply hover:text-secondary;
-
-  display: inline-block;
-  cursor: pointer;
-  text-decoration: none;
-  position: relative;
+  @apply text-current underline decoration-current/30 decoration-2 underline-offset-[0.25em] transition-colors duration-200;
+  @apply hover:text-rust-deep hover:decoration-rust;
 }
 
-.link::after {
-  content: '';
-  @apply absolute bottom-0 left-0 h-0.5 w-0 bg-secondary transition-all duration-300;
-}
-
-.link:hover::after,
-.link:focus::after {
-  @apply w-full;
-}
-
+/* Quiet link that gains an underline on hover. */
 .link-reverse {
-  @apply relative text-current transition-all duration-200;
-  @apply hover:text-secondary;
-
-  display: inline-block;
-  cursor: pointer;
-  text-decoration: underline;
-  text-decoration-color: currentColor;
-  text-underline-offset: 0.3em;
-  text-decoration-thickness: 2px;
+  @apply text-current underline decoration-transparent decoration-2 underline-offset-[0.25em] transition-colors duration-200;
+  @apply hover:text-rust-deep hover:decoration-rust;
 }
-
-.link-reverse:hover,
-.link-reverse:focus {
-  @apply text-secondary;
-  text-decoration-color: transparent;
 }

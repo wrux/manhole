@@ -1,0 +1,131 @@
+---
+import { catalogueNumber, getCatalogue } from '~/lib/content';
+import PageLayout from '~/layouts/PageLayout.astro';
+import EndNote from '~/components/EndNote.astro';
+import PageHero from '~/components/PageHero.astro';
+import { breadcrumbs, coverList } from '~/lib/schema';
+
+const { items, countries } = await getCatalogue(Astro.locals);
+const description = `Every cover in the gallery, numbered: ${items.length} manhole covers from ${countries.length} countries.`;
+---
+
+<PageLayout
+  fullBleed
+  meta={{ title: 'Catalogue | Manhole Gallery', description }}
+  schema={[
+    coverList({ name: 'Catalogue', description, path: '/catalogue', items }),
+    breadcrumbs([{ name: 'Catalogue', path: '/catalogue' }]),
+  ]}
+>
+  <PageHero title="Catalogue" eyebrow="Every cover, numbered" />
+
+  <section class="container pt-10 lg:pt-16" aria-label="All covers">
+    <div class="catalogue-scroll">
+      <table class="catalogue-table">
+        <caption class="sr-only">Every manhole cover in the gallery, by catalogue number, newest first</caption>
+        <thead>
+          <tr>
+            <th scope="col">No.</th>
+            <th scope="col">Cover</th>
+            <th scope="col" class="catalogue-city">City</th>
+            <th scope="col">Country</th>
+          </tr>
+        </thead>
+        <tbody>
+          {
+            items.map((item) => (
+              <tr>
+                <td class="catalogue-number">{catalogueNumber(item.number)}</td>
+                <th scope="row">
+                  <a href={`/post/${item.post.id}`} class="link-reverse">
+                    {item.post.data.title}
+                  </a>
+                </th>
+                <td class="catalogue-city">{item.cities.map((city) => city.data.name).join(', ') || '—'}</td>
+                <td>
+                  {item.country ? (
+                    <a href={`/country/${item.country.id}`} class="link-reverse">
+                      {item.country.data.name}
+                    </a>
+                  ) : (
+                    '—'
+                  )}
+                </td>
+              </tr>
+            ))
+          }
+        </tbody>
+      </table>
+    </div>
+
+    <EndNote expression="sleepy" title="That's the lot, for now." class="mt-14">
+      <p>{catalogueNumber(1)} was the first. The next one is still out there, waiting to be stepped on.</p>
+    </EndNote>
+  </section>
+</PageLayout>
+
+<style>
+  .catalogue-scroll {
+    overflow-x: auto;
+  }
+
+  .catalogue-table {
+    width: 100%;
+    border-collapse: collapse;
+    text-align: left;
+  }
+
+  .catalogue-table thead th {
+    border-bottom: 2px solid var(--mg-ink);
+    padding: 0 1rem 0.75rem 0;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    /* 70% ink keeps the small caps above 4.5:1 on cream. */
+    color: rgb(31 41 51 / 0.7);
+  }
+
+  .catalogue-table tbody :is(td, th) {
+    border-bottom: 1px solid rgb(31 41 51 / 0.12);
+    padding: 0.85rem 1rem 0.85rem 0;
+    vertical-align: baseline;
+  }
+
+  .catalogue-table tbody th {
+    font-family: var(--mg-font-display);
+    font-size: 1.125rem;
+    font-weight: 600;
+  }
+
+  .catalogue-table tbody td {
+    color: rgb(31 41 51 / 0.75);
+  }
+
+  .catalogue-table tbody tr:hover {
+    background: var(--color-paper);
+  }
+
+  .catalogue-number {
+    width: 5.5rem;
+    font-family: var(--mg-font-display);
+    font-weight: 900;
+    white-space: nowrap;
+    color: var(--color-rust-deep) !important;
+  }
+
+  /* Phones: number, cover and country; the city is on the cover's own page. */
+  @media (max-width: 39.99rem) {
+    .catalogue-city {
+      display: none;
+    }
+
+    .catalogue-number {
+      width: 4.5rem;
+    }
+  }
+
+  .catalogue-table :is(td, th):last-child {
+    padding-right: 0;
+  }
+</style>
