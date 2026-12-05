@@ -56,10 +56,13 @@ const FILLS = {
  * lying inside a rectangle (motion lines), and `plate` limits the cream fill to
  * the character so letter counters stay transparent.
  */
+/** The ® beside the wordmark on the board; the brand uses the logo without it. */
+const REGISTERED = [762, 178, 792, 208];
+
 const ASSETS = {
-  'logo-primary': { box: [75, 24, 795, 222], erase: [[60, 10, 200, 40]], plate: [[75, 24, 385, 222]] },
-  'logo-stacked': { box: [42, 252, 272, 430], plate: [[42, 252, 272, 352]] },
-  wordmark: { box: [398, 60, 795, 215], plate: [] },
+  'logo-primary': { box: [75, 24, 795, 222], erase: [[60, 10, 200, 40]], drop: [REGISTERED], plate: [[75, 24, 385, 222]] },
+  'logo-stacked': { box: [42, 252, 272, 430], drop: [[246, 402, 270, 426]], plate: [[42, 252, 272, 352]] },
+  wordmark: { box: [398, 60, 795, 215], drop: [REGISTERED], plate: [] },
   'mascot-mark': { box: [75, 24, 372, 222], erase: [[60, 10, 200, 40]] },
   // Favicon source: the mascot mark without its motion lines.
   'mascot-icon': { box: [75, 24, 372, 222], erase: [[60, 10, 200, 40]], drop: [[290, 20, 380, 100]] },
