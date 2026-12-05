@@ -2,27 +2,50 @@
 import { SEO } from 'astro-seo';
 import { Font } from 'astro:assets';
 import { ClientRouter } from 'astro:transitions';
+import { pagePath } from '~/lib/path';
 
 import '~/styles/app.css';
 
-type meta = {
+export type Meta = {
   title?: string;
   description?: string;
+  /** Absolute URL of the share image. */
   image?: string;
+  imageAlt?: string;
+  /** `article` for a cover's own page. */
+  type?: 'website' | 'article';
+  publishedTime?: string;
+  modifiedTime?: string;
+  /** Keep the page out of search results (error pages). */
+  noindex?: boolean;
 };
 
 export type Props = {
-  meta?: meta;
+  meta?: Meta;
+  /** schema.org JSON-LD for the page, one object or several. */
+  schema?: object | object[];
 };
 
-const { meta } = Astro.props;
+const { meta, schema } = Astro.props;
 
+const SITE_NAME = 'Manhole Gallery';
 const title = meta?.title || 'Manhole Gallery · The Pavement Chronicles';
-const description =
+const description = clip(
   meta?.description ||
-  'Discover extraordinary manhole covers from around the world. Explore their designs, locations, history and the stories beneath our streets.';
-const image =
-  meta?.image || 'https://manhole.gallery/manhole-gallery-social-image.webp';
+    'Discover extraordinary manhole covers from around the world. Explore their designs, locations, history and the stories beneath our streets.',
+);
+const image = meta?.image || new URL('/manhole-gallery-social-image.jpg', Astro.site).href;
+const imageAlt = meta?.imageAlt || 'The Manhole Gallery logo over a seigaiha wave pattern';
+// Always the production address, whichever host served the request.
+const canonical = meta?.noindex ? null : new URL(pagePath(Astro.url), Astro.site).href;
+const schemas = schema ? (Array.isArray(schema) ? schema : [schema]) : [];
+
+/** Search results show about 155 characters; cut at a word and mark the cut. */
+function clip(text: string, max = 155) {
+  const plain = text.replace(/\s+/g, ' ').trim();
+  if (plain.length <= max) return plain;
+  return `${plain.slice(0, plain.lastIndexOf(' ', max - 1)).replace(/[,;:.\s]+$/, '')}…`;
+}
 ---
 
 <html lang="en-GB" class="flex min-h-full flex-col">
@@ -36,27 +59,35 @@ const image =
     <SEO
       title={title}
       description={description}
+      canonical={canonical}
+      noindex={meta?.noindex}
       openGraph={{
         basic: {
           title,
-          type: 'website',
+          type: meta?.type ?? 'website',
           image,
+          url: canonical ?? undefined,
         },
+        optional: {
+          description,
+          siteName: SITE_NAME,
+          locale: 'en_GB',
+        },
+        image: { alt: imageAlt },
+        ...(meta?.type === 'article' && {
+          article: { publishedTime: meta.publishedTime, modifiedTime: meta.modifiedTime },
+        }),
       }}
       twitter={{
+        card: 'summary_large_image',
         creator: '@wrux',
-      }}
-      extend={{
-        meta: [
-          {
-            name: 'twitter:image',
-            content: image,
-          },
-          { name: 'twitter:title', content: title },
-          { name: 'twitter:description', content: description },
-        ],
+        title,
+        description,
+        image,
+        imageAlt,
       }}
     />
+    {schemas.map((item) => <script type="application/ld+json" set:html={JSON.stringify(item)} />)}
 
     <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
     <link rel="icon" type="image/svg+xml" sizes="32x32" href="/favicon.svg" />

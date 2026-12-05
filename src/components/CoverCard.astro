@@ -46,6 +46,7 @@ const path = JSON.stringify(`/post/${post.id}`);
             width={720}
             height={720}
             formats={['webp']}
+            quality={75}
             priority={!lazy}
           />
         )
@@ -54,7 +55,7 @@ const path = JSON.stringify(`/post/${post.id}`);
       {
         place && (
           <span class="label-location cover-card-place">
-            <Icon name="location" class="h-3.5 w-3.5 shrink-0" />
+            <Icon name="pin" class="h-3.5 w-3.5 shrink-0" />
             <span class="truncate">{place}</span>
           </span>
         )

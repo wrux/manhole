@@ -3,6 +3,10 @@
  * The Curious Collector. Per the brand guidelines the mascot is an
  * occasional visitor: empty states, 404, community calls to action. Never
  * place it over or in competition with manhole photography.
+ *
+ * Ink mascots render as <img> of the colour-baked files in public/brand/img
+ * (scripts/build-brand-assets.mjs), cached rather than inlined into each page;
+ * `tone="reversed"` draws inline in currentColor.
  */
 import Peek from '~/assets/brand/mascot-mark.svg';
 import Wink from '~/assets/brand/mascot-wink.svg';
@@ -11,25 +15,44 @@ import Map from '~/assets/brand/mascot-map.svg';
 import Explorer from '~/assets/brand/mascot-explorer.svg';
 import Sleepy from '~/assets/brand/mascot-sleepy.svg';
 
-const expressions = { peek: Peek, wink: Wink, camera: Camera, map: Map, explorer: Explorer, sleepy: Sleepy };
+const expressions = {
+  peek: [Peek, 'mascot-mark'],
+  wink: [Wink, 'mascot-wink'],
+  camera: [Camera, 'mascot-camera'],
+  map: [Map, 'mascot-map'],
+  explorer: [Explorer, 'mascot-explorer'],
+  sleepy: [Sleepy, 'mascot-sleepy'],
+} as const;
 
 export type Props = {
   expression?: keyof typeof expressions;
   tone?: 'ink' | 'reversed';
   /** Describe the scene when the mascot carries meaning; omit for decoration. */
   label?: string;
+  /** Load straight away when it's in the first screen (the 404). */
+  loading?: 'eager' | 'lazy';
   class?: string;
 };
 
-const { expression = 'peek', tone = 'ink', label, class: className } = Astro.props;
-const Svg = expressions[expression];
+const { expression = 'peek', tone = 'ink', label, loading = 'lazy', class: className } = Astro.props;
+const [Svg, file] = expressions[expression];
 ---
 
-<Svg
-  class:list={[
-    'block w-auto',
-    tone === 'reversed' ? 'text-cream [--mg-plate:var(--mg-ink)]' : 'text-ink [--mg-plate:var(--mg-cream)]',
-    className,
-  ]}
-  {...label ? { role: 'img', 'aria-label': label } : { 'aria-hidden': 'true' }}
-/>
+{
+  tone === 'reversed' ? (
+    <Svg
+      class:list={['block w-auto text-cream [--mg-plate:var(--mg-ink)]', className]}
+      {...(label ? { role: 'img', 'aria-label': label } : { 'aria-hidden': 'true' })}
+    />
+  ) : (
+    <img
+      src={`/brand/img/${file}.svg`}
+      width={Svg.width}
+      height={Svg.height}
+      alt={label ?? ''}
+      class:list={['block w-auto', className]}
+      loading={loading}
+      decoding="async"
+    />
+  )
+}

@@ -1,7 +1,16 @@
-/* Buttons: rust primary, ink outline secondary. Rounded but restrained. */
+/*
+ * In the components layer, so utilities on the same element win: `hidden
+ * md:inline-flex` can hide a button, `hover:text-cream` can recolour a link.
+ */
+@layer components {
+/*
+ * Buttons: rust primary, ink outline secondary. Rounded but restrained.
+ * Primary uses the deep rust: cream on brand rust is 3.7:1, under WCAG AA
+ * for button-sized text; on deep rust it is 4.8:1.
+ */
 .button {
   @apply inline-flex items-center justify-center gap-2 rounded-full px-6 py-3.5 font-sans text-sm leading-none font-semibold transition-colors duration-200;
-  @apply bg-rust text-cream hover:bg-rust-deep;
+  @apply bg-rust-deep text-cream hover:bg-ink;
   cursor: pointer;
 }
 
@@ -21,4 +30,5 @@
 .link-reverse {
   @apply text-current underline decoration-transparent decoration-2 underline-offset-[0.25em] transition-colors duration-200;
   @apply hover:text-rust-deep hover:decoration-rust;
+}
 }

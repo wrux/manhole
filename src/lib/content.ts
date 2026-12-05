@@ -141,6 +141,12 @@ async function loadCatalogue(): Promise<Catalogue> {
   };
 }
 
+/**
+ * Cache key for `getStaticPaths`, which runs without request locals: every
+ * route's paths share one catalogue load per build.
+ */
+export const buildLocals = {};
+
 /** A single post with its locations, neighbours in the catalogue and related posts. */
 export async function getPost(slug: string, locals: object) {
   const [{ entry: post, error }, catalogue] = await Promise.all([

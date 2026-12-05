@@ -7,10 +7,10 @@ const { items } = await getCatalogue(Astro.locals);
 const recent = items.slice(0, 4);
 ---
 
-<PageLayout meta={{ title: 'Page not found | Manhole Gallery' }}>
+<PageLayout meta={{ title: 'Page not found | Manhole Gallery', noindex: true }}>
   <section class="container">
     <div class="lost">
-      <Mascot expression="map" class="mx-auto mb-8 h-36 md:h-44" label="Our collector, lost, reading a map" />
+      <Mascot expression="map" loading="eager" class="mx-auto mb-8 h-36 md:h-44" label="Our collector, lost, reading a map" />
       <p class="type-label mb-5 text-rust-deep">Error 404</p>
       <h1 class="type-display mx-auto mb-6 max-w-3xl text-balance">Even our collector is lost.</h1>
       <p class="type-lg mx-auto mb-10 max-w-xl text-ink/75">

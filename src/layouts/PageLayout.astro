@@ -1,29 +1,41 @@
 ---
 import { CountryShape, Icon, Logo } from '~/components';
-import BaseLayout from './BaseLayout.astro';
+import BaseLayout, { type Meta } from './BaseLayout.astro';
 import { getCatalogue } from '~/lib/content';
-
-type meta = {
-  title?: string;
-  description?: string;
-  image?: string;
-};
+import { pagePath } from '~/lib/path';
 
 export type Props = {
-  meta?: meta;
+  meta?: Meta;
+  /** schema.org JSON-LD for the page. */
+  schema?: object | object[];
   /** The page's first section (a PageHero) runs up behind the floating header. */
   fullBleed?: boolean;
 };
 
-const { meta, fullBleed = false } = Astro.props;
+const { meta, schema, fullBleed = false } = Astro.props;
 const { countries, items } = await getCatalogue(Astro.locals);
-const currentPath = Astro.url.pathname;
+const currentPath = pagePath(Astro.url);
 const onCountryPage = currentPath.startsWith('/country/');
 const currentCountry = countries.find(({ country }) => currentPath === `/country/${country.id}`);
 const year = new Date().getFullYear();
+
+// The header is two floating pills (logo on cream, navigation on ink). They
+// lift when the page scrolls or the menu opens: sigmx toggles `is-scrolled`
+// and `is-menu-open` on the header (`group/header`).
+const pill =
+  'pointer-events-auto flex h-13 items-center rounded-full border-2 border-ink shadow-pill transition-[box-shadow,translate] duration-300 lg:h-15 group-[.is-scrolled]/header:shadow-pill-raised group-[.is-menu-open]/header:shadow-pill-raised';
+// Nav items sit 4px (6px on large screens) inside the pill all round.
+const navItem = 'h-10 focus-visible:outline-mustard focus-visible:outline-offset-2 lg:h-11';
+const navLink = `${navItem} inline-flex cursor-pointer items-center gap-1.5 rounded-full px-[1.1rem] text-sm leading-none font-semibold text-cream transition-colors hover:bg-cream/15 aria-expanded:bg-cream aria-expanded:text-ink`;
+const navActive = 'shadow-[inset_0_0_0_2px_rgb(248_244_233/0.35)]';
+const menuItem =
+  'group flex items-center gap-3 rounded-md px-3 py-[0.7rem] transition-colors hover:bg-paper aria-[current=page]:bg-ink aria-[current=page]:text-cream';
+const menuName = 'block truncate font-display text-lg leading-tight font-bold';
+const menuMuted = 'text-ink/70 group-aria-[current=page]:text-cream/70';
+const footerHeading = 'flex items-center gap-2 text-[11px] leading-none font-bold tracking-[0.14em] text-mustard uppercase';
 ---
 
-<BaseLayout meta={meta}>
+<BaseLayout meta={meta} schema={schema}>
   <a
     href="#main"
     class="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[60] focus:rounded-full focus:bg-ink focus:px-4 focus:py-2 focus:text-cream"
@@ -33,7 +45,7 @@ const year = new Date().getFullYear();
 
   <header
     id="site-header"
-    class="site-header"
+    class="group/header pointer-events-none fixed inset-x-0 top-0 z-50"
     data-signals="{ _menuOpen: false, _headerScrolled: false }"
     data-init="$_headerScrolled = scrollY > 8"
     data-on:scroll__window="$_headerScrolled = scrollY > 8"
@@ -42,21 +54,28 @@ const year = new Date().getFullYear();
     data-class:is-menu-open="$_menuOpen"
   >
     <div class="container pt-3 lg:pt-4" data-on:click__outside="$_menuOpen = false">
-      <div class="header-bar">
-        <a href="/" class="header-logo" aria-label="Manhole Gallery, home">
-          <Logo variant="mark" class="h-8 lg:h-10" />
-          <Logo variant="wordmark" class="h-[1.3rem] lg:h-[1.6rem]" />
+      <div class="pointer-events-none flex items-center justify-between gap-3">
+        <a
+          href="/"
+          class:list={[
+            pill,
+            'shrink-0 gap-2.5 bg-cream pr-[1.15rem] pl-[0.9rem] [view-transition-name:header-logo] hover:-translate-y-px hover:shadow-pill-hover lg:pr-[1.4rem] lg:pl-[1.1rem]',
+          ]}
+          aria-label="Manhole Gallery, home"
+        >
+          <Logo variant="mark" alt="" loading="eager" class="h-8 lg:h-10" />
+          <Logo variant="wordmark" alt="" loading="eager" class="h-[1.3rem] lg:h-[1.6rem]" />
         </a>
 
-        <nav aria-label="Main" class="header-nav">
-          <a href="/catalogue" class:list={['nav-link nav-link-wide', currentPath === '/catalogue' && 'is-active']}>
+        <nav aria-label="Main" class:list={[pill, 'gap-1 bg-ink px-1 [view-transition-name:header-nav] lg:px-1.5']}>
+          <a href="/catalogue" class:list={[navLink, 'max-sm:hidden', currentPath === '/catalogue' && navActive]}>
             Catalogue
           </a>
           {
             countries.length > 0 && (
               <button
                 type="button"
-                class:list={['nav-link', onCountryPage && 'is-active']}
+                class:list={[navLink, onCountryPage && navActive]}
                 aria-expanded="false"
                 aria-controls="country-menu"
                 data-ref="_menuToggle"
@@ -81,7 +100,7 @@ const year = new Date().getFullYear();
               </button>
             )
           }
-          <a href="mailto:callum@wrux.com?subject=A%20manhole%20cover%20for%20the%20gallery" class="button header-cta hidden md:inline-flex">
+          <a href="mailto:callum@wrux.com?subject=A%20manhole%20cover%20for%20the%20gallery" class:list={['button hidden px-5 py-0 md:inline-flex', navItem]}>
             <Icon name="camera" class="h-4 w-4" />
             Share a cover
           </a>
@@ -92,41 +111,45 @@ const year = new Date().getFullYear();
         countries.length > 0 && (
           <div
             id="country-menu"
-            class="country-menu"
+            class="pointer-events-auto mt-2 hidden max-h-[calc(100svh-6rem)] origin-top-right overflow-auto rounded-lg border-2 border-ink bg-cream p-2 shadow-menu sm:p-5 [&.is-open]:block [&.is-open]:animate-menu-in motion-reduce:[&.is-open]:animate-none"
             data-class:is-open="$_menuOpen"
             data-on:click="evt.target.closest('a') && ($_menuOpen = false)"
           >
-            <div class="flex items-center justify-between gap-4 px-1 pb-4">
-              <p class="type-label flex items-center gap-2 text-ink/60"><Icon name="map" class="h-4 w-4" />Explore by country</p>
-              <a href="/catalogue" class="link-reverse text-sm font-semibold sm:hidden">
-                Catalogue
-              </a>
-            </div>
-            <ul class="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-4">
+            <p class="type-label hidden items-center gap-2 px-1 pb-4 text-ink/70 sm:flex">
+              <Icon name="map" class="h-4 w-4" />
+              Explore by country
+            </p>
+            {/* Phones: one plain list, catalogue first, then countries with their counts. */}
+            <ul class="grid gap-0.5 sm:grid-cols-3 sm:gap-2 lg:grid-cols-4">
+              <li class="sm:hidden">
+                <a class={menuItem} href="/catalogue" aria-current={currentPath === '/catalogue' ? 'page' : undefined}>
+                  <span class={menuName}>Catalogue</span>
+                  <span class:list={['ml-auto text-sm tabular-nums', menuMuted]}>{items.length}</span>
+                </a>
+              </li>
+              <li class="mx-3 my-1.5 h-px bg-ink/10 sm:hidden" aria-hidden="true"></li>
               {countries.map(({ country, items: countryItems, cities }) => {
                 const href = `/country/${country.id}`;
                 return (
                   <li>
-                    <a
-                      class="country-menu-item group"
-                      href={href}
-                      aria-current={currentPath === href ? 'page' : undefined}
-                    >
-                      <span class="flex h-12 w-14 shrink-0 items-center justify-center">
+                    <a class={menuItem} href={href} aria-current={currentPath === href ? 'page' : undefined}>
+                      <span class="hidden h-12 w-14 shrink-0 items-center justify-center sm:flex">
                         <CountryShape
                           countryCode={country.data.country_code}
                           class="max-h-12 max-w-14 text-slate transition-colors group-hover:text-rust"
                           size="xs"
                         />
                       </span>
-                      <span class="min-w-0">
-                        <span class="block truncate font-display text-lg leading-tight font-bold">
-                          {country.data.name}
-                        </span>
-                        <span class="block truncate text-xs text-ink/60">
+                      <span class="min-w-0 flex-1">
+                        <span class={menuName}>{country.data.name}</span>
+                        <span class:list={['hidden truncate text-xs sm:block', menuMuted]}>
                           {countryItems.length} {countryItems.length === 1 ? 'cover' : 'covers'}
                           {cities.length > 0 && ` · ${cities.length} ${cities.length === 1 ? 'city' : 'cities'}`}
                         </span>
+                      </span>
+                      <span class:list={['ml-auto text-sm tabular-nums sm:hidden', menuMuted]}>
+                        {countryItems.length}
+                        <span class="sr-only">{countryItems.length === 1 ? 'cover' : 'covers'}</span>
                       </span>
                     </a>
                   </li>
@@ -141,14 +164,18 @@ const year = new Date().getFullYear();
 
   <main
     id="main"
-    class:list={['page-main w-full flex-1', !fullBleed && 'pt-24 lg:pt-32']}
+    class:list={['w-full flex-1 [view-transition-name:page-main]', !fullBleed && 'pt-24 lg:pt-32']}
     data-signals__ifmissing="{ _morph: '' }"
   >
     <slot />
   </main>
 
-  <footer class="site-footer mt-section">
-    <div class="footer-wave" aria-hidden="true"></div>
+  <footer class="mt-section [view-transition-name:site-footer]">
+    <div
+      class="h-18 bg-cream bg-[url(/brand/pattern-seigaiha.svg)] bg-size-[112px_56px] bg-bottom [mask-image:linear-gradient(to_bottom,transparent,#000_70%)]"
+      aria-hidden="true"
+    >
+    </div>
     <div class="bg-ink text-cream">
       <div class="container grid gap-12 py-16 md:grid-cols-2 lg:grid-cols-[1.3fr_1fr_1fr_1.2fr] lg:py-20">
         <div class="space-y-5">
@@ -157,7 +184,7 @@ const year = new Date().getFullYear();
         </div>
 
         <nav aria-labelledby="footer-explore" class="space-y-4">
-          <p id="footer-explore" class="footer-heading"><Icon name="compass" class="h-4 w-4" />Explore</p>
+          <p id="footer-explore" class={footerHeading}><Icon name="compass" class="h-4 w-4" />Explore</p>
           <ul class="space-y-2.5 text-cream/80">
             <li><a href="/" class="link-reverse hover:text-cream">The gallery</a></li>
             <li><a href="/catalogue" class="link-reverse hover:text-cream">The catalogue</a></li>
@@ -174,7 +201,7 @@ const year = new Date().getFullYear();
         </nav>
 
         <nav aria-labelledby="footer-countries" class="space-y-4">
-          <p id="footer-countries" class="footer-heading"><Icon name="globe" class="h-4 w-4" />Countries</p>
+          <p id="footer-countries" class={footerHeading}><Icon name="globe" class="h-4 w-4" />Countries</p>
           <ul class="grid grid-cols-2 gap-x-4 gap-y-2.5 text-cream/80 lg:grid-cols-1">
             {
               countries.map(({ country }) => (
@@ -189,7 +216,7 @@ const year = new Date().getFullYear();
         </nav>
 
         <div class="space-y-4">
-          <p class="footer-heading"><Icon name="info" class="h-4 w-4" />About</p>
+          <p class={footerHeading}><Icon name="info" class="h-4 w-4" />About</p>
           <p class="text-cream/80">
             An international visual archive of manhole covers, photographed where they lie and catalogued one by one.
           </p>
@@ -213,233 +240,10 @@ const year = new Date().getFullYear();
           <a href="https://github.com/wrux/manhole" class="link-reverse text-cream" target="_blank" rel="noreferrer">
             GitHub
           </a>
-          <Logo variant="outline-mark" class="h-9" />
+          <Logo variant="outline-mark" alt="" class="h-9" />
         </div>
       </div>
     </div>
   </footer>
 
 </BaseLayout>
-
-<style>
-  .page-main {
-    view-transition-name: page-main;
-  }
-
-  .site-footer {
-    view-transition-name: site-footer;
-  }
-
-  .site-header {
-    position: fixed;
-    inset: 0 0 auto;
-    z-index: 50;
-    pointer-events: none;
-  }
-
-  .header-bar,
-  .country-menu {
-    pointer-events: auto;
-  }
-
-  /* Two pieces: the logo on a cream badge, the navigation on an ink one. */
-  .header-bar {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 0.75rem;
-    pointer-events: none;
-  }
-
-  .header-logo,
-  .header-nav {
-    display: flex;
-    height: 3.25rem;
-    align-items: center;
-    border-radius: 999px;
-    border: 2px solid var(--mg-ink);
-    pointer-events: auto;
-    box-shadow: 0 10px 22px -14px rgb(31 41 51 / 0.55);
-    transition:
-      box-shadow 0.3s ease,
-      translate 0.3s ease;
-  }
-
-  .header-logo {
-    view-transition-name: header-logo;
-    flex-shrink: 0;
-    gap: 0.6rem;
-    background: var(--mg-cream);
-    padding: 0 1.15rem 0 0.9rem;
-  }
-
-  .header-logo:hover {
-    translate: 0 -1px;
-    box-shadow: 0 14px 24px -14px rgb(31 41 51 / 0.6);
-  }
-
-  /* Every item is the same height, inset from the pill by the same amount all round. */
-  .header-nav {
-    view-transition-name: header-nav;
-    --nav-item: 2.5rem;
-    --nav-inset: calc((3.25rem - 4px - var(--nav-item)) / 2);
-    gap: 0.25rem;
-    background: var(--mg-ink);
-    padding: 0 var(--nav-inset);
-  }
-
-  @media (min-width: 64rem) {
-    .header-logo,
-    .header-nav {
-      height: 3.75rem;
-    }
-
-    .header-logo {
-      padding: 0 1.4rem 0 1.1rem;
-    }
-
-    .header-nav {
-      --nav-item: 2.75rem;
-      --nav-inset: calc((3.75rem - 4px - var(--nav-item)) / 2);
-    }
-  }
-
-  .site-header.is-scrolled :is(.header-logo, .header-nav),
-  .site-header.is-menu-open :is(.header-logo, .header-nav) {
-    box-shadow: 0 16px 30px -16px rgb(31 41 51 / 0.7);
-  }
-
-  .nav-link {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.35rem;
-    height: var(--nav-item);
-    border-radius: 999px;
-    padding: 0 1.1rem;
-    font-size: 0.875rem;
-    font-weight: 600;
-    line-height: 1;
-    color: var(--mg-cream);
-    transition:
-      background-color 0.2s,
-      color 0.2s;
-    cursor: pointer;
-  }
-
-  @media (max-width: 39.99rem) {
-    .nav-link-wide {
-      display: none;
-    }
-  }
-
-  .nav-link:hover {
-    background: rgb(248 244 233 / 0.14);
-  }
-
-  .nav-link.is-active {
-    box-shadow: inset 0 0 0 2px rgb(248 244 233 / 0.35);
-  }
-
-  .nav-link[aria-expanded='true'] {
-    background: var(--mg-cream);
-    color: var(--mg-ink);
-  }
-
-  .nav-link:focus-visible,
-  .header-cta:focus-visible {
-    outline-color: var(--mg-mustard);
-    outline-offset: 2px;
-  }
-
-  .header-cta {
-    height: var(--nav-item);
-    padding: 0 1.25rem;
-  }
-
-  /* .button is unlayered, so the `hidden` utility can't hide it on small screens. */
-  @media (max-width: 47.99rem) {
-    .header-cta {
-      display: none;
-    }
-  }
-
-  .country-menu {
-    display: none;
-    margin-top: 0.5rem;
-    max-height: calc(100svh - 6rem);
-    overflow: auto;
-    border-radius: var(--mg-radius-lg);
-    border: 2px solid var(--mg-ink);
-    background: var(--mg-cream);
-    padding: 1.25rem;
-    box-shadow: 0 30px 60px -30px rgb(31 41 51 / 0.55);
-    transform-origin: top right;
-  }
-
-  .country-menu.is-open {
-    display: block;
-    animation: menu-in 0.22s cubic-bezier(0.2, 0.8, 0.2, 1);
-  }
-
-  @keyframes menu-in {
-    from {
-      opacity: 0;
-      transform: translateY(-6px) scale(0.98);
-    }
-  }
-
-  .country-menu-item {
-    display: flex;
-    align-items: center;
-    gap: 0.75rem;
-    border-radius: var(--mg-radius-md);
-    padding: 0.65rem 0.75rem;
-    transition: background-color 0.2s;
-  }
-
-  .country-menu-item:hover {
-    background: var(--color-paper);
-  }
-
-  .country-menu-item[aria-current='page'] {
-    background: var(--mg-ink);
-    color: var(--mg-cream);
-  }
-
-  .country-menu-item[aria-current='page'] :global(.text-ink\/60) {
-    color: rgb(248 244 233 / 0.6);
-  }
-
-  /* On ink, links brighten to cream on hover; rust-deep text would vanish. */
-  footer .link-reverse:hover {
-    color: var(--mg-cream);
-    text-decoration-color: var(--mg-rust);
-  }
-
-  .footer-heading {
-    display: flex;
-    align-items: center;
-    gap: 0.5rem;
-    font-size: 11px;
-    font-weight: 700;
-    line-height: 1;
-    letter-spacing: 0.14em;
-    text-transform: uppercase;
-    color: var(--mg-mustard);
-  }
-
-  .footer-wave {
-    height: 4.5rem;
-    background-color: var(--mg-cream);
-    background-image: url('/brand/pattern-seigaiha.svg');
-    background-size: 112px 56px;
-    background-position: center bottom;
-    mask: linear-gradient(to bottom, transparent, #000 70%);
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    .country-menu.is-open {
-      animation: none;
-    }
-  }
-</style>

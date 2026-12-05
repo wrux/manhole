@@ -1,28 +1,39 @@
 ---
 import { getCatalogue } from '~/lib/content';
+import { coverList, siteSchema } from '~/lib/schema';
 import PageLayout from '~/layouts/PageLayout.astro';
-import CoverPage, { PAGE_SIZE } from '~/components/CoverPage.astro';
 import PageHero from '~/components/PageHero.astro';
+import { CoverCard, EndNote, Icon } from '~/components';
 
 const { items, countries } = await getCatalogue(Astro.locals);
 
-// The grid loads a page at a time as you scroll. `?page=3` (set as pages
-// arrive) renders that far straight away, so returning from a cover lands
-// where you left.
-const pages = Math.ceil(items.length / PAGE_SIZE) || 1;
-const page = Math.min(pages, Math.max(1, Math.floor(Number(Astro.url.searchParams.get('page'))) || 1));
+const intro = `An international visual archive of ${items.length} manhole covers from ${countries.length} countries, photographed where they lie and catalogued one by one.`;
+// The first row loads straight away; the rest as they near the viewport.
+const EAGER = 4;
 ---
 
-<PageLayout fullBleed>
+<PageLayout
+  fullBleed
+  schema={[
+    siteSchema(),
+    coverList({ name: 'Manhole Gallery · The Pavement Chronicles', description: intro, path: '/', items }),
+  ]}
+>
   <PageHero title="The Pavement Chronicles" eyebrow="Manhole Gallery" />
 
   <section id="catalogue" class="container pt-10 lg:pt-16" aria-label="The catalogue">
     <p class="type-lg mb-10 max-w-2xl text-ink/75 text-pretty lg:mb-14">
-      An international visual archive of {items.length} manhole covers from {countries.length} countries, photographed
-      where they lie and catalogued one by one. Pick a cover to read its story.
+      {intro} Pick a cover to read its story.
     </p>
     <div class="gallery-grid">
-      <CoverPage items={items.slice(0, page * PAGE_SIZE)} page={page} total={items.length} eager={8} />
+      {items.map((item, index) => <CoverCard item={item} as="h2" lazy={index >= EAGER} />)}
+      <EndNote class="col-span-full" expression="camera" title={`That's all ${items.length}, for now.`}>
+        <p>Spotted one we're missing? Send us a photograph and where you found it.</p>
+        <a class="button mt-5" href="mailto:callum@wrux.com?subject=A%20manhole%20cover%20for%20the%20gallery">
+          Share a cover
+          <Icon name="camera" class="h-4 w-4" />
+        </a>
+      </EndNote>
     </div>
   </section>
 </PageLayout>

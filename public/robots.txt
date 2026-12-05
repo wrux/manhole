@@ -2,3 +2,4 @@ User-agent: *
 Allow: /
 
 Sitemap: https://manhole.gallery/sitemap.xml
+Sitemap: https://manhole.gallery/sitemap-pages.xml

@@ -4,9 +4,17 @@ import { toPlainText } from 'astro-portabletext';
 import { Image } from 'emdash/ui';
 import { catalogueNumber, getPost, type CatalogueItem } from '~/lib/content';
 import { mediaUrl } from '~/lib/media';
+import { breadcrumbs, place, references } from '~/lib/schema';
 import { CoverCard, Icon, PortableText } from '~/components';
 import PageHero from '~/components/PageHero.astro';
 import PageLayout from '~/layouts/PageLayout.astro';
+
+// The site is prerendered: one page per published cover.
+export async function getStaticPaths() {
+  const { getCatalogue, buildLocals } = await import('~/lib/content');
+  const { items } = await getCatalogue(buildLocals);
+  return items.map((item) => ({ params: { slug: item.post.id } }));
+}
 
 const slug = decodeSlug(Astro.params.slug);
 const result = slug ? await getPost(slug, Astro.locals) : null;
@@ -29,45 +37,60 @@ const datePublished = published.toISOString();
 const dateModified = post.data.updatedAt.toISOString();
 const dateLabel = published.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
 
-const schema = {
-  '@context': 'https://schema.org',
-  '@type': 'BlogPosting',
-  mainEntityOfPage: pageUrl,
-  headline: title,
-  name: title,
-  description: summaryText,
-  datePublished: datePublished.substring(0, 10),
-  ...(dateModified !== datePublished && {
-    dateModified: dateModified.substring(0, 10),
-  }),
-  ...(author && {
-    author: {
-      '@type': 'Person',
-      name: author.displayName,
-      url: author.websiteUrl ?? undefined,
-    },
-  }),
-  ...(imageUrl && {
-    image: {
-      '@type': 'ImageObject',
-      '@id': imageUrl,
-      url: imageUrl,
-      height: String(mainImage?.height ?? ''),
-      width: String(mainImage?.width ?? ''),
-    },
-  }),
-  url: pageUrl,
-  isPartOf: {
-    '@type': 'Blog',
-    '@id': 'https://manhole.gallery/',
-    name: 'Manhole · Gallery',
-    publisher: {
-      '@type': 'Organization',
-      '@id': 'https://manhole.gallery/',
-      name: 'Manhole · Gallery',
-    },
+const photographer = credits.find((c) => (c.roleLabel ?? '').startsWith('Photo'))?.byline;
+const person = (byline: NonNullable<typeof author>) => ({
+  '@type': 'Person',
+  name: byline.displayName,
+  ...(byline.websiteUrl && { url: byline.websiteUrl }),
+});
+const location = place(country, cities);
+const placeLine = location?.name;
+// Editors' alt text wins; otherwise say what and where the photo shows.
+const photoAlt =
+  mainImage?.alt && mainImage.alt !== title
+    ? mainImage.alt
+    : placeLine
+      ? `${title}: a manhole cover in ${placeLine}`
+      : `${title}: a manhole cover`;
+
+const schema = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BlogPosting',
+    '@id': pageUrl,
+    mainEntityOfPage: pageUrl,
+    url: pageUrl,
+    headline: title,
+    name: number ? `${catalogueNumber(number)} ${title}` : title,
+    description: summaryText,
+    inLanguage: 'en-GB',
+    datePublished,
+    ...(dateModified !== datePublished && { dateModified }),
+    ...(author && { author: person(author) }),
+    ...(imageUrl && {
+      image: {
+        '@type': 'ImageObject',
+        url: imageUrl,
+        ...(mainImage?.width && { width: mainImage.width }),
+        ...(mainImage?.height && { height: mainImage.height }),
+        caption: placeLine ? `${title}, a manhole cover in ${placeLine}` : title,
+        ...(photographer && { creator: person(photographer) }),
+        ...(location && { contentLocation: location }),
+      },
+    }),
+    // The photograph's subject: a cover in the street, at this place.
+    ...(location && { contentLocation: location }),
+    about: { '@type': 'Thing', name: 'Manhole cover', sameAs: 'https://en.wikipedia.org/wiki/Manhole_cover' },
+    ...(country && { keywords: ['manhole cover', country.data.name, ...cities.map((c) => c.data.name)].join(', ') }),
+    position: number,
+    isPartOf: { '@id': references.website },
+    publisher: { '@id': references.publisher },
   },
-};
+  breadcrumbs([
+    ...(country ? [{ name: country.data.name, path: `/country/${country.id}` }] : []),
+    { name: title, path: `/post/${post.id}` },
+  ]),
+];
 
 // Previous is the cover catalogued before this one (older), next the one after.
 // Arrow keys step through the catalogue (not while typing, nor with a modifier held).
@@ -84,9 +107,14 @@ const neighbours: { item: CatalogueItem; rel: 'prev' | 'next'; label: string }[]
   fullBleed
   meta={{
     title: `${title} | Manhole Gallery`,
-    description: summaryText,
+    description: summaryText || (placeLine ? `${title}: a manhole cover in ${placeLine}.` : undefined),
     image: imageUrl,
+    imageAlt: photoAlt,
+    type: 'article',
+    publishedTime: datePublished,
+    modifiedTime: dateModified,
   }}
+  schema={schema}
 >
   <PageHero
     title={title}
@@ -97,7 +125,7 @@ const neighbours: { item: CatalogueItem; rel: 'prev' | 'next'; label: string }[]
       {
         cities.map((city) => (
           <span class="label-location">
-            <Icon name="location" class="h-4 w-4" />
+            <Icon name="pin" class="h-4 w-4" />
             {city.data.name}
           </span>
         ))
@@ -124,12 +152,13 @@ const neighbours: { item: CatalogueItem; rel: 'prev' | 'next'; label: string }[]
           >
             <Image
               image={mainImage}
-              alt={mainImage.alt || title}
+              alt={photoAlt}
               class="aspect-square w-full object-cover"
               sizes="(max-width: 1023px) 100vw, 50vw"
-              width={1024}
-              height={1024}
+              width={720}
+              height={720}
               formats={['webp']}
+              quality={75}
               priority
             />
           </figure>
@@ -159,7 +188,7 @@ const neighbours: { item: CatalogueItem; rel: 'prev' | 'next'; label: string }[]
               <div>
                 <dt><Icon name="grid" class="h-4 w-4" />Catalogue</dt>
                 <dd>
-                  {catalogueNumber(number)} <span class="text-ink/50">of {total}</span>
+                  {catalogueNumber(number)} <span class="text-ink/70">of {total}</span>
                 </dd>
               </div>
             )
@@ -226,11 +255,12 @@ const neighbours: { item: CatalogueItem; rel: 'prev' | 'next'; label: string }[]
                     width={192}
                     height={192}
                     formats={['webp']}
+                    quality={75}
                   />
                 )}
               </span>
               <span class="min-w-0">
-                <span class="type-label flex items-center gap-1.5 text-ink/55">
+                <span class="type-label flex items-center gap-1.5 text-ink/70">
                   {rel === 'prev' && <Icon name="arrow-right" class="h-3.5 w-3.5 rotate-180" />}
                   {label} · {catalogueNumber(item.number)}
                   {rel === 'next' && <Icon name="arrow-right" class="h-3.5 w-3.5" />}
@@ -270,8 +300,6 @@ const neighbours: { item: CatalogueItem; rel: 'prev' | 'next'; label: string }[]
       </section>
     )
   }
-
-  <script type="application/ld+json" set:html={JSON.stringify(schema)} />
 </PageLayout>
 
 <style>
@@ -312,7 +340,8 @@ const neighbours: { item: CatalogueItem; rel: 'prev' | 'next'; label: string }[]
     font-weight: 700;
     letter-spacing: 0.14em;
     text-transform: uppercase;
-    color: rgb(31 41 51 / 0.6);
+    /* 70% ink keeps the small caps above 4.5:1 on cream. */
+    color: rgb(31 41 51 / 0.7);
   }
 
   .specimen-data dt :global(svg) {

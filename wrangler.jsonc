@@ -1,17 +1,32 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "manhole-gallery",
+  // The wrux account, which holds the manhole.gallery zone.
+  "account_id": "6a12adbe800ddda358220d2b4ccf4fd4",
   "main": "./src/worker.ts",
+  // Pre-launch address. At go-live, add { "pattern": "manhole.gallery", "custom_domain": true }
+  // (after detaching the domain from the old `manhole` Worker); see README.
+  "routes": [{ "pattern": "preview.manhole.gallery", "custom_domain": true }],
+  "vars": {
+    // Admin passkeys belong to manhole.gallery (siteUrl); this lets the preview
+    // subdomain sign in with them too.
+    "EMDASH_ALLOWED_ORIGINS": "https://preview.manhole.gallery",
+  },
   "compatibility_date": "2026-12-05",
   "compatibility_flags": ["nodejs_compat"],
-  // EmDash content database. Wrangler creates it on the first deploy.
+  // EmDash content database (created by the first deploy, 2026-12-05).
+  // `remote`: a production build (`npm run build`) prerenders from the live database.
+  // Dev, local builds and `wrangler dev --local` keep to .wrangler/state.
   "d1_databases": [
     {
       "binding": "DB",
       "database_name": "manhole-gallery",
+      "database_id": "87788419-3c90-45a4-9c0c-ca22db895ee2",
+      "remote": true,
     },
   ],
-  // EmDash media library. Wrangler creates it on the first deploy.
+  // EmDash media library. Create it once with `npx wrangler r2 bucket create
+  // manhole-gallery-media` (R2 must be enabled on the account in the dashboard).
   "r2_buckets": [
     {
       "binding": "MEDIA",

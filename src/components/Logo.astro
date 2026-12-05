@@ -7,7 +7,11 @@
  *   `primary` mascot | wordmark (site header), `stacked`, `mark`, `wordmark`.
  * Outline variants (light linework for dark backgrounds, transparent inside):
  *   `outline-stacked` mascot above wordmark (footer), `outline-mark`,
- *   `outline-wordmark`. They draw in currentColor, cream by default.
+ *   `outline-wordmark`. They draw in cream.
+ *
+ * Ink and outline logos render as <img> of the colour-baked files in
+ * public/brand/img (scripts/build-brand-assets.mjs), cached once rather than
+ * inlined into every page. `tone="reversed"` draws inline, in currentColor.
  *
  * Size filled variants with a height class (`h-10`); size `outline-stacked`
  * with a width class (`w-48`).
@@ -19,35 +23,58 @@ import Wordmark from '~/assets/brand/wordmark.svg';
 import OutlineMark from '~/assets/brand/mascot-outline.svg';
 import OutlineWordmark from '~/assets/brand/wordmark-outline.svg';
 
-const filled = { primary: Primary, stacked: Stacked, mark: Mark, wordmark: Wordmark };
-const outline = { 'outline-mark': OutlineMark, 'outline-wordmark': OutlineWordmark };
+const svgs = {
+  primary: [Primary, 'logo-primary'],
+  stacked: [Stacked, 'logo-stacked'],
+  mark: [Mark, 'mascot-mark'],
+  wordmark: [Wordmark, 'wordmark'],
+  'outline-mark': [OutlineMark, 'mascot-outline'],
+  'outline-wordmark': [OutlineWordmark, 'wordmark-outline'],
+} as const;
 
 export type Props = {
-  variant?: keyof typeof filled | keyof typeof outline | 'outline-stacked';
+  variant?: keyof typeof svgs | 'outline-stacked';
   tone?: 'ink' | 'reversed';
+  /** Accessible name; pass "" where the logo sits inside an already-labelled link or beside another logo. */
+  alt?: string;
+  /** Load straight away (the header logo) or when near the viewport. */
+  loading?: 'eager' | 'lazy';
   class?: string;
 };
 
-const { variant = 'primary', tone = 'ink', class: className } = Astro.props;
-const toneClass =
-  tone === 'reversed' ? 'text-cream [--mg-plate:var(--mg-ink)]' : 'text-ink [--mg-plate:var(--mg-cream)]';
-const Filled = variant in filled ? filled[variant as keyof typeof filled] : undefined;
-const Outline = variant in outline ? outline[variant as keyof typeof outline] : undefined;
+const { variant = 'primary', tone = 'ink', alt = 'Manhole Gallery', loading = 'lazy', class: className } = Astro.props;
+
+const image = (key: keyof typeof svgs, cls: string | (string | undefined)[], label: string) => {
+  const [Svg, file] = svgs[key];
+  return { src: `/brand/img/${file}.svg`, width: Svg.width, height: Svg.height, cls, label };
+};
+const Inline = variant !== 'outline-stacked' && tone === 'reversed' ? svgs[variant][0] : undefined;
+const images =
+  variant === 'outline-stacked'
+    ? [image('outline-mark', 'block h-auto w-[78%]', ''), image('outline-wordmark', 'block h-auto w-full', '')]
+    : Inline
+      ? []
+      : [image(variant, ['block w-auto', className], alt)];
 ---
 
 {
   variant === 'outline-stacked' ? (
     <span
-      class:list={['inline-flex flex-col items-center gap-3 text-cream', className]}
-      role="img"
-      aria-label="Manhole Gallery"
+      class:list={['inline-flex flex-col items-center gap-3', className]}
+      {...(alt ? { role: 'img', 'aria-label': alt } : { 'aria-hidden': 'true' })}
     >
-      <OutlineMark class="block h-auto w-[78%]" aria-hidden="true" />
-      <OutlineWordmark class="block h-auto w-full" aria-hidden="true" />
+      {images.map((img) => (
+        <img src={img.src} width={img.width} height={img.height} alt="" class:list={img.cls} loading={loading} decoding="async" />
+      ))}
     </span>
-  ) : Outline ? (
-    <Outline class:list={['block w-auto text-cream', className]} role="img" aria-label="Manhole Gallery" />
-  ) : Filled ? (
-    <Filled class:list={['block w-auto', toneClass, className]} role="img" aria-label="Manhole Gallery" />
-  ) : null
+  ) : Inline ? (
+    <Inline
+      class:list={['block w-auto text-cream [--mg-plate:var(--mg-ink)]', className]}
+      {...(alt ? { role: 'img', 'aria-label': alt } : { 'aria-hidden': 'true' })}
+    />
+  ) : (
+    images.map((img) => (
+      <img src={img.src} width={img.width} height={img.height} alt={img.label} class:list={img.cls} loading={loading} decoding="async" />
+    ))
+  )
 }

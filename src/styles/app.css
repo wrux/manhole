@@ -51,6 +51,20 @@
 
   --shadow-card: 0 1px 0 rgb(31 41 51 / 0.06), 0 8px 24px -12px rgb(31 41 51 / 0.25);
   --shadow-card-hover: 0 1px 0 rgb(31 41 51 / 0.06), 0 18px 40px -16px rgb(31 41 51 / 0.35);
+  /* The header's floating pills: resting, hovered, and lifted (scrolled or menu open). */
+  --shadow-pill: 0 10px 22px -14px rgb(31 41 51 / 0.55);
+  --shadow-pill-hover: 0 14px 24px -14px rgb(31 41 51 / 0.6);
+  --shadow-pill-raised: 0 16px 30px -16px rgb(31 41 51 / 0.7);
+  --shadow-menu: 0 30px 60px -30px rgb(31 41 51 / 0.55);
+
+  --animate-menu-in: menu-in 0.22s cubic-bezier(0.2, 0.8, 0.2, 1);
+
+  @keyframes menu-in {
+    from {
+      opacity: 0;
+      transform: translateY(-6px) scale(0.98);
+    }
+  }
 }
 
 @layer base {
@@ -142,29 +156,64 @@
     }
   }
 
-  /* Country label: a ticket with notched ends. */
+  /*
+   * The three labels from the brand board's graphic elements: the country
+   * ticket, the city pill and the catalogue stamp. All set in heavy Inter
+   * capitals, as on the board.
+   */
+
+  /*
+   * Country label: an admission ticket. Ink outline with scooped corners
+   * (a 9-slice SVG, so the corners keep their shape at any width) and a fine
+   * rule above and below the name.
+   */
   .label-ticket {
-    @apply inline-flex items-center gap-1.5 border-2 border-ink bg-cream px-3.5 py-1.5 font-display text-sm leading-none font-black tracking-[0.06em] text-ink uppercase transition-colors duration-200;
-    border-radius: 4px;
-    mask: radial-gradient(circle 5px at 0 50%, #0000 98%, #000) left / 51% 100% no-repeat,
-      radial-gradient(circle 5px at 100% 50%, #0000 98%, #000) right / 51% 100% no-repeat;
+    @apply relative inline-flex items-center gap-1.5 px-4 py-2.5 font-sans text-sm leading-none font-extrabold tracking-[0.04em] text-ink uppercase transition-colors duration-200;
+    border: 0 solid;
+    border-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Cpath d='M10.5 1.5H37.5A9 9 0 0 0 46.5 10.5V37.5A9 9 0 0 0 37.5 46.5H10.5A9 9 0 0 0 1.5 37.5V10.5A9 9 0 0 0 10.5 1.5Z' fill='%23F8F4E9' stroke='%231F2933' stroke-width='3'/%3E%3C/svg%3E")
+      16 fill / 14px;
+  }
+
+  .label-ticket::before,
+  .label-ticket::after {
+    content: '';
+    position: absolute;
+    inset-inline: 0.8rem;
+    height: 1.5px;
+    background: currentColor;
+  }
+
+  .label-ticket::before {
+    top: 0.35rem;
+  }
+
+  .label-ticket::after {
+    bottom: 0.35rem;
   }
 
   a.label-ticket:hover {
-    @apply bg-ink text-cream;
+    @apply text-cream;
+    border-image-source: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Cpath d='M10.5 1.5H37.5A9 9 0 0 0 46.5 10.5V37.5A9 9 0 0 0 37.5 46.5H10.5A9 9 0 0 0 1.5 37.5V10.5A9 9 0 0 0 10.5 1.5Z' fill='%231F2933' stroke='%231F2933' stroke-width='3'/%3E%3C/svg%3E");
   }
 
-  /* City label: rounded pill with a location pin. */
+  /* City label: a rounded outline with a solid pin. */
   .label-location {
-    @apply inline-flex items-center gap-1.5 rounded-full border-2 border-ink bg-cream py-1.5 pr-3.5 pl-2.5 font-display text-sm leading-none font-black tracking-[0.04em] text-ink uppercase;
+    @apply inline-flex items-center gap-1.5 rounded-full border-[2.5px] border-ink bg-cream py-1.5 pr-3.5 pl-2.5 font-sans text-sm leading-none font-extrabold tracking-[0.02em] text-ink uppercase;
   }
 
-  /* Gallery index stamp: perforated rust stamp. */
+  /*
+   * Catalogue number: a rust postage stamp, scalloped all the way round.
+   * Deep rust keeps the cream number at 4.8:1 (brand rust is 3.7:1).
+   */
   .stamp {
-    @apply inline-flex items-center bg-rust px-3 py-2 font-display text-sm leading-none font-black text-cream;
-    /* Perforations along the top and bottom edges. */
-    mask: radial-gradient(circle 3px at 50% 0, #0000 96%, #000) 0 0 / 8px 51% repeat-x,
-      radial-gradient(circle 3px at 50% 100%, #0000 96%, #000) 0 100% / 8px 51% repeat-x;
+    --scallop: 3px;
+    @apply inline-flex items-center bg-rust-deep font-sans text-sm leading-none font-extrabold tracking-[0.01em] text-cream;
+    padding: calc(var(--scallop) + 0.4rem) calc(var(--scallop) + 0.55rem);
+    /* Half-circles punched along every edge, evenly spaced (`round`). */
+    mask:
+      radial-gradient(var(--scallop), #0000 98%, #000) round calc(-1.25 * var(--scallop)) calc(-1.25 * var(--scallop)) /
+        calc(2.5 * var(--scallop)) calc(2.5 * var(--scallop)),
+      linear-gradient(#000 0 0) 50% / calc(100% - 2.5 * var(--scallop)) calc(100% - 2.5 * var(--scallop)) no-repeat;
   }
 
   .line-clamp-2 {

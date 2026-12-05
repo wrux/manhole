@@ -71,15 +71,18 @@ const FILLS = {
 const REGISTERED = [762, 178, 792, 208];
 
 const ASSETS = {
-  'logo-primary': { box: [75, 24, 795, 222], erase: [[60, 10, 200, 40]], drop: [REGISTERED], plate: [[75, 24, 385, 222]] },
+  // Boxes on the primary lock-up stop short of the divider (x 383) and the
+  // caption below (y 228), but clear the hole's ring and the motion lines.
+  'logo-primary': { box: [70, 24, 795, 225], erase: [[60, 10, 200, 40]], drop: [REGISTERED], plate: [[70, 24, 385, 225]] },
   'logo-stacked': { box: [42, 252, 272, 430], drop: [[246, 402, 270, 426]], plate: [[42, 252, 272, 352]] },
   wordmark: { box: [398, 60, 795, 215], drop: [REGISTERED], plate: [] },
-  'mascot-mark': { box: [75, 24, 372, 222], erase: [[60, 10, 200, 40]] },
+  'mascot-mark': { box: [70, 24, 378, 225], erase: [[60, 10, 200, 40]] },
   // Favicon source: the mascot mark without its motion lines.
-  'mascot-icon': { box: [75, 24, 372, 222], erase: [[60, 10, 200, 40]], drop: [[290, 20, 380, 100]] },
+  'mascot-icon': { box: [70, 24, 378, 225], erase: [[60, 10, 200, 40]], drop: [[290, 20, 380, 100]] },
   'mascot-wink': { box: [1073, 58, 1272, 197] },
   'mascot-camera': { box: [1305, 58, 1505, 197] },
-  'mascot-map': { box: [865, 240, 1057, 412] },
+  // The left arm and the book's right corner reach past a tighter box.
+  'mascot-map': { box: [856, 236, 1064, 416] },
   'mascot-explorer': { box: [1075, 215, 1277, 417] },
   'mascot-sleepy': { box: [1305, 238, 1505, 407] },
   // Outline variant for dark backgrounds, from design/logo-outline-board.webp.

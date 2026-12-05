@@ -1,0 +1,14 @@
+# Local development: serves the Astro dev server at http://manhole.localhost on port 80.
+# `npm run dev` applies this through scripts/dev.mjs: it starts Caddy with this file, or,
+# when another project's Caddy already holds port 80, adds this site to that Caddy.
+# Browsers resolve *.localhost to loopback, so no /etc/hosts entry is needed.
+{
+	admin localhost:2019
+}
+
+http://manhole.localhost {
+	@remote not remote_ip 127.0.0.0/8 ::1
+	abort @remote
+
+	reverse_proxy localhost:4321
+}

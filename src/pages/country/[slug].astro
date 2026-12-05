@@ -1,9 +1,17 @@
 ---
 import { decodeSlug } from 'emdash';
 import { getCountry } from '~/lib/content';
+import { breadcrumbs, coverList } from '~/lib/schema';
 import PageLayout from '~/layouts/PageLayout.astro';
 import { CountryCard, CoverCard, Icon, Mascot } from '~/components';
 import PageHero from '~/components/PageHero.astro';
+
+// The site is prerendered: one page per country with at least one cover.
+export async function getStaticPaths() {
+  const { getCatalogue, buildLocals } = await import('~/lib/content');
+  const { countries } = await getCatalogue(buildLocals);
+  return countries.map(({ country }) => ({ params: { slug: country.id } }));
+}
 
 const slug = decodeSlug(Astro.params.slug);
 const result = slug ? await getCountry(slug, Astro.locals) : null;
@@ -11,16 +19,30 @@ if (!result) return Astro.rewrite('/404');
 
 const { country, items, cities, otherCountries } = result;
 const { name, name_localised: nameLocalised } = country.data;
+const description = `${items.length} manhole ${items.length === 1 ? 'cover' : 'covers'} from ${name}${
+  cities.length ? `, including ${cities.slice(0, 3).map((c) => c.data.name).join(', ')}` : ''
+}. Explore their designs, locations and stories.`;
+const path = `/country/${country.id}`;
 ---
 
 <PageLayout
   fullBleed
-  meta={{
-    title: `${name} | Manhole Gallery`,
-    description: `${items.length} manhole ${items.length === 1 ? 'cover' : 'covers'} from ${name}${
-      cities.length ? `, including ${cities.slice(0, 3).map((c) => c.data.name).join(', ')}` : ''
-    }. Explore their designs, locations and stories.`,
-  }}
+  meta={{ title: `${name} | Manhole Gallery`, description }}
+  schema={[
+    coverList({
+      name: `Manhole covers from ${name}`,
+      description,
+      path,
+      items,
+      about: {
+        '@type': 'Country',
+        name,
+        ...(nameLocalised && { alternateName: nameLocalised }),
+        ...(country.data.country_code && { identifier: country.data.country_code }),
+      },
+    }),
+    breadcrumbs([{ name, path }]),
+  ]}
 >
   <PageHero
     title={name}
@@ -48,7 +70,7 @@ const { name, name_localised: nameLocalised } = country.data;
       <section class="container pt-section" aria-labelledby="other-countries">
         <div class="mb-8 flex items-end justify-between gap-6 border-t-2 border-ink pt-10">
           <div>
-            <p class="type-label mb-3 flex items-center gap-2 text-ink/60">
+            <p class="type-label mb-3 flex items-center gap-2 text-ink/70">
               <Icon name="compass" class="h-4 w-4" />
               Keep wandering
             </p>

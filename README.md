@@ -6,15 +6,19 @@ Feel free to fork this project or take code as you please.
 
 ## 🧞 Commands
 
-Requires Node.js 24 (see `.node-version`). All commands are run from the root of the project:
+Requires Node.js 24 (see `.node-version`) and [Caddy](https://caddyserver.com) (`brew install caddy`). All
+commands are run from the root of the project:
 
 | Command              | Action                                                          |
 | :------------------- | :-------------------------------------------------------------- |
 | `npm install`        | Installs dependencies                                           |
-| `npm run dev`        | Starts the dev server at `localhost:4321` with local D1 and R2  |
-| `npm run build`      | Builds the Worker to `./dist/`                                  |
-| `npm run preview`    | Builds and runs the Worker locally with Wrangler                |
-| `npm run deploy`     | Builds and deploys to Cloudflare                                |
+| `npm run dev`        | Starts the dev server at `http://manhole.localhost` with local D1 and R2 |
+| `npm run dev:astro`  | Starts only the Astro dev server, at `localhost:4321`           |
+| `npm run build`      | Prerenders the site from the **production** database to `./dist/` |
+| `npm run build:local`| Prerenders from the local database (needs `npm run dev` running for photos) |
+| `npm run preview`    | `build:local`, then serves it at `localhost:8787` with Wrangler |
+| `npm run deploy`     | `build`, then deploys to Cloudflare                             |
+| `npm run deploy:bootstrap` | First deploy only: builds from an empty database (see Deploying) |
 | `npm run typecheck`  | Type-checks the project with `astro check`                      |
 | `npm run cf-typegen` | Regenerates binding types after editing `wrangler.jsonc`        |
 
@@ -22,10 +26,20 @@ The CMS admin lives at `/_emdash/admin`. In development,
 `/_emdash/api/setup/dev-bypass?content=0&redirect=/_emdash/admin` signs you in as a local admin.
 Local D1 and R2 data live in `.wrangler/state` (not committed).
 
+`npm run dev` (`scripts/dev.mjs`) puts Caddy in front of Astro on port 80, using the `Caddyfile`. If a Caddy is
+already running for another project, it adds the `manhole.localhost` route to that one instead of replacing it,
+re-adds it if that project reloads its config, and removes it when the dev server stops.
+
 ## 🗄️ Content
 
 EmDash keeps the schema (posts, locations, the post ↔ location relation) and content in D1, and media in R2.
-`src/lib/content.ts` holds the queries the pages use. `seed/seed.json` only sets the site title and tagline on a
+`src/lib/content.ts` holds the queries the pages use.
+
+The public site is **prerendered** (`output: 'static'`): every page, `llms.txt` and `sitemap-pages.xml` is a
+static file, and photos are resized at build time into `/_astro`. Only EmDash's own routes (`/_emdash/*`,
+`sitemap.xml`) and the media files run in the Worker. So **after publishing a change in the admin, run
+`npm run deploy`** to rebuild the pages from the production database. `astro.config.mjs` explains the build
+modes (`MANHOLE_BUILD`). `seed/seed.json` only sets the site title and tagline on a
 fresh database; it deliberately defines no collections, because a site package can only be imported into a site
 with no relations.
 
@@ -75,13 +89,25 @@ Astro's `<ClientRouter />` handles navigation, and the view transitions between 
 
 ## ☁️ Deploying
 
-The Worker is over the Workers Free plan's 3 MB compressed size limit, so it needs Workers Paid.
+The Worker (`manhole-gallery`, wrux account) is over the Workers Free plan's 3 MB compressed limit, so it needs
+Workers Paid. Admin passkeys belong to `manhole.gallery` (EmDash's `siteUrl`); `EMDASH_ALLOWED_ORIGINS` in
+`wrangler.jsonc` lets `preview.manhole.gallery` use them before launch.
 
 ```bash
 npx wrangler login
 npm run deploy
 ```
 
-The first deploy creates the `manhole-gallery` D1 database, `manhole-gallery-media` R2 bucket and session KV
-namespace. Then open `/_emdash/admin` on the deployed site to create the admin account, and import the content
-package as above.
+### First deploy and go-live
+
+1. Enable R2 on the account (dashboard), then `npx wrangler r2 bucket create manhole-gallery-media`.
+2. `npm run deploy:bootstrap`: deploys to `preview.manhole.gallery` with empty pages, creating the D1 database
+   and session KV (the D1 `database_id` is already in `wrangler.jsonc`).
+3. Open `https://preview.manhole.gallery/_emdash/admin`, create the admin account (passkey), then import the
+   content package as above with `--url https://preview.manhole.gallery`.
+4. `npm run deploy`: rebuilds every page from production content. Until the domain moves, photos can't be
+   resized (they're fetched from `manhole.gallery`, still the old site), so pages use the original files.
+5. Go live: in the dashboard, remove the `manhole.gallery` custom domain from the old `manhole` Worker (and
+   disconnect its Git build), add `{ "pattern": "manhole.gallery", "custom_domain": true }` to `routes`,
+   then `npm run deploy` again, which also resizes the photos now that the media is served there.
+6. Once it's stable: retire the Sanity project and the old `manhole` Worker.

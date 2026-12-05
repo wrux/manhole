@@ -3,22 +3,26 @@ import { catalogueNumber, getCatalogue } from '~/lib/content';
 import PageLayout from '~/layouts/PageLayout.astro';
 import EndNote from '~/components/EndNote.astro';
 import PageHero from '~/components/PageHero.astro';
+import { breadcrumbs, coverList } from '~/lib/schema';
 
 const { items, countries } = await getCatalogue(Astro.locals);
+const description = `Every cover in the gallery, numbered: ${items.length} manhole covers from ${countries.length} countries.`;
 ---
 
 <PageLayout
   fullBleed
-  meta={{
-    title: 'Catalogue | Manhole Gallery',
-    description: `Every cover in the gallery, numbered: ${items.length} manhole covers from ${countries.length} countries.`,
-  }}
+  meta={{ title: 'Catalogue | Manhole Gallery', description }}
+  schema={[
+    coverList({ name: 'Catalogue', description, path: '/catalogue', items }),
+    breadcrumbs([{ name: 'Catalogue', path: '/catalogue' }]),
+  ]}
 >
   <PageHero title="Catalogue" eyebrow="Every cover, numbered" />
 
   <section class="container pt-10 lg:pt-16" aria-label="All covers">
     <div class="catalogue-scroll">
       <table class="catalogue-table">
+        <caption class="sr-only">Every manhole cover in the gallery, by catalogue number, newest first</caption>
         <thead>
           <tr>
             <th scope="col">No.</th>
@@ -78,7 +82,8 @@ const { items, countries } = await getCatalogue(Astro.locals);
     font-weight: 700;
     letter-spacing: 0.14em;
     text-transform: uppercase;
-    color: rgb(31 41 51 / 0.6);
+    /* 70% ink keeps the small caps above 4.5:1 on cream. */
+    color: rgb(31 41 51 / 0.7);
   }
 
   .catalogue-table tbody :is(td, th) {
