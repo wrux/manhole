@@ -1,6 +1,7 @@
 import { defineConfig, fontProviders } from 'astro/config';
 import cloudflare from '@astrojs/cloudflare';
 import react from '@astrojs/react';
+import sigmx from '@sigmx/astro';
 import tailwindcss from '@tailwindcss/vite';
 import { d1, r2 } from '@emdash-cms/cloudflare';
 import emdash from 'emdash/astro';
@@ -17,6 +18,8 @@ export default defineConfig({
   },
   integrations: [
     react(),
+    // Browser interactivity: sigmx attributes in the markup; only the plugins in use are shipped.
+    sigmx({ plugins: 'auto' }),
     emdash({
       // Bindings are declared in wrangler.jsonc.
       database: d1({ binding: 'DB', session: 'auto', coalesce: true }),

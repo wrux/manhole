@@ -1,0 +1,501 @@
+---
+/**
+ * Homepage hero: the street. An endless WebGL pavement of every cover in the
+ * collection, with the headline on the cream horizon. Without WebGL2 it falls
+ * back to the seigaiha pattern; the catalogue below carries every link.
+ */
+import type { CatalogueItem } from '~/lib/content';
+import { catalogueNumber, placeName } from '~/lib/content';
+import { thumbnailUrl } from '~/lib/media';
+import type { StreetItem } from '~/scripts/street/street';
+
+export type Props = {
+  items: CatalogueItem[];
+  countryCount: number;
+};
+
+const { items, countryCount } = Astro.props;
+
+const streetItems: StreetItem[] = await Promise.all(
+  items
+    .filter((item) => item.post.data.main_image)
+    .map(async (item) => ({
+      slug: item.post.id,
+      title: item.post.data.title,
+      number: catalogueNumber(item.number),
+      place: placeName(item),
+      thumb: {
+        s: await thumbnailUrl(item.post.data.main_image, 256, Astro),
+        l: await thumbnailUrl(item.post.data.main_image, 384, Astro),
+      },
+    })),
+);
+---
+
+<section class="street" data-street aria-labelledby="street-title">
+  <canvas class="street-canvas" aria-hidden="true" data-street-canvas></canvas>
+  <div class="street-sky" aria-hidden="true"></div>
+
+  <div class="street-copy container">
+    <p class="type-label street-reveal mb-5 text-rust-deep" style="--d: 0">
+      An international visual archive
+    </p>
+    <h1 id="street-title" class="type-display street-reveal text-balance" style="--d: 1">
+      A world of art <em class="street-em">beneath your feet.</em>
+    </h1>
+    <p class="type-lg street-reveal mx-auto mt-6 max-w-xl text-ink/75 text-pretty" style="--d: 2">
+      {items.length} manhole covers from {countryCount} countries, photographed where they lie. Wander the street,
+      lift a cover, read its story.
+    </p>
+    <div class="street-reveal mt-8 flex flex-wrap items-center justify-center gap-3" style="--d: 3">
+      <a class="button" href="#catalogue">
+        Browse the catalogue
+      </a>
+      <a class="button-secondary bg-cream/70 backdrop-blur-sm" href="#countries">Explore by country</a>
+    </div>
+  </div>
+
+  <div class="street-foot container" aria-hidden="true">
+    <p class="street-hint">
+      <svg viewBox="0 0 24 24" class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M18 11V6a2 2 0 0 0-4 0v1M14 10V4a2 2 0 0 0-4 0v2M10 10.5V6a2 2 0 0 0-4 0v8" />
+        <path d="M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15" />
+      </svg>
+      <span class="hidden sm:inline">Drag to wander · Click a cover to lift it</span>
+      <span class="sm:hidden">Swipe to wander · Tap a cover</span>
+    </p>
+  </div>
+
+  <button type="button" class="street-pause" data-street-pause aria-pressed="false">
+    <svg class="street-pause-icon-pause h-3.5 w-3.5" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+      <rect x="6" y="4" width="4" height="16" rx="1" /><rect x="14" y="4" width="4" height="16" rx="1" />
+    </svg>
+    <svg class="street-pause-icon-play h-3.5 w-3.5" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+      <path d="M7 4.5v15a1 1 0 0 0 1.5.86l12-7.5a1 1 0 0 0 0-1.72l-12-7.5A1 1 0 0 0 7 4.5Z" />
+    </svg>
+    <span data-street-pause-label>Pause the street</span>
+  </button>
+
+  <a href="#catalogue" class="street-scroll" aria-label="Scroll to the catalogue">
+    <span class="street-scroll-line" aria-hidden="true"></span>
+  </a>
+
+  <div class="street-label" data-street-label aria-hidden="true">
+    <span class="stamp street-label-stamp" data-street-label-number></span>
+    <span class="street-label-title" data-street-label-title></span>
+    <span class="street-label-place" data-street-label-place></span>
+  </div>
+
+  <script type="application/json" data-street-items set:html={JSON.stringify(streetItems)} />
+</section>
+
+<script>
+  import { navigate } from 'astro:transitions/client';
+  import { Street, type StreetItem } from '~/scripts/street/street';
+
+  let street: Street | null = null;
+  let teardown: (() => void) | null = null;
+
+  function setup() {
+    teardown?.();
+    const root = document.querySelector<HTMLElement>('[data-street]');
+    const canvas = root?.querySelector<HTMLCanvasElement>('[data-street-canvas]');
+    const data = root?.querySelector('[data-street-items]');
+    if (!root || !canvas || !data) return;
+
+    const items = JSON.parse(data.textContent || '[]') as StreetItem[];
+    const label = root.querySelector<HTMLElement>('[data-street-label]')!;
+    const labelNumber = root.querySelector<HTMLElement>('[data-street-label-number]')!;
+    const labelTitle = root.querySelector<HTMLElement>('[data-street-label-title]')!;
+    const labelPlace = root.querySelector<HTMLElement>('[data-street-label-place]')!;
+    const pause = root.querySelector<HTMLButtonElement>('[data-street-pause]')!;
+    const pauseLabel = root.querySelector<HTMLElement>('[data-street-pause-label]')!;
+
+    const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let current: StreetItem | null = null;
+
+    try {
+      street = new Street(
+        canvas,
+        items,
+        {
+          onHover(item, x, y) {
+            if (item !== current) {
+              current = item;
+              if (item) {
+                labelNumber.textContent = item.number;
+                labelTitle.textContent = item.title;
+                labelPlace.textContent = item.place;
+                labelPlace.hidden = !item.place;
+              }
+              label.toggleAttribute('data-visible', !!item);
+            }
+            if (item) label.style.translate = `${Math.round(x)}px ${Math.round(y)}px`;
+          },
+          onOpen(item) {
+            root.setAttribute('data-opening', '');
+            window.setTimeout(() => navigate(`/post/${item.slug}`), reducedMotion ? 0 : 480);
+          },
+          onFail() {
+            root.setAttribute('data-fallback', '');
+          },
+        },
+        { paused: reducedMotion },
+      );
+      street.startLoop();
+      root.setAttribute('data-ready', '');
+    } catch (error) {
+      console.warn('The street needs WebGL2; showing the static hero.', error);
+      root.setAttribute('data-fallback', '');
+      root.setAttribute('data-ready', '');
+      return;
+    }
+
+    const setPaused = (paused: boolean) => {
+      street?.setPaused(paused);
+      pause.setAttribute('aria-pressed', String(paused));
+      pauseLabel.textContent = paused ? 'Play the street' : 'Pause the street';
+    };
+    setPaused(reducedMotion);
+    pause.addEventListener('click', () => setPaused(pause.getAttribute('aria-pressed') !== 'true'));
+
+    let ticking = false;
+    const onScroll = () => {
+      if (ticking) return;
+      ticking = true;
+      requestAnimationFrame(() => {
+        ticking = false;
+        const progress = Math.min(1, window.scrollY / Math.max(1, root.offsetHeight));
+        street?.setScroll(progress);
+        root.style.setProperty('--street-scroll', progress.toFixed(3));
+      });
+    };
+    window.addEventListener('scroll', onScroll, { passive: true });
+    onScroll();
+
+    // Coming back via the back/forward cache: drop the "opening" state.
+    const onShow = (event: PageTransitionEvent) => {
+      if (event.persisted) {
+        root.removeAttribute('data-opening');
+        street?.reset();
+      }
+    };
+    window.addEventListener('pageshow', onShow);
+
+    teardown = () => {
+      window.removeEventListener('scroll', onScroll);
+      window.removeEventListener('pageshow', onShow);
+      street?.destroy();
+      street = null;
+      teardown = null;
+    };
+  }
+
+  document.addEventListener('astro:page-load', setup);
+  document.addEventListener('astro:before-swap', () => teardown?.());
+</script>
+
+<style>
+  .street {
+    position: relative;
+    isolation: isolate;
+    height: 100svh;
+    min-height: 600px;
+    max-height: 1200px;
+    overflow: hidden;
+    background: var(--mg-cream);
+  }
+
+  .street-canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    cursor: grab;
+    touch-action: pan-y;
+    opacity: 0;
+    transition: opacity 0.9s ease;
+  }
+
+  .street[data-ready] .street-canvas {
+    opacity: 1;
+  }
+
+  .street-canvas:global(.is-hovering) {
+    cursor: pointer;
+  }
+
+  .street-canvas:global(.is-dragging) {
+    cursor: grabbing;
+  }
+
+  .street[data-fallback] .street-canvas {
+    display: none;
+  }
+
+  .street[data-fallback] {
+    background-image: url('/brand/pattern-seigaiha-subtle.svg');
+    background-size: 120px 60px;
+  }
+
+  /* Keeps the headline legible over the most distant covers. */
+  .street-sky {
+    position: absolute;
+    inset: 0 0 auto;
+    height: 58%;
+    pointer-events: none;
+    background: linear-gradient(
+      to bottom,
+      var(--mg-cream) 0%,
+      rgb(248 244 233 / 0.92) 45%,
+      rgb(248 244 233 / 0.6) 72%,
+      rgb(248 244 233 / 0) 100%
+    );
+  }
+
+  .street-copy {
+    position: relative;
+    z-index: 10;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding-top: clamp(6.75rem, 15svh, 10rem);
+    text-align: center;
+    pointer-events: none;
+    opacity: calc(1 - var(--street-scroll, 0) * 1.6);
+    translate: 0 calc(var(--street-scroll, 0) * -60px);
+  }
+
+  .street-copy :is(a, button) {
+    pointer-events: auto;
+  }
+
+  .street-em {
+    font-style: italic;
+    color: var(--mg-rust);
+    font-variation-settings: 'SOFT' 100, 'WONK' 1;
+  }
+
+  .street-reveal {
+    animation: street-rise 0.9s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+    animation-delay: calc(0.12s + var(--d, 0) * 0.09s);
+  }
+
+  @keyframes street-rise {
+    from {
+      opacity: 0;
+      transform: translateY(18px);
+    }
+  }
+
+  .street-foot {
+    position: absolute;
+    inset: auto 0 0;
+    z-index: 10;
+    display: flex;
+    justify-content: center;
+    padding-bottom: 1.5rem;
+    pointer-events: none;
+  }
+
+  .street-hint {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    border-radius: 999px;
+    background: rgb(31 41 51 / 0.86);
+    padding: 0.6rem 1rem;
+    font-size: 0.8125rem;
+    font-weight: 600;
+    color: var(--mg-cream);
+    backdrop-filter: blur(8px);
+    animation: street-rise 0.9s 1.4s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  }
+
+  .street[data-fallback] .street-hint,
+  .street[data-fallback] .street-pause {
+    display: none;
+  }
+
+  .street-pause {
+    position: absolute;
+    right: max(1.25rem, env(safe-area-inset-right));
+    bottom: 1.5rem;
+    z-index: 11;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    border-radius: 999px;
+    border: 2px solid var(--mg-ink);
+    background: rgb(248 244 233 / 0.85);
+    padding: 0.45rem 0.85rem;
+    font-size: 0.75rem;
+    font-weight: 700;
+    color: var(--mg-ink);
+    backdrop-filter: blur(8px);
+    transition:
+      background-color 0.2s,
+      color 0.2s;
+    cursor: pointer;
+  }
+
+  .street-pause:hover {
+    background: var(--mg-ink);
+    color: var(--mg-cream);
+  }
+
+  .street-pause span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  @media (min-width: 64rem) {
+    .street-pause span {
+      position: static;
+      width: auto;
+      height: auto;
+      clip-path: none;
+    }
+  }
+
+  .street-pause .street-pause-icon-play,
+  .street-pause[aria-pressed='true'] .street-pause-icon-pause {
+    display: none;
+  }
+
+  .street-pause[aria-pressed='true'] .street-pause-icon-play {
+    display: block;
+  }
+
+  .street-scroll {
+    position: absolute;
+    left: max(1.25rem, env(safe-area-inset-left));
+    bottom: 1.5rem;
+    z-index: 11;
+    display: none;
+    height: 3.25rem;
+    width: 2.25rem;
+    align-items: flex-start;
+    justify-content: center;
+    border-radius: 999px;
+    border: 2px solid var(--mg-ink);
+    background: rgb(248 244 233 / 0.85);
+    padding-top: 0.55rem;
+  }
+
+  @media (min-width: 64rem) {
+    .street-scroll {
+      display: flex;
+    }
+  }
+
+  .street-scroll-line {
+    display: block;
+    height: 0.7rem;
+    width: 3px;
+    border-radius: 3px;
+    background: var(--mg-rust);
+    animation: street-scroll 1.8s ease-in-out infinite;
+  }
+
+  @keyframes street-scroll {
+    0% {
+      transform: translateY(0);
+      opacity: 0;
+    }
+    30% {
+      opacity: 1;
+    }
+    100% {
+      transform: translateY(1.1rem);
+      opacity: 0;
+    }
+  }
+
+  /* Hover label: sits above the lifted cover. */
+  .street-label {
+    position: absolute;
+    top: 0;
+    left: 0;
+    z-index: 20;
+    display: grid;
+    justify-items: center;
+    gap: 0.35rem;
+    max-width: min(22rem, 80vw);
+    border-radius: var(--mg-radius-md);
+    background: var(--mg-ink);
+    padding: 0.85rem 1.1rem 0.95rem;
+    text-align: center;
+    color: var(--mg-cream);
+    box-shadow: 0 18px 40px -18px rgb(31 41 51 / 0.6);
+    pointer-events: none;
+    opacity: 0;
+    transform: translate(-50%, calc(-100% - 14px)) scale(0.94);
+    transform-origin: 50% 100%;
+    transition:
+      opacity 0.18s ease,
+      transform 0.25s cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+
+  .street-label::after {
+    content: '';
+    position: absolute;
+    bottom: -6px;
+    left: 50%;
+    width: 12px;
+    height: 12px;
+    background: var(--mg-ink);
+    transform: translateX(-50%) rotate(45deg);
+    border-radius: 2px;
+  }
+
+  .street-label[data-visible] {
+    opacity: 1;
+    transform: translate(-50%, calc(-100% - 14px)) scale(1);
+  }
+
+  .street-label-stamp {
+    margin-top: -1.6rem;
+    font-size: 0.75rem;
+    padding: 0.4rem 0.6rem;
+  }
+
+  .street-label-title {
+    font-family: var(--mg-font-display);
+    font-size: 1.125rem;
+    font-weight: 700;
+    line-height: 1.2;
+    text-wrap: balance;
+  }
+
+  .street-label-place {
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: rgb(248 244 233 / 0.65);
+  }
+
+  .street[data-opening] .street-copy,
+  .street[data-opening] .street-foot,
+  .street[data-opening] .street-sky {
+    opacity: 0;
+    transition: opacity 0.35s ease;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .street-reveal,
+    .street-hint {
+      animation: none;
+    }
+
+    .street-scroll-line {
+      animation: none;
+      opacity: 1;
+    }
+  }
+</style>

@@ -1,0 +1,104 @@
+---
+/** A country in the index: its silhouette, name, and what's been found there. */
+import type { CountryIndexEntry } from '~/lib/content';
+import CountryShape from './CountryShape.astro';
+
+export type Props = {
+  entry: CountryIndexEntry;
+  class?: string;
+};
+
+const { entry, class: className } = Astro.props;
+const { country, items, cities } = entry;
+const { name, name_localised: nameLocalised, country_code: countryCode } = country.data;
+const shownCities = cities.slice(0, 4).map((c) => c.data.name);
+const moreCities = cities.length - shownCities.length;
+---
+
+<a href={`/country/${country.id}`} class:list={['country-card group', className]}>
+  <div class="country-card-shape">
+    <CountryShape
+      countryCode={countryCode}
+      size="sm"
+      class="max-h-full max-w-full text-slate transition-colors duration-300 group-hover:text-rust"
+    />
+  </div>
+  <div class="flex items-end justify-between gap-4">
+    <div class="min-w-0">
+      <h3 class="type-h3 truncate">{name}</h3>
+      {nameLocalised && <p class="truncate font-display text-ink/55 italic">{nameLocalised}</p>}
+    </div>
+    <span class="country-card-count" aria-label={`${items.length} ${items.length === 1 ? 'cover' : 'covers'}`}>
+      {items.length}
+    </span>
+  </div>
+  {
+    shownCities.length > 0 && (
+      <p class="mt-3 border-t border-ink/10 pt-3 text-[0.8125rem] text-ink/60">
+        {shownCities.join(' · ')}
+        {moreCities > 0 && ` + ${moreCities} more`}
+      </p>
+    )
+  }
+</a>
+
+<style>
+  .country-card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+    border-radius: var(--mg-radius-lg);
+    border: 2px solid var(--mg-ink);
+    background: var(--mg-cream);
+    padding: 1.25rem 1.25rem 1.1rem;
+    transition:
+      transform 0.35s cubic-bezier(0.2, 0.8, 0.2, 1),
+      box-shadow 0.35s ease;
+  }
+
+  .country-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 6px 8px 0 var(--mg-ink);
+  }
+
+  .country-card-shape {
+    display: flex;
+    height: 8.5rem;
+    align-items: center;
+    justify-content: center;
+    border-radius: var(--mg-radius-md);
+    background-color: var(--color-paper);
+    background-image: url('/brand/pattern-seigaiha-subtle.svg');
+    background-size: 80px 40px;
+    padding: 1rem;
+  }
+
+  .country-card-count {
+    display: inline-flex;
+    height: 2.75rem;
+    min-width: 2.75rem;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    border-radius: 999px;
+    background: var(--mg-ink);
+    padding: 0 0.6rem;
+    font-family: var(--mg-font-display);
+    font-size: 1.125rem;
+    font-weight: 900;
+    color: var(--mg-cream);
+    transition: background-color 0.3s;
+  }
+
+  .country-card:hover .country-card-count {
+    background: var(--mg-rust);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .country-card,
+    .country-card:hover {
+      transform: none;
+    }
+  }
+</style>

@@ -2,66 +2,57 @@
 import { decodeSlug } from 'emdash';
 import { getCountry } from '~/lib/content';
 import PageLayout from '~/layouts/PageLayout.astro';
-import { CountryShape, PostTeaser } from '~/components';
+import { CountryCard, CoverCard } from '~/components';
+import PageHero from '~/components/PageHero.astro';
 
 const slug = decodeSlug(Astro.params.slug);
-const result = slug ? await getCountry(slug) : null;
+const result = slug ? await getCountry(slug, Astro.locals) : null;
 if (!result) return Astro.rewrite('/404');
 
-const { country, posts } = result;
-const { id, name, name_localised: nameLocalised, country_code: countryCode } = country.data;
+const { country, items, cities, otherCountries } = result;
+const { name, name_localised: nameLocalised } = country.data;
 ---
 
 <PageLayout
+  fullBleed
   meta={{
     title: `${name} | Manhole Gallery`,
+    description: `${items.length} manhole ${items.length === 1 ? 'cover' : 'covers'} from ${name}${
+      cities.length ? `, including ${cities.slice(0, 3).map((c) => c.data.name).join(', ')}` : ''
+    }. Explore their designs, locations and stories.`,
   }}
 >
-  <section class="pattern-seigaiha border-b border-ink/10">
-    <div class="container grid items-center gap-10 py-14 md:grid-cols-[1fr_auto] md:py-20">
-      <div>
-        <p class="type-label mb-5 text-rust-deep">Country collection</p>
-        <h1 class="type-hero mb-3" transition:name={`country-title-${id}`} {...country.edit.name}>
-          {name}
-        </h1>
-        {
-          nameLocalised && (
-            <p
-              class="font-display text-2xl italic text-ink/70 lg:text-3xl"
-              transition:name={`country-subtitle-${id}`}
-            >
-              {nameLocalised}
-            </p>
-          )
-        }
-        <p class="mt-8 text-sm text-ink/70">
-          <span class="font-display text-2xl font-bold text-ink">{posts.length}</span>
-          {posts.length === 1 ? ' cover' : ' covers'} in the collection
-        </p>
-      </div>
-      {
-        countryCode && (
-          <CountryShape
-            countryCode={countryCode}
-            size="base"
-            class="max-w-full text-slate"
-            transition:name={`country_${id}`}
-          />
-        )
-      }
-    </div>
-  </section>
+  <PageHero
+    title={name}
+    eyebrow={nameLocalised}
+    titleAttrs={country.edit.name}
+  />
 
   {
-    posts.length > 0 && (
-      <section class="container pt-16 lg:pt-20">
-        <div class="gallery-grid" transition:name={`country-gallery-${id}`}>
-          {posts.map((post, index) => (
-            <PostTeaser
-              imageSizes="(max-width: 639px) 100vw, (max-width: 1023px) 50vw, 400px"
-              post={post}
-              lazy={index >= 6}
-            />
+    items.length > 0 && (
+      <section class="container pt-16 lg:pt-24" aria-labelledby="country-covers">
+        <h2 id="country-covers" class="type-h2 mb-8">
+          Covers from {name}
+        </h2>
+        <div class="gallery-grid">
+          {items.map((item, index) => (
+            <CoverCard item={item} lazy={index >= 8} />
+          ))}
+        </div>
+      </section>
+    )
+  }
+
+  {
+    otherCountries.length > 0 && (
+      <section class="container pt-section" aria-labelledby="other-countries">
+        <p class="type-label mb-3 text-ink/60">Keep wandering</p>
+        <h2 id="other-countries" class="type-h2 mb-8">
+          Other countries
+        </h2>
+        <div class="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+          {otherCountries.slice(0, 4).map((entry) => (
+            <CountryCard entry={entry} />
           ))}
         </div>
       </section>

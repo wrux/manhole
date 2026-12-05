@@ -75,6 +75,13 @@
   }
 
   /* Typography: Fraunces for headings, Inter for everything else. */
+  .type-display {
+    @apply font-display font-black tracking-[-0.03em];
+    font-size: clamp(2.9rem, 1.6rem + 5.4vw, 6.75rem);
+    line-height: 0.95;
+    font-variation-settings: 'SOFT' 50, 'WONK' 1;
+  }
+
   .type-hero {
     @apply font-display text-[2.75rem] leading-[1.02] font-bold tracking-[-0.02em] sm:text-[3.25rem] lg:text-[4rem];
     font-variation-settings: 'SOFT' 50, 'WONK' 1;
@@ -123,13 +130,20 @@
   /* Gallery grid: large photographs with generous spacing. */
   .gallery-grid {
     display: grid;
-    gap: 1.25rem;
-    grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%), 1fr));
+    gap: 2rem 1rem;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  @media (min-width: 40rem) {
+    .gallery-grid {
+      gap: 2.5rem 1.5rem;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    }
   }
 
   @media (min-width: 64rem) {
     .gallery-grid {
-      gap: 2rem;
+      gap: 3rem 2rem;
     }
   }
 

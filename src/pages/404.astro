@@ -1,33 +1,52 @@
 ---
-import { getPostTeasers } from '~/lib/content';
+import { getCatalogue } from '~/lib/content';
 import PageLayout from '~/layouts/PageLayout.astro';
-import { Mascot, PostTeaser } from '~/components';
+import { CoverCard, Mascot } from '~/components';
 
-const posts = await getPostTeasers(6);
+const { items } = await getCatalogue(Astro.locals);
+const recent = items.slice(0, 4);
 ---
 
 <PageLayout meta={{ title: 'Page not found | Manhole Gallery' }}>
-  <section class="pattern-seigaiha border-b border-ink/10">
-    <div class="container py-16 text-center md:py-24">
-      <Mascot expression="map" class="mx-auto mb-8 h-36 md:h-44" />
+  <section class="container">
+    <div class="lost">
+      <Mascot expression="map" class="mx-auto mb-8 h-36 md:h-44" label="Our collector, lost, reading a map" />
       <p class="type-label mb-5 text-rust-deep">Error 404</p>
-      <h1 class="type-h1 mx-auto mb-5 max-w-2xl text-balance">Even our collector is lost.</h1>
+      <h1 class="type-display mx-auto mb-6 max-w-3xl text-balance">Even our collector is lost.</h1>
       <p class="type-lg mx-auto mb-10 max-w-xl text-ink/75">
-        We couldn't find the page you were after. While we look for it, there's plenty more to
-        discover in the gallery.
+        We couldn't find the page you were after. While we lift a few more covers looking for it, there's plenty more
+        to discover in the gallery.
       </p>
-      <a class="button" href="/">Back to the gallery</a>
+      <div class="flex flex-wrap justify-center gap-3">
+        <a class="button" href="/">Back to the gallery</a>
+      </div>
     </div>
   </section>
 
-  <section class="container pt-16">
-    <h2 class="type-h3 mb-8">Recent discoveries</h2>
-    <div class="gallery-grid">
-      {
-        posts.map((post) => (
-          <PostTeaser imageSizes="(max-width: 639px) 100vw, (max-width: 1023px) 50vw, 400px" post={post} />
-        ))
-      }
-    </div>
-  </section>
+  {
+    recent.length > 0 && (
+      <section class="container pt-section" aria-labelledby="recent-title">
+        <h2 id="recent-title" class="type-h2 mb-8">
+          Recent discoveries
+        </h2>
+        <div class="gallery-grid">
+          {recent.map((item) => (
+            <CoverCard item={item} />
+          ))}
+        </div>
+      </section>
+    )
+  }
 </PageLayout>
+
+<style>
+  .lost {
+    border-radius: var(--mg-radius-lg);
+    border: 2px solid var(--mg-ink);
+    background-color: var(--mg-cream);
+    background-image: url('/brand/pattern-seigaiha-subtle.svg');
+    background-size: 120px 60px;
+    padding: 4rem 1.5rem;
+    text-align: center;
+  }
+</style>

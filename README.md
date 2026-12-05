@@ -62,6 +62,16 @@ Use `<Logo>`, `<Mascot>` and `<Icon>` from `~/components` rather than the files 
 scale and graphic elements (`.label-ticket`, `.label-location`, `.stamp`, `.pattern-seigaiha`) live in
 `src/styles/app.css`.
 
+## 🛣️ The street
+
+The homepage hero is an endless WebGL2 pavement of every cover in the collection (`src/components/Street.astro`,
+`src/scripts/street/`). It uses no 3D library: photos stream into one texture atlas, the ground is ray-cast per
+pixel with a seigaiha pattern, and covers are instanced quads (three draw calls in all). Covers lift to face the
+camera on hover and open their page on click; the pavement drags with inertia. It pauses when off-screen, starts
+paused for `prefers-reduced-motion`, has a pause button, and falls back to the static pattern without WebGL2.
+
+Tune the camera, fog and drift at the top of `src/scripts/street/street.ts`.
+
 ## ☁️ Deploying
 
 The Worker is over the Workers Free plan's 3 MB compressed size limit, so it needs Workers Paid.

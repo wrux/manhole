@@ -2,34 +2,33 @@
 import { decodeSlug } from 'emdash';
 import { toPlainText } from 'astro-portabletext';
 import { Image } from 'emdash/ui';
-import { getPost } from '~/lib/content';
-import { CountryShape, Credits, Icon, PortableText, PostTeaser } from '~/components';
+import { catalogueNumber, getPost, type CatalogueItem } from '~/lib/content';
+import { mediaUrl } from '~/lib/media';
+import { CoverCard, Icon, PortableText } from '~/components';
+import PageHero from '~/components/PageHero.astro';
 import PageLayout from '~/layouts/PageLayout.astro';
 
 const slug = decodeSlug(Astro.params.slug);
-const result = slug ? await getPost(slug) : null;
+const result = slug ? await getPost(slug, Astro.locals) : null;
 if (!result) return Astro.rewrite('/404');
 
-const { post, locations, country, morePosts } = result;
-const { id, title, main_image: mainImage, summary, body } = post.data;
+const { post, number, total, country, cities, newer, older, related, relatedFromCountry } = result;
+const { title, title_localised: titleLocalised, main_image: mainImage, summary, body } = post.data;
 const credits = post.data.bylines ?? [];
 const summaryText = toPlainText(summary ?? []);
+// Shared with CoverCard: the cover whose photo travels in a view transition.
+const morphPath = JSON.stringify(`/post/${post.id}`);
 const pageUrl = new URL(`/post/${post.id}`, Astro.site).href;
 
 // Absolute URL of the stored (square, 2048px) original for social cards.
-const storageKey = mainImage?.meta?.storageKey as string | undefined;
-const imageUrl = mainImage
-  ? new URL(
-      (storageKey && Astro.locals.emdash?.getPublicMediaUrl?.(storageKey)) ||
-        mainImage.src ||
-        `/_emdash/api/media/file/${mainImage.id}`,
-      Astro.site,
-    ).href
-  : undefined;
+const imageUrl = mainImage ? new URL(mediaUrl(mainImage, Astro), Astro.site).href : undefined;
 
 const author = credits.find((c) => (c.roleLabel ?? 'Author').startsWith('Author'))?.byline;
-const datePublished = (post.data.publishedAt ?? post.data.createdAt).toISOString();
+const published = post.data.publishedAt ?? post.data.createdAt;
+const datePublished = published.toISOString();
 const dateModified = post.data.updatedAt.toISOString();
+const dateLabel = published.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
+
 const schema = {
   '@context': 'https://schema.org',
   '@type': 'BlogPosting',
@@ -69,43 +68,65 @@ const schema = {
     },
   },
 };
+
+// Previous is the cover catalogued before this one (older), next the one after.
+// Arrow keys step through the catalogue (not while typing, nor with a modifier held).
+const arrowKey = (rel: 'prev' | 'next') =>
+  `evt.key === '${rel === 'prev' ? 'ArrowLeft' : 'ArrowRight'}' && !evt.defaultPrevented && !(evt.metaKey || evt.ctrlKey || evt.altKey || evt.shiftKey) && !evt.target.closest?.('input, textarea, select, [contenteditable]') && el.click()`;
+
+const neighbours: { item: CatalogueItem; rel: 'prev' | 'next'; label: string }[] = [
+  ...(older ? [{ item: older, rel: 'prev' as const, label: 'Previous cover' }] : []),
+  ...(newer ? [{ item: newer, rel: 'next' as const, label: 'Next cover' }] : []),
+];
 ---
 
 <PageLayout
+  fullBleed
   meta={{
     title: `${title} | Manhole Gallery`,
     description: summaryText,
     image: imageUrl,
   }}
 >
-  <article class="container pt-8 lg:pt-14" transition:name={`post-article-${id}`}>
-    <nav aria-label="Breadcrumb" class="mb-8 text-sm text-ink/60">
-      <ol class="flex flex-wrap items-center gap-2">
-        <li><a href="/" class="link-reverse">Gallery</a></li>
-        {
-          country && (
-            <>
-              <li aria-hidden="true">/</li>
-              <li><a href={`/country/${country.id}`} class="link-reverse">{country.data.name}</a></li>
-            </>
-          )
-        }
-      </ol>
-    </nav>
+  <PageHero
+    title={title}
+    titleAttrs={post.edit.title}
+  >
+    <Fragment slot="eyebrow">
+      {number && <span class="stamp hero-stamp">{catalogueNumber(number)}</span>}
+      {
+        cities.map((city) => (
+          <span class="label-location">
+            <Icon name="location" class="h-4 w-4" />
+            {city.data.name}
+          </span>
+        ))
+      }
+      {
+        country && (
+          <a href={`/country/${country.id}`} class="label-ticket">
+            {country.data.name}
+          </a>
+        )
+      }
+    </Fragment>
+  </PageHero>
 
-    <div class="grid gap-10 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:items-start lg:gap-16">
+  <article class="container pt-10 lg:pt-16">
+    <div class="grid gap-10 lg:grid-cols-2 lg:items-start lg:gap-16">
       {
         mainImage && (
           <figure
-            class="overflow-hidden rounded-lg bg-paper shadow-card ring-1 ring-ink/10"
-            transition:name={`post-image-${id}`}
+            class="specimen lg:sticky lg:top-28"
+            data-init={`$morph = ${morphPath}`}
+            data-style:view-transition-name={`$morph === ${morphPath} ? 'cover-photo' : 'none'`}
             {...post.edit.main_image}
           >
             <Image
               image={mainImage}
               alt={mainImage.alt || title}
               class="aspect-square w-full object-cover"
-              sizes="(max-width: 1023px) 100vw, 58vw"
+              sizes="(max-width: 1023px) 100vw, 50vw"
               width={1024}
               height={1024}
               formats={['webp']}
@@ -115,72 +136,132 @@ const schema = {
         )
       }
 
-      <div class="space-y-8 lg:sticky lg:top-28">
+      <div>
         {
-          locations.length > 0 && (
-            <div class="flex flex-wrap items-center gap-3" transition:name={`post-locations-${id}`}>
-              {country?.data.country_code && (
-                <CountryShape
-                  countryCode={country.data.country_code}
-                  size="xs"
-                  class="text-slate"
-                  transition:name={`country_${country.data.id}`}
-                />
-              )}
-              <span class="sr-only">Locations:</span>
-              {locations.map((location) =>
-                location.data.kind === 'country' ? (
-                  <a href={`/country/${location.id}`} class="label-ticket">
-                    {location.data.name}
-                  </a>
-                ) : (
-                  <span class="label-location">
-                    <Icon name="location" class="h-4 w-4" />
-                    {location.data.name}
-                  </span>
-                ),
-              )}
-            </div>
+          titleLocalised && (
+            <p class="mb-6 font-display text-2xl text-ink/60 italic" lang="und">
+              {titleLocalised}
+            </p>
           )
         }
 
-        <h1 class="type-h1 text-balance" transition:name={`post-title-${id}`} {...post.edit.title}>
-          {title}
-        </h1>
-
         {
           (body?.length || summary?.length) && (
-            <div class="max-w-prose text-ink/80" transition:name={`post-description-${id}`}>
+            <div class="prose-body max-w-prose text-ink/80">
               <PortableText value={body?.length ? body : summary} components={{}} />
             </div>
           )
         }
 
-        {
-          credits.length > 0 && (
-            <div class="border-t border-ink/10 pt-6">
-              <Credits credits={credits} transition:name={`post-credits-${id}`} />
-            </div>
-          )
-        }
+        <dl class="specimen-data">
+          {
+            number && (
+              <div>
+                <dt>Catalogue</dt>
+                <dd>
+                  {catalogueNumber(number)} <span class="text-ink/50">of {total}</span>
+                </dd>
+              </div>
+            )
+          }
+          {
+            country && (
+              <div>
+                <dt>Country</dt>
+                <dd>
+                  <a href={`/country/${country.id}`} class="link">
+                    {country.data.name}
+                  </a>
+                </dd>
+              </div>
+            )
+          }
+          {
+            cities.length > 0 && (
+              <div>
+                <dt>{cities.length === 1 ? 'City' : 'Cities'}</dt>
+                <dd>{cities.map((c) => c.data.name).join(', ')}</dd>
+              </div>
+            )
+          }
+          <div>
+            <dt>Catalogued</dt>
+            <dd><time datetime={datePublished.substring(0, 10)}>{dateLabel}</time></dd>
+          </div>
+          {
+            credits.map((credit) => (
+              <div>
+                <dt>{(credit.roleLabel ?? 'Author').split(':')[0].trim() || 'Author'}</dt>
+                <dd>
+                  {credit.byline.websiteUrl ? (
+                    <a href={credit.byline.websiteUrl} class="link" target="_blank" rel="noreferrer">
+                      {credit.byline.displayName}
+                    </a>
+                  ) : (
+                    credit.byline.displayName
+                  )}
+                </dd>
+              </div>
+            ))
+          }
+        </dl>
       </div>
     </div>
+
+    {
+      neighbours.length > 0 && (
+        <nav aria-label="Catalogue" class="neighbours">
+          {neighbours.map(({ item, rel, label }) => (
+            <a href={`/post/${item.post.id}`} rel={rel} class:list={['neighbour group', rel === 'next' && 'is-next']} data-on:keydown__window={arrowKey(rel)}>
+              <span class="neighbour-disc">
+                {item.post.data.main_image && (
+                  <Image
+                    image={item.post.data.main_image}
+                    alt=""
+                    class="h-full w-full object-cover"
+                    sizes="96px"
+                    width={192}
+                    height={192}
+                    formats={['webp']}
+                  />
+                )}
+              </span>
+              <span class="min-w-0">
+                <span class="type-label flex items-center gap-1.5 text-ink/55">
+                  {rel === 'prev' && <Icon name="arrow-right" class="h-3.5 w-3.5 rotate-180" />}
+                  {label} · {catalogueNumber(item.number)}
+                  {rel === 'next' && <Icon name="arrow-right" class="h-3.5 w-3.5" />}
+                </span>
+                <span class="mt-1.5 block truncate font-display text-lg font-bold transition-colors group-hover:text-rust-deep sm:text-xl">
+                  {item.post.data.title}
+                </span>
+              </span>
+            </a>
+          ))}
+        </nav>
+      )
+    }
   </article>
 
   {
-    morePosts.length > 0 && (
-      <section class="container pt-section" transition:name="more-posts-section">
-        <div class="mb-8">
-          <p class="type-label mb-3 text-ink/60">Keep exploring</p>
-          <h2 class="type-h2">More from the gallery</h2>
+    related.length > 0 && (
+      <section class="container pt-section" aria-labelledby="related-title">
+        <div class="mb-8 flex items-end justify-between gap-6">
+          <div>
+            <h2 id="related-title" class="type-h2">
+              {relatedFromCountry && country ? `More from ${country.data.name}` : 'More from the gallery'}
+            </h2>
+          </div>
+          {relatedFromCountry && country && (
+            <a href={`/country/${country.id}`} class="button-secondary hidden shrink-0 sm:inline-flex">
+              All of {country.data.name}
+              <Icon name="arrow-right" class="h-4 w-4" />
+            </a>
+          )}
         </div>
-        <div class="gallery-grid" transition:name="more-posts-grid">
-          {morePosts.map((post) => (
-            <PostTeaser
-              imageSizes="(max-width: 639px) 100vw, (max-width: 1023px) 50vw, 400px"
-              lazy
-              post={post}
-            />
+        <div class="gallery-grid">
+          {related.map((item) => (
+            <CoverCard item={item} />
           ))}
         </div>
       </section>
@@ -189,3 +270,106 @@ const schema = {
 
   <script type="application/ld+json" set:html={JSON.stringify(schema)} />
 </PageLayout>
+
+<style>
+  .hero-stamp {
+    margin-right: 0.25rem;
+    rotate: -3deg;
+    font-size: 1rem;
+    padding: 0.55rem 0.8rem;
+  }
+
+  .specimen {
+    overflow: hidden;
+    border-radius: var(--mg-radius-lg);
+    background: var(--color-paper);
+    box-shadow: var(--shadow-card);
+  }
+
+  /* Plain rows: label on the left, value on the right. */
+  .specimen-data {
+    margin-top: 2.5rem;
+    border-top: 2px solid var(--mg-ink);
+  }
+
+  .specimen-data > div {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 1.5rem;
+    border-bottom: 1px solid rgb(31 41 51 / 0.12);
+    padding-block: 0.85rem;
+  }
+
+  .specimen-data dt {
+    font-size: 0.6875rem;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: rgb(31 41 51 / 0.6);
+  }
+
+  .specimen-data dd {
+    text-align: right;
+    font-family: var(--mg-font-display);
+    font-size: 1.0625rem;
+    font-weight: 600;
+  }
+
+  .neighbours {
+    display: grid;
+    gap: 1rem;
+    margin-top: 4rem;
+    border-top: 2px solid var(--mg-ink);
+    padding-top: 2rem;
+  }
+
+  @media (min-width: 48rem) {
+    .neighbours {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+
+  .neighbour {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    border-radius: var(--mg-radius-lg);
+    padding: 0.75rem;
+    transition: background-color 0.2s;
+  }
+
+  .neighbour:hover {
+    background: var(--color-paper);
+  }
+
+  @media (min-width: 48rem) {
+    .neighbour.is-next {
+      grid-column: 2;
+      flex-direction: row-reverse;
+      text-align: right;
+    }
+
+    .neighbour.is-next .type-label {
+      justify-content: flex-end;
+    }
+  }
+
+  .neighbour-disc {
+    display: block;
+    height: 4.5rem;
+    width: 4.5rem;
+    flex-shrink: 0;
+    overflow: hidden;
+    border-radius: 50%;
+    background: var(--color-paper);
+    box-shadow:
+      0 0 0 3px var(--mg-cream),
+      0 0 0 6px var(--mg-ink);
+    transition: transform 0.6s cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+
+  .neighbour:hover .neighbour-disc {
+    transform: rotate(-12deg);
+  }
+</style>

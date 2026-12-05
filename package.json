@@ -19,6 +19,7 @@
     "@astrojs/cloudflare": "^14.4.10",
     "@astrojs/react": "^7.1.9",
     "@emdash-cms/cloudflare": "^1.7.0",
+    "@sigmx/astro": "^0.3.0",
     "@tailwindcss/vite": "^4.1.18",
     "astro": "^7.4.14",
     "astro-portabletext": "^1.0.1",
@@ -27,6 +28,7 @@
     "emdash": "^1.7.0",
     "react": "^19.2.3",
     "react-dom": "^19.2.3",
+    "sigmx": "^0.3.0",
     "tailwindcss": "^4.1.18"
   },
   "engines": {

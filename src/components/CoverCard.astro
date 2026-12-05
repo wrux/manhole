@@ -1,0 +1,174 @@
+---
+/**
+ * A cover in a gallery grid: the photograph, with its catalogue number on a
+ * perforated ticket and its place on an outlined label over it, and the title
+ * beneath on the page itself (no card behind it). On hover the photo zooms in
+ * its frame, the ticket tilts, the place label inverts to ink and the title
+ * takes the site's rust underline.
+ */
+import { Image } from 'emdash/ui';
+import { catalogueNumber, placeName, type CatalogueItem } from '~/lib/content';
+import Icon from './Icon.astro';
+
+export type Props = {
+  item: CatalogueItem;
+  sizes?: string;
+  lazy?: boolean;
+  /** Heading level for the title, to fit the page outline. */
+  as?: 'h2' | 'h3';
+  class?: string;
+};
+
+const {
+  item,
+  sizes = '(max-width: 639px) 100vw, (max-width: 1023px) 50vw, (max-width: 1279px) 33vw, 300px',
+  lazy = true,
+  as: Heading = 'h3',
+  class: className,
+} = Astro.props;
+const { post, number, country } = item;
+const { title, main_image: mainImage } = post.data;
+const place = placeName(item);
+// The signal that says which cover's photo should travel in a view transition.
+const path = JSON.stringify(`/post/${post.id}`);
+---
+
+<article class:list={['cover-card', className]} data-country={country?.id ?? ''}>
+  <a href={`/post/${post.id}`} class="cover-card-link" data-on:click={`$morph = ${path}`}>
+    <div class="cover-card-media" data-style:view-transition-name={`$morph === ${path} && 'cover-photo'`}>
+      {
+        mainImage && (
+          <Image
+            image={mainImage}
+            alt=""
+            class="cover-card-img"
+            sizes={sizes}
+            width={720}
+            height={720}
+            formats={['webp']}
+            priority={!lazy}
+          />
+        )
+      }
+      {number && <span class="stamp cover-card-stamp">{catalogueNumber(number)}</span>}
+      {
+        place && (
+          <span class="label-location cover-card-place">
+            <Icon name="location" class="h-3.5 w-3.5 shrink-0" />
+            <span class="truncate">{place}</span>
+          </span>
+        )
+      }
+    </div>
+    <Heading class="cover-card-title type-h5">
+      <span class="line-clamp-2">{title}</span>
+    </Heading>
+  </a>
+</article>
+
+<style>
+  .cover-card-link {
+    display: block;
+    border-radius: var(--mg-radius-lg);
+  }
+
+  .cover-card-link:focus-visible {
+    outline-offset: 4px;
+  }
+
+  .cover-card-media {
+    position: relative;
+    aspect-ratio: 1;
+    overflow: hidden;
+    border-radius: var(--mg-radius-lg);
+    background-color: var(--color-paper);
+    background-image: url('/brand/pattern-seigaiha-subtle.svg');
+    background-size: 80px 40px;
+  }
+
+  .cover-card-media :global(img),
+  .cover-card-img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: scale 0.7s cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+
+  .cover-card-stamp {
+    position: absolute;
+    top: 0.75rem;
+    left: 0.75rem;
+    transform-origin: 0 50%;
+    transition: rotate 0.35s cubic-bezier(0.3, 1.6, 0.5, 1);
+  }
+
+  /* The place: the site's outlined location label, sat in the photo's corner. */
+  .cover-card-place {
+    position: absolute;
+    bottom: 0.75rem;
+    left: 0.75rem;
+    max-width: calc(100% - 1.5rem);
+    padding: 0.3rem 0.7rem 0.3rem 0.5rem;
+    font-size: 0.75rem;
+    transition:
+      background-color 0.2s ease,
+      color 0.2s ease;
+  }
+
+  @media (max-width: 39.99rem) {
+    .cover-card-stamp {
+      top: 0.5rem;
+      left: 0.5rem;
+    }
+
+    .cover-card-place {
+      bottom: 0.5rem;
+      left: 0.5rem;
+      max-width: calc(100% - 1rem);
+      font-size: 0.6875rem;
+    }
+  }
+
+  .cover-card-title {
+    margin-top: 0.85rem;
+    padding-inline: 0.125rem;
+    color: var(--mg-ink);
+    text-decoration: underline 2px transparent;
+    text-underline-offset: 0.22em;
+    transition:
+      color 0.2s ease,
+      text-decoration-color 0.2s ease;
+  }
+
+  @media (hover: hover) {
+    .cover-card-link:hover .cover-card-media :global(img) {
+      scale: 1.06;
+    }
+
+    .cover-card-link:hover .cover-card-stamp {
+      rotate: -5deg;
+    }
+
+    .cover-card-link:hover .cover-card-place {
+      background: var(--mg-ink);
+      color: var(--mg-cream);
+    }
+
+    .cover-card-link:hover .cover-card-title {
+      color: var(--color-rust-deep);
+      text-decoration-color: var(--mg-rust);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .cover-card-media :global(img),
+    .cover-card-stamp {
+      transition-duration: 0.01s;
+    }
+
+    .cover-card-link:hover .cover-card-media :global(img) {
+      scale: 1;
+    }
+  }
+</style>

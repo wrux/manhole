@@ -1,7 +1,7 @@
 ---
-import { Logo } from '~/components';
+import { CountryShape, Logo } from '~/components';
 import BaseLayout from './BaseLayout.astro';
-import { getCountryList } from '~/lib/content';
+import { getCatalogue } from '~/lib/content';
 
 type meta = {
   title?: string;
@@ -11,12 +11,16 @@ type meta = {
 
 export type Props = {
   meta?: meta;
+  /** The page's first section runs under the floating header (the homepage street). */
+  fullBleed?: boolean;
 };
 
-const { meta } = Astro.props;
-const countries = await getCountryList();
+const { meta, fullBleed = false } = Astro.props;
+const { countries, items } = await getCatalogue(Astro.locals);
 const currentPath = Astro.url.pathname;
 const onCountryPage = currentPath.startsWith('/country/');
+const currentCountry = countries.find(({ country }) => currentPath === `/country/${country.id}`);
+const year = new Date().getFullYear();
 ---
 
 <BaseLayout meta={meta}>
@@ -29,170 +33,400 @@ const onCountryPage = currentPath.startsWith('/country/');
 
   <header
     id="site-header"
-    class="sticky top-0 z-50 border-b border-ink/10 bg-cream/90 backdrop-blur-md"
-    transition:name="site-header"
+    class="site-header"
+    data-signals="{ menuOpen: false, headerScrolled: false }"
+    data-init="$headerScrolled = scrollY > 8"
+    data-on:scroll__window="$headerScrolled = scrollY > 8"
+    data-on:keydown__window="evt.key === 'Escape' && $menuOpen && ($menuOpen = false, $menuToggle.focus())"
+    data-class:is-scrolled="$headerScrolled"
+    data-class:is-menu-open="$menuOpen"
   >
-    <div class="container flex h-16 items-center justify-between gap-6 lg:h-20">
-      <a href="/" class="rounded-sm" aria-label="Manhole Gallery, home">
-        <Logo class="h-11 lg:h-14" />
-      </a>
-
-      <nav aria-label="Main" class="flex items-center gap-1">
-        <a
-          href="/"
-          class:list={[
-            'hidden rounded-full px-4 py-2 text-sm font-semibold transition-colors sm:inline-flex',
-            currentPath === '/' ? 'bg-ink text-cream' : 'text-ink hover:bg-ink/5',
-          ]}
-          aria-current={currentPath === '/' ? 'page' : undefined}
-        >
-          Gallery
+    <div class="container pt-3 lg:pt-4" data-on:click__outside="$menuOpen = false">
+      <div class="header-bar">
+        <a href="/" class="header-logo" aria-label="Manhole Gallery, home">
+          <Logo variant="mark" class="h-8 lg:h-10" />
+          <Logo variant="wordmark" class="h-[1.3rem] lg:h-[1.6rem]" />
         </a>
-        {
-          countries.length > 0 && (
-            <button
-              type="button"
-              class:list={[
-                'inline-flex items-center gap-2 rounded-full px-4 py-2 text-sm font-semibold transition-colors',
-                onCountryPage ? 'bg-ink text-cream' : 'text-ink hover:bg-ink/5',
-              ]}
-              aria-expanded="false"
-              aria-controls="country-menu"
-              data-menu-toggle
-            >
-              <span class="sm:hidden">Menu</span>
-              <span class="hidden sm:inline">Countries</span>
-              <svg
-                class="h-4 w-4 transition-transform duration-200 [[aria-expanded=true]_&]:rotate-180"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="2"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                aria-hidden="true"
-              >
-                <path d="m6 9 6 6 6-6" />
-              </svg>
-            </button>
-          )
-        }
-      </nav>
-    </div>
 
-    {
-      countries.length > 0 && (
-        <div
-          id="country-menu"
-          class="absolute inset-x-0 top-full hidden border-b border-ink/10 bg-cream shadow-card data-[open]:block"
-        >
-          <div class="container py-6 lg:py-8">
-            <a
-              href="/"
-              class="mb-5 inline-flex text-sm font-semibold text-ink sm:hidden"
-              aria-current={currentPath === '/' ? 'page' : undefined}
-            >
-              Gallery
-            </a>
-            <p class="type-label mb-4 text-ink/60">Explore by country</p>
-            <ul class="flex flex-wrap gap-2">
-              {countries.map((country) => {
+        <nav aria-label="Main" class="header-nav">
+          <a href="/catalogue" class:list={['nav-link nav-link-wide', currentPath === '/catalogue' && 'is-active']}>
+            Catalogue
+          </a>
+          {
+            countries.length > 0 && (
+              <button
+                type="button"
+                class:list={['nav-link', onCountryPage && 'is-active']}
+                aria-expanded="false"
+                aria-controls="country-menu"
+                data-ref:menu-toggle
+                data-on:click="$menuOpen = !$menuOpen"
+                data-attr:aria-expanded="$menuOpen ? 'true' : 'false'"
+              >
+                <span class="sm:hidden">Menu</span>
+                <span class="hidden sm:inline">Countries</span>
+                {currentCountry && <span class="sr-only">, currently {currentCountry.country.data.name}</span>}
+                <svg
+                  class="h-4 w-4 transition-transform duration-200 [[aria-expanded=true]_&]:rotate-180"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2.25"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <path d="m6 9 6 6 6-6" />
+                </svg>
+              </button>
+            )
+          }
+          <a href="mailto:callum@wrux.com?subject=A%20manhole%20cover%20for%20the%20gallery" class="button header-cta hidden md:inline-flex">
+            Share a cover
+          </a>
+        </nav>
+      </div>
+
+      {
+        countries.length > 0 && (
+          <div
+            id="country-menu"
+            class="country-menu"
+            data-class:is-open="$menuOpen"
+            data-on:click="evt.target.closest('a') && ($menuOpen = false)"
+          >
+            <div class="flex items-center justify-between gap-4 px-1 pb-4">
+              <p class="type-label text-ink/60">Explore by country</p>
+              <a href="/catalogue" class="link-reverse text-sm font-semibold sm:hidden">
+                Catalogue
+              </a>
+            </div>
+            <ul class="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-4">
+              {countries.map(({ country, items: countryItems, cities }) => {
                 const href = `/country/${country.id}`;
                 return (
                   <li>
                     <a
-                      class="label-ticket aria-[current=page]:bg-ink aria-[current=page]:text-cream"
+                      class="country-menu-item group"
                       href={href}
                       aria-current={currentPath === href ? 'page' : undefined}
                     >
-                      {country.data.emoji && <span aria-hidden="true">{country.data.emoji}</span>}
-                      {country.data.name}
+                      <span class="flex h-12 w-14 shrink-0 items-center justify-center">
+                        <CountryShape
+                          countryCode={country.data.country_code}
+                          class="max-h-12 max-w-14 text-slate transition-colors group-hover:text-rust"
+                          size="xs"
+                        />
+                      </span>
+                      <span class="min-w-0">
+                        <span class="block truncate font-display text-lg leading-tight font-bold">
+                          {country.data.name}
+                        </span>
+                        <span class="block truncate text-xs text-ink/60">
+                          {countryItems.length} {countryItems.length === 1 ? 'cover' : 'covers'}
+                          {cities.length > 0 && ` · ${cities.length} ${cities.length === 1 ? 'city' : 'cities'}`}
+                        </span>
+                      </span>
                     </a>
                   </li>
                 );
               })}
             </ul>
           </div>
-        </div>
-      )
-    }
+        )
+      }
+    </div>
   </header>
 
-  <main id="main" class="w-full flex-1" transition:animate="fade">
+  <main
+    id="main"
+    class:list={['page-main w-full flex-1', !fullBleed && 'pt-24 lg:pt-32']}
+    data-signals__ifmissing="{ morph: '' }"
+  >
     <slot />
   </main>
 
-  <footer class="mt-section bg-ink text-cream" transition:name="site-footer">
-    <div class="container grid gap-10 py-14 md:grid-cols-[1fr_auto] md:items-end lg:py-20">
-      <div class="space-y-5">
-        <Logo variant="outline-stacked" class="w-44 lg:w-52" />
-        <p class="font-display text-xl italic text-cream/80">A world of art beneath your feet.</p>
-      </div>
-      <div class="space-y-3 text-sm text-cream/70 md:text-right">
-        <p>
+  <footer class="site-footer mt-section">
+    <div class="footer-wave" aria-hidden="true"></div>
+    <div class="bg-ink text-cream">
+      <div class="container grid gap-12 py-16 md:grid-cols-2 lg:grid-cols-[1.3fr_1fr_1fr_1.2fr] lg:py-20">
+        <div class="space-y-5">
+          <Logo variant="outline-stacked" class="w-40 lg:w-48" />
+          <p class="max-w-xs font-display text-xl italic text-cream/80">The Pavement Chronicles.</p>
+        </div>
+
+        <nav aria-labelledby="footer-explore" class="space-y-4">
+          <p id="footer-explore" class="type-label text-mustard">Explore</p>
+          <ul class="space-y-2.5 text-cream/80">
+            <li><a href="/" class="link-reverse hover:text-cream">The gallery</a></li>
+            <li><a href="/catalogue" class="link-reverse hover:text-cream">The catalogue</a></li>
+            {
+              items[0] && (
+                <li>
+                  <a href={`/post/${items[0].post.id}`} class="link-reverse hover:text-cream">
+                    Latest discovery
+                  </a>
+                </li>
+              )
+            }
+          </ul>
+        </nav>
+
+        <nav aria-labelledby="footer-countries" class="space-y-4">
+          <p id="footer-countries" class="type-label text-mustard">Countries</p>
+          <ul class="grid grid-cols-2 gap-x-4 gap-y-2.5 text-cream/80 lg:grid-cols-1">
+            {
+              countries.map(({ country }) => (
+                <li>
+                  <a href={`/country/${country.id}`} class="link-reverse hover:text-cream">
+                    {country.data.name}
+                  </a>
+                </li>
+              ))
+            }
+          </ul>
+        </nav>
+
+        <div class="space-y-4">
+          <p class="type-label text-mustard">About</p>
+          <p class="text-cream/80">
+            An international visual archive of manhole covers, photographed where they lie and catalogued one by one.
+          </p>
           <a
-            href="https://github.com/wrux/manhole"
-            class="link-reverse text-cream"
-            target="_blank"
-            rel="noreferrer"
+            href="mailto:callum@wrux.com?subject=A%20manhole%20cover%20for%20the%20gallery"
+            class="inline-flex items-center gap-2 font-semibold text-cream underline decoration-rust decoration-2 underline-offset-4 transition-colors hover:text-mustard"
           >
-            GitHub
+            Share a discovery
           </a>
-        </p>
+        </div>
+      </div>
+
+      <div class="container flex flex-col gap-4 border-t border-cream/10 py-6 text-sm text-cream/60 sm:flex-row sm:items-center sm:justify-between">
         <p>
-          © {new Date().getFullYear()} Manhole Gallery · Created by{' '}
+          © {year} Manhole Gallery · Created by{' '}
           <a href="https://wrux.com" class="link-reverse text-cream" target="_blank" rel="noreferrer">
             Callum Bonnyman
           </a>
         </p>
+        <div class="flex items-center gap-5">
+          <a href="https://github.com/wrux/manhole" class="link-reverse text-cream" target="_blank" rel="noreferrer">
+            GitHub
+          </a>
+          <Logo variant="outline-mark" class="h-9" />
+        </div>
       </div>
     </div>
   </footer>
 
-  <script>
-    // Countries menu: one disclosure shared by desktop and mobile.
-    let controller: AbortController | undefined;
+</BaseLayout>
 
-    function setupMenu() {
-      controller?.abort();
-      controller = new AbortController();
-      const { signal } = controller;
+<style>
+  .page-main {
+    view-transition-name: page-main;
+  }
 
-      const toggle = document.querySelector<HTMLButtonElement>('[data-menu-toggle]');
-      const menu = document.getElementById('country-menu');
-      if (!toggle || !menu) return;
+  .site-footer {
+    view-transition-name: site-footer;
+  }
 
-      const setOpen = (open: boolean) => {
-        toggle.setAttribute('aria-expanded', String(open));
-        menu.toggleAttribute('data-open', open);
-      };
+  .site-header {
+    position: fixed;
+    inset: 0 0 auto;
+    z-index: 50;
+    pointer-events: none;
+  }
 
-      toggle.addEventListener('click', () => setOpen(toggle.getAttribute('aria-expanded') !== 'true'), {
-        signal,
-      });
-      document.addEventListener(
-        'click',
-        (event) => {
-          const target = event.target as Node;
-          if (!menu.contains(target) && !toggle.contains(target)) setOpen(false);
-        },
-        { signal },
-      );
-      document.addEventListener(
-        'keydown',
-        (event) => {
-          if (event.key === 'Escape' && toggle.getAttribute('aria-expanded') === 'true') {
-            setOpen(false);
-            toggle.focus();
-          }
-        },
-        { signal },
-      );
-      menu.addEventListener('click', (event) => {
-        if ((event.target as HTMLElement).closest('a')) setOpen(false);
-      }, { signal });
+  .header-bar,
+  .country-menu {
+    pointer-events: auto;
+  }
+
+  /* Two pieces: the logo on a cream badge, the navigation on an ink one. */
+  .header-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    pointer-events: none;
+  }
+
+  .header-logo,
+  .header-nav {
+    display: flex;
+    height: 3.25rem;
+    align-items: center;
+    border-radius: 999px;
+    border: 2px solid var(--mg-ink);
+    pointer-events: auto;
+    box-shadow: 0 10px 22px -14px rgb(31 41 51 / 0.55);
+    transition:
+      box-shadow 0.3s ease,
+      translate 0.3s ease;
+  }
+
+  .header-logo {
+    view-transition-name: header-logo;
+    flex-shrink: 0;
+    gap: 0.6rem;
+    background: var(--mg-cream);
+    padding: 0 1.15rem 0 0.9rem;
+  }
+
+  .header-logo:hover {
+    translate: 0 -1px;
+    box-shadow: 0 14px 24px -14px rgb(31 41 51 / 0.6);
+  }
+
+  /* Every item is the same height, inset from the pill by the same amount all round. */
+  .header-nav {
+    view-transition-name: header-nav;
+    --nav-item: 2.5rem;
+    --nav-inset: calc((3.25rem - 4px - var(--nav-item)) / 2);
+    gap: 0.25rem;
+    background: var(--mg-ink);
+    padding: 0 var(--nav-inset);
+  }
+
+  @media (min-width: 64rem) {
+    .header-logo,
+    .header-nav {
+      height: 3.75rem;
     }
 
-    document.addEventListener('astro:page-load', setupMenu);
-  </script>
-</BaseLayout>
+    .header-logo {
+      padding: 0 1.4rem 0 1.1rem;
+    }
+
+    .header-nav {
+      --nav-item: 2.75rem;
+      --nav-inset: calc((3.75rem - 4px - var(--nav-item)) / 2);
+    }
+  }
+
+  .site-header.is-scrolled :is(.header-logo, .header-nav),
+  .site-header.is-menu-open :is(.header-logo, .header-nav) {
+    box-shadow: 0 16px 30px -16px rgb(31 41 51 / 0.7);
+  }
+
+  .nav-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    height: var(--nav-item);
+    border-radius: 999px;
+    padding: 0 1.1rem;
+    font-size: 0.875rem;
+    font-weight: 600;
+    line-height: 1;
+    color: var(--mg-cream);
+    transition:
+      background-color 0.2s,
+      color 0.2s;
+    cursor: pointer;
+  }
+
+  @media (max-width: 39.99rem) {
+    .nav-link-wide {
+      display: none;
+    }
+  }
+
+  .nav-link:hover {
+    background: rgb(248 244 233 / 0.14);
+  }
+
+  .nav-link.is-active {
+    box-shadow: inset 0 0 0 2px rgb(248 244 233 / 0.35);
+  }
+
+  .nav-link[aria-expanded='true'] {
+    background: var(--mg-cream);
+    color: var(--mg-ink);
+  }
+
+  .nav-link:focus-visible,
+  .header-cta:focus-visible {
+    outline-color: var(--mg-mustard);
+    outline-offset: 2px;
+  }
+
+  .header-cta {
+    height: var(--nav-item);
+    padding: 0 1.25rem;
+  }
+
+  /* .button is unlayered, so the `hidden` utility can't hide it on small screens. */
+  @media (max-width: 47.99rem) {
+    .header-cta {
+      display: none;
+    }
+  }
+
+  .country-menu {
+    display: none;
+    margin-top: 0.5rem;
+    max-height: calc(100svh - 6rem);
+    overflow: auto;
+    border-radius: var(--mg-radius-lg);
+    border: 2px solid var(--mg-ink);
+    background: var(--mg-cream);
+    padding: 1.25rem;
+    box-shadow: 0 30px 60px -30px rgb(31 41 51 / 0.55);
+    transform-origin: top right;
+  }
+
+  .country-menu.is-open {
+    display: block;
+    animation: menu-in 0.22s cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+
+  @keyframes menu-in {
+    from {
+      opacity: 0;
+      transform: translateY(-6px) scale(0.98);
+    }
+  }
+
+  .country-menu-item {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    border-radius: var(--mg-radius-md);
+    padding: 0.65rem 0.75rem;
+    transition: background-color 0.2s;
+  }
+
+  .country-menu-item:hover {
+    background: var(--color-paper);
+  }
+
+  .country-menu-item[aria-current='page'] {
+    background: var(--mg-ink);
+    color: var(--mg-cream);
+  }
+
+  .country-menu-item[aria-current='page'] :global(.text-ink\/60) {
+    color: rgb(248 244 233 / 0.6);
+  }
+
+  /* On ink, links brighten to cream on hover; rust-deep text would vanish. */
+  footer .link-reverse:hover {
+    color: var(--mg-cream);
+    text-decoration-color: var(--mg-rust);
+  }
+
+  .footer-wave {
+    height: 4.5rem;
+    background-color: var(--mg-cream);
+    background-image: url('/brand/pattern-seigaiha.svg');
+    background-size: 112px 56px;
+    background-position: center bottom;
+    mask: linear-gradient(to bottom, transparent, #000 70%);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .country-menu.is-open {
+      animation: none;
+    }
+  }
+</style>

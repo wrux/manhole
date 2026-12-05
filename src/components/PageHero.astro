@@ -1,0 +1,72 @@
+---
+/**
+ * The page hero: a full-width band of the brand pattern that runs up behind
+ * the floating header, carrying a title and an optional line above it. Use it
+ * with `<PageLayout fullBleed>`.
+ *
+ * Between pages the band itself stays put and only changes height (its rule
+ * slides to the new position), while the title and the line above it swap.
+ * The view transition rules are in styles/_animations.css.
+ */
+export type Props = {
+  title: string;
+  /**
+   * A quieter line above the title, such as a country's name in its own
+   * language. For richer content (stamps, labels) fill the `eyebrow` slot instead.
+   */
+  eyebrow?: string;
+  /** Extra attributes for the heading, such as inline-edit hooks. */
+  titleAttrs?: Record<string, unknown>;
+};
+
+const { title, eyebrow, titleAttrs = {} } = Astro.props;
+---
+
+<section class="page-hero">
+  <div class="container">
+    {
+      Astro.slots.has('eyebrow') ? (
+        <div class="page-hero-eyebrow mb-4 flex flex-wrap items-center gap-2 lg:mb-5">
+          <slot name="eyebrow" />
+        </div>
+      ) : eyebrow && (
+        <p class="page-hero-eyebrow mb-2 font-display text-2xl text-ink/60 italic lg:text-3xl">
+          {eyebrow}
+        </p>
+      )
+    }
+    <h1 class="page-hero-title type-display" {...titleAttrs}>{title}</h1>
+  </div>
+</section>
+<div class="page-hero-rule" aria-hidden="true"></div>
+
+<style>
+  /* The ink rule is its own element so it can slide while the band resizes. */
+  .page-hero-rule {
+    height: 2px;
+    background: var(--mg-ink);
+    view-transition-name: page-hero-rule;
+  }
+
+  .page-hero-eyebrow {
+    view-transition-name: page-hero-eyebrow;
+  }
+
+  .page-hero-title {
+    view-transition-name: page-hero-title;
+  }
+
+  .page-hero {
+    view-transition-name: page-hero;
+    background-color: var(--mg-cream);
+    background-image: url('/brand/pattern-seigaiha-subtle.svg');
+    background-size: 120px 60px;
+    padding-block: 7.5rem 3rem;
+  }
+
+  @media (min-width: 64rem) {
+    .page-hero {
+      padding-block: 10rem 4.5rem;
+    }
+  }
+</style>
