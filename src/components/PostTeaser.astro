@@ -5,54 +5,42 @@ import type { PostEntry } from '~/lib/content';
 export type Props = {
   imageSizes: string;
   lazy?: boolean;
+  /** Gallery index number, shown as a stamp. */
+  number?: number;
   post: PostEntry;
 };
 
-const { imageSizes, lazy = false, post } = Astro.props;
+const { imageSizes, lazy = false, number, post } = Astro.props;
 const { id, title, main_image: mainImage } = post.data;
 ---
 
-<article
-  class="group relative aspect-square overflow-hidden bg-surface shadow-sm ring-1 ring-inset ring-current/5 transition-all duration-300 hover:shadow-lg hover:ring-current/10"
-  transition:name={`post-teaser-${id}`}
->
-  <a
-    href={`/post/${post.id}`}
-    class="block h-full w-full"
-    aria-label={`View ${title}`}
-  >
-    {
-      mainImage && (
-        <figure
-          class="relative h-full w-full overflow-hidden bg-current/5"
-          transition:name={`post-image-${id}`}
-        >
+<article class="group" transition:name={`post-teaser-${id}`}>
+  <a href={`/post/${post.id}`} class="block rounded-md focus-visible:outline-offset-4">
+    <figure
+      class="relative aspect-square overflow-hidden rounded-md bg-paper shadow-card ring-1 ring-ink/10 transition-shadow duration-300 group-hover:shadow-card-hover"
+      transition:name={`post-image-${id}`}
+    >
+      {
+        mainImage && (
           <Image
             image={mainImage}
             alt={mainImage.alt || title}
-            title={mainImage.alt || title}
-            class="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+            class="h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.03]"
             sizes={imageSizes}
             width={1024}
             height={1024}
             formats={['webp']}
             priority={!lazy}
           />
-          <div
-            class="absolute inset-0 bg-linear-to-t from-black via-black/80 to-transparent"
-            style="background: linear-gradient(to top, rgba(0, 0, 0, 1) 0%, rgba(0, 0, 0, 0.8) 50%, transparent 100%);"
-            transition:name={`post-overlay-${id}`}
-          />
-        </figure>
-      )
-    }
-    <div class="absolute inset-0 flex items-end p-3 lg:p-5">
-      <h3
-        class="type-h5 text-white drop-shadow-lg"
-        transition:name={`post-title-${id}`}
-      >
-        <span class="line-clamp-2">{title}</span>
-      </h3>
-    </div>
+        )
+      }
+      {number && <span class="stamp absolute top-3 left-3">No.{String(number).padStart(3, '0')}</span>}
+    </figure>
+    <h3
+      class="type-h5 mt-3 text-ink transition-colors group-hover:text-rust-deep"
+      transition:name={`post-title-${id}`}
+    >
+      <span class="line-clamp-2">{title}</span>
+    </h3>
   </a>
 </article>

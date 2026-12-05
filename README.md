@@ -47,6 +47,21 @@ To make a new package from any running copy of the site:
 npx emdash site export --url <site-url> --output migration/manhole.emdash
 ```
 
+## 🎨 Brand assets
+
+The logo, mascot expressions and badges in `src/assets/brand/` are traced from `design/brand-board.png`
+(requires `brew install potrace`). Favicons, app icons, the Open Graph image and the seigaiha pattern tiles in
+`public/` are generated from them.
+
+```bash
+npm run brand:trace   # board → src/assets/brand/*.svg (TRACE_SCALE=6 for print-grade detail)
+npm run brand:build   # traced SVGs → favicons, OG image, patterns in public/
+```
+
+Use `<Logo>`, `<Mascot>` and `<Icon>` from `~/components` rather than the files directly. Colour tokens, type
+scale and graphic elements (`.label-ticket`, `.label-location`, `.stamp`, `.pattern-seigaiha`) live in
+`src/styles/app.css`.
+
 ## ☁️ Deploying
 
 The Worker is over the Workers Free plan's 3 MB compressed size limit, so it needs Workers Paid.

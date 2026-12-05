@@ -1,0 +1,35 @@
+---
+/**
+ * The Curious Collector. Per the brand guidelines the mascot is an
+ * occasional visitor: empty states, 404, community calls to action. Never
+ * place it over or in competition with manhole photography.
+ */
+import Peek from '~/assets/brand/mascot-mark.svg';
+import Wink from '~/assets/brand/mascot-wink.svg';
+import Camera from '~/assets/brand/mascot-camera.svg';
+import Map from '~/assets/brand/mascot-map.svg';
+import Explorer from '~/assets/brand/mascot-explorer.svg';
+import Sleepy from '~/assets/brand/mascot-sleepy.svg';
+
+const expressions = { peek: Peek, wink: Wink, camera: Camera, map: Map, explorer: Explorer, sleepy: Sleepy };
+
+export type Props = {
+  expression?: keyof typeof expressions;
+  tone?: 'ink' | 'reversed';
+  /** Describe the scene when the mascot carries meaning; omit for decoration. */
+  label?: string;
+  class?: string;
+};
+
+const { expression = 'peek', tone = 'ink', label, class: className } = Astro.props;
+const Svg = expressions[expression];
+---
+
+<Svg
+  class:list={[
+    'block w-auto',
+    tone === 'reversed' ? 'text-cream [--mg-plate:var(--mg-ink)]' : 'text-ink [--mg-plate:var(--mg-cream)]',
+    className,
+  ]}
+  {...label ? { role: 'img', 'aria-label': label } : { 'aria-hidden': 'true' }}
+/>

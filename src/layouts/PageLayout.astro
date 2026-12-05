@@ -1,5 +1,5 @@
 ---
-import { Wordmark } from '~/components';
+import { Logo } from '~/components';
 import BaseLayout from './BaseLayout.astro';
 import { getCountryList } from '~/lib/content';
 
@@ -16,357 +16,183 @@ export type Props = {
 const { meta } = Astro.props;
 const countries = await getCountryList();
 const currentPath = Astro.url.pathname;
+const onCountryPage = currentPath.startsWith('/country/');
 ---
 
 <BaseLayout meta={meta}>
+  <a
+    href="#main"
+    class="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[60] focus:rounded-full focus:bg-ink focus:px-4 focus:py-2 focus:text-cream"
+  >
+    Skip to content
+  </a>
+
   <header
     id="site-header"
-    class="sticky top-0 z-50 mb-8 w-full py-3 lg:py-6 transition-all duration-300 lg:mb-12 lg:mix-blend-difference"
+    class="sticky top-0 z-50 border-b border-ink/10 bg-cream/90 backdrop-blur-md"
     transition:name="site-header"
   >
-    <div class="container max-w-full">
-      <div class="flex items-center justify-between gap-4">
+    <div class="container flex h-16 items-center justify-between gap-6 lg:h-20">
+      <a href="/" class="rounded-sm" aria-label="Manhole Gallery, home">
+        <Logo class="h-11 lg:h-14" />
+      </a>
+
+      <nav aria-label="Main" class="flex items-center gap-1">
         <a
           href="/"
-          class="group header-branding inline-flex items-center gap-3 rounded-full bg-white/10 px-3 py-2 transition-all duration-300 backdrop-blur-sm"
-          aria-label="Manhole Gallery - Home"
-          transition:name="header-logo"
+          class:list={[
+            'hidden rounded-full px-4 py-2 text-sm font-semibold transition-colors sm:inline-flex',
+            currentPath === '/' ? 'bg-ink text-cream' : 'text-ink hover:bg-ink/5',
+          ]}
+          aria-current={currentPath === '/' ? 'page' : undefined}
         >
-          <div class="relative h-2 w-2" aria-hidden="true">
-            <svg
-              class="h-full w-full header-branding-svg"
-              viewBox="0 0 16 16"
-              fill="none"
-              xmlns="http://www.w3.org/2000/svg"
-            >
-              <circle
-                cx="8"
-                cy="8"
-                r="7"
-                stroke="white"
-                stroke-width="2"
-                fill="none"
-                class="header-circle"></circle>
-            </svg>
-          </div>
-          <span
-            class="text-xs font-semibold uppercase tracking-wider text-white transition-all duration-300"
-          >
-            Manhole Gallery
-          </span>
+          Gallery
         </a>
-
         {
-          countries && countries.length > 0 && (
-            <>
-              {/* Desktop Navigation */}
-              <nav
-                class="hidden lg:flex flex-wrap items-center gap-2"
-                aria-label="Countries"
-                transition:name="desktop-nav"
+          countries.length > 0 && (
+            <button
+              type="button"
+              class:list={[
+                'inline-flex items-center gap-2 rounded-full px-4 py-2 text-sm font-semibold transition-colors',
+                onCountryPage ? 'bg-ink text-cream' : 'text-ink hover:bg-ink/5',
+              ]}
+              aria-expanded="false"
+              aria-controls="country-menu"
+              data-menu-toggle
+            >
+              <span class="sm:hidden">Menu</span>
+              <span class="hidden sm:inline">Countries</span>
+              <svg
+                class="h-4 w-4 transition-transform duration-200 [[aria-expanded=true]_&]:rotate-180"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
               >
-                {countries.map((country) => {
-                  const isActive = currentPath === `/country/${country.id}`;
-                  return (
-                    <a
-                      class={`text-xs font-semibold uppercase tracking-wider rounded-full px-2.5 py-1 transition-all duration-300 backdrop-blur-sm ${
-                        isActive
-                          ? 'bg-secondary text-black'
-                          : 'bg-white/10 hover:bg-white/20 text-white'
-                      }`}
-                      href={`/country/${country.id}`}
-                      aria-label={`View all posts in ${country.data.name}`}
-                      aria-current={isActive ? 'page' : undefined}
-                      transition:name={`country_list_${country.data.id}`}
-                    >
-                      {country.data.name}
-                    </a>
-                  );
-                })}
-              </nav>
-
-              {/* Mobile Menu Button */}
-              <button
-                id="mobile-menu-button"
-                class="lg:hidden rounded-full bg-white/10 p-2 text-white transition-all duration-300 hover:bg-white/20 backdrop-blur-sm"
-                aria-label="Toggle menu"
-                aria-expanded="false"
-                aria-controls="mobile-menu"
-              >
-                <svg
-                  class="h-5 w-5"
-                  fill="none"
-                  stroke="currentColor"
-                  viewBox="0 0 24 24"
-                  xmlns="http://www.w3.org/2000/svg"
-                >
-                  <path
-                    id="menu-icon"
-                    stroke-linecap="round"
-                    stroke-linejoin="round"
-                    stroke-width="2"
-                    d="M4 6h16M4 12h16M4 18h16"
-                  />
-                  <path
-                    id="close-icon"
-                    class="hidden"
-                    stroke-linecap="round"
-                    stroke-linejoin="round"
-                    stroke-width="2"
-                    d="M6 18L18 6M6 6l12 12"
-                  />
-                </svg>
-              </button>
-            </>
+                <path d="m6 9 6 6 6-6" />
+              </svg>
+            </button>
           )
         }
-      </div>
+      </nav>
     </div>
-  </header>
 
-  {/* Mobile Navigation - Slides down from top */}
-  {
-    countries && countries.length > 0 && (
-      <nav
-        id="mobile-menu"
-        class="mobile-menu fixed top-0 left-0 right-0 z-40 w-full bg-surface transform -translate-y-full transition-transform duration-300 ease-in-out lg:hidden shadow-lg"
-        aria-label="Countries"
-      >
-        <div class="container pt-16 pb-8">
-          <div class="flex flex-col gap-2">
-            {countries.map((country) => {
-              const isActive = currentPath === `/country/${country.id}`;
-              return (
-                <a
-                  class={`text-xs font-semibold uppercase tracking-wider rounded-full px-4 py-3 transition-all duration-300 text-center ${
-                    isActive
-                      ? 'bg-secondary text-black'
-                      : 'bg-current/20 hover:bg-current/30 text-white'
-                  }`}
-                  href={`/country/${country.id}`}
-                  aria-label={`View all posts in ${country.data.name}`}
-                  aria-current={isActive ? 'page' : undefined}
-                  transition:name={`country_list_${country.data.id}`}
-                >
-                  {country.data.name}
-                </a>
-              );
-            })}
+    {
+      countries.length > 0 && (
+        <div
+          id="country-menu"
+          class="absolute inset-x-0 top-full hidden border-b border-ink/10 bg-cream shadow-card data-[open]:block"
+        >
+          <div class="container py-6 lg:py-8">
+            <a
+              href="/"
+              class="mb-5 inline-flex text-sm font-semibold text-ink sm:hidden"
+              aria-current={currentPath === '/' ? 'page' : undefined}
+            >
+              Gallery
+            </a>
+            <p class="type-label mb-4 text-ink/60">Explore by country</p>
+            <ul class="flex flex-wrap gap-2">
+              {countries.map((country) => {
+                const href = `/country/${country.id}`;
+                return (
+                  <li>
+                    <a
+                      class="label-ticket aria-[current=page]:bg-ink aria-[current=page]:text-cream"
+                      href={href}
+                      aria-current={currentPath === href ? 'page' : undefined}
+                    >
+                      {country.data.emoji && <span aria-hidden="true">{country.data.emoji}</span>}
+                      {country.data.name}
+                    </a>
+                  </li>
+                );
+              })}
+            </ul>
           </div>
         </div>
-      </nav>
-    )
-  }
+      )
+    }
+  </header>
 
-  <main class="w-full flex-1" transition:animate="fade">
+  <main id="main" class="w-full flex-1" transition:animate="fade">
     <slot />
   </main>
 
-  <footer class="mt-16 w-full py-8 md:mt-20" transition:name="site-footer">
-    <div class="container">
-      <div class="flex flex-wrap items-center justify-center gap-4 text-center">
-        <p class="type-sm text-current/50">
-          © {new Date().getFullYear()} Manhole Gallery
-        </p>
-        <span class="text-current/30">·</span>
-        <p class="type-sm text-current/50">
-          Created by{' '}
+  <footer class="mt-section bg-ink text-cream" transition:name="site-footer">
+    <div class="container grid gap-10 py-14 md:grid-cols-[1fr_auto] md:items-end lg:py-20">
+      <div class="space-y-5">
+        <Logo variant="stacked" tone="reversed" class="h-28" />
+        <p class="font-display text-xl italic text-cream/80">A world of art beneath your feet.</p>
+      </div>
+      <div class="space-y-3 text-sm text-cream/70 md:text-right">
+        <p>
           <a
-            href="https://wrux.com"
-            class="transition-opacity hover:opacity-70"
+            href="https://github.com/wrux/manhole"
+            class="link-reverse text-cream"
             target="_blank"
-            rel="nofollow"
+            rel="noreferrer"
           >
+            GitHub
+          </a>
+        </p>
+        <p>
+          © {new Date().getFullYear()} Manhole Gallery · Created by{' '}
+          <a href="https://wrux.com" class="link-reverse text-cream" target="_blank" rel="noreferrer">
             Callum Bonnyman
           </a>
         </p>
-        <span class="text-current/30">·</span>
-        <a
-          href="https://github.com/wrux/manhole"
-          rel="nofollow"
-          class="type-sm text-current/50 transition-opacity hover:opacity-70"
-          target="_blank"
-        >
-          GitHub
-        </a>
       </div>
     </div>
   </footer>
 
   <script>
-    // Mobile menu toggle - works with Astro view transitions
-    let handleMenuToggle: ((e: any) => void) | null = null;
-    let handleLinkClick: ((e: any) => void) | null = null;
-    let handleOutsideClick: ((e: any) => void) | null = null;
+    // Countries menu: one disclosure shared by desktop and mobile.
+    let controller: AbortController | undefined;
 
-    function setupMobileMenu() {
-      const menuButton = document.getElementById('mobile-menu-button');
-      const mobileMenu = document.getElementById('mobile-menu');
-      const body = document.body;
+    function setupMenu() {
+      controller?.abort();
+      controller = new AbortController();
+      const { signal } = controller;
 
-      if (!menuButton || !mobileMenu) return;
+      const toggle = document.querySelector<HTMLButtonElement>('[data-menu-toggle]');
+      const menu = document.getElementById('country-menu');
+      if (!toggle || !menu) return;
 
-      // Remove old listeners if they exist
-      if (handleMenuToggle) {
-        document.removeEventListener('click', handleMenuToggle);
-      }
-      if (handleLinkClick) {
-        document.removeEventListener('click', handleLinkClick);
-      }
-      if (handleOutsideClick) {
-        document.removeEventListener('click', handleOutsideClick);
-      }
-
-      // Use event delegation on document to work with view transitions
-      handleMenuToggle = function (e: any) {
-        const target = e.target;
-        if (
-          target.id === 'mobile-menu-button' ||
-          target.closest('#mobile-menu-button')
-        ) {
-          const button = document.getElementById('mobile-menu-button');
-          const menu = document.getElementById('mobile-menu');
-          const menuIconEl = document.getElementById('menu-icon');
-          const closeIconEl = document.getElementById('close-icon');
-
-          if (!button || !menu) return;
-
-          const isExpanded = button.getAttribute('aria-expanded') === 'true';
-
-          if (isExpanded) {
-            // Close menu
-            menu.classList.remove('translate-y-0');
-            menu.classList.add('-translate-y-full');
-            button.setAttribute('aria-expanded', 'false');
-            if (menuIconEl) menuIconEl.classList.remove('hidden');
-            if (closeIconEl) closeIconEl.classList.add('hidden');
-            body.style.overflow = '';
-          } else {
-            // Open menu
-            menu.classList.remove('-translate-y-full');
-            menu.classList.add('translate-y-0');
-            button.setAttribute('aria-expanded', 'true');
-            if (menuIconEl) menuIconEl.classList.add('hidden');
-            if (closeIconEl) closeIconEl.classList.remove('hidden');
-            body.style.overflow = 'hidden';
-          }
-        }
+      const setOpen = (open: boolean) => {
+        toggle.setAttribute('aria-expanded', String(open));
+        menu.toggleAttribute('data-open', open);
       };
 
-      // Close menu when clicking on a link
-      handleLinkClick = function (e: any) {
-        const target = e.target;
-        const currentMenu = document.getElementById('mobile-menu');
-        if (
-          target.tagName === 'A' &&
-          currentMenu &&
-          currentMenu.contains(target)
-        ) {
-          const menu = document.getElementById('mobile-menu');
-          const button = document.getElementById('mobile-menu-button');
-          const menuIconEl = document.getElementById('menu-icon');
-          const closeIconEl = document.getElementById('close-icon');
-
-          if (menu) menu.classList.remove('translate-y-0');
-          if (menu) menu.classList.add('-translate-y-full');
-          if (button) button.setAttribute('aria-expanded', 'false');
-          if (menuIconEl) menuIconEl.classList.remove('hidden');
-          if (closeIconEl) closeIconEl.classList.add('hidden');
-          body.style.overflow = '';
-        }
-      };
-
-      // Close menu when clicking outside
-      handleOutsideClick = function (e: any) {
-        const target = e.target;
-        const menu = document.getElementById('mobile-menu');
-        const button = document.getElementById('mobile-menu-button');
-
-        if (!menu || !button) return;
-
-        const isMenuOpen = button.getAttribute('aria-expanded') === 'true';
-        const isClickInsideMenu = menu.contains(target);
-        const isClickOnButton =
-          target.id === 'mobile-menu-button' ||
-          target.closest('#mobile-menu-button');
-
-        if (isMenuOpen && !isClickInsideMenu && !isClickOnButton) {
-          const menuIconEl = document.getElementById('menu-icon');
-          const closeIconEl = document.getElementById('close-icon');
-
-          menu.classList.remove('translate-y-0');
-          menu.classList.add('-translate-y-full');
-          button.setAttribute('aria-expanded', 'false');
-          if (menuIconEl) menuIconEl.classList.remove('hidden');
-          if (closeIconEl) closeIconEl.classList.add('hidden');
-          body.style.overflow = '';
-        }
-      };
-
-      // Add new listeners
-      document.addEventListener('click', handleMenuToggle);
-      document.addEventListener('click', handleLinkClick);
-      document.addEventListener('click', handleOutsideClick);
-    }
-
-    // Setup on page load
-    if (document.readyState === 'loading') {
-      document.addEventListener('DOMContentLoaded', setupMobileMenu);
-    } else {
-      setupMobileMenu();
-    }
-
-    // Re-setup after view transitions
-    document.addEventListener('astro:page-load', setupMobileMenu);
-  </script>
-
-  <script>
-    // Enhanced view transition handling
-    document.addEventListener('astro:before-preparation', (event) => {
-      // Add loading state during transitions
-      document.body.style.pointerEvents = 'none';
-
-      // Ensure view transitions are enabled
-      if (typeof document.startViewTransition === 'function') {
-        // View transitions are supported
-      }
-    });
-
-    document.addEventListener('astro:after-swap', () => {
-      // Restore pointer events after transition
-      document.body.style.pointerEvents = '';
-
-      // Don't scroll to top automatically - let user control scroll position
-      // Smooth scroll to top on navigation (optional)
-      // if (window.scrollY > 100) {
-      //   window.scrollTo({ top: 0, behavior: 'smooth' });
-      // }
-    });
-
-    // Optimize image loading during transitions
-    document.addEventListener('astro:page-load', () => {
-      // Preload images for smoother transitions
-      const images = document.querySelectorAll('img[transition\\:name]');
-      images.forEach((img) => {
-        if (img instanceof HTMLImageElement && !img.complete) {
-          img.loading = 'eager';
-        }
+      toggle.addEventListener('click', () => setOpen(toggle.getAttribute('aria-expanded') !== 'true'), {
+        signal,
       });
-    });
-
-    // Ensure view transitions work on all links
-    document.addEventListener(
-      'click',
-      (e) => {
-        const target = e.target as HTMLElement;
-        if (target) {
-          const link = target.closest('a[href]') as HTMLAnchorElement;
-          if (link && link.href && link.hostname === window.location.hostname) {
-            // Internal link - view transitions will handle it
+      document.addEventListener(
+        'click',
+        (event) => {
+          const target = event.target as Node;
+          if (!menu.contains(target) && !toggle.contains(target)) setOpen(false);
+        },
+        { signal },
+      );
+      document.addEventListener(
+        'keydown',
+        (event) => {
+          if (event.key === 'Escape' && toggle.getAttribute('aria-expanded') === 'true') {
+            setOpen(false);
+            toggle.focus();
           }
-        }
-      },
-      true
-    );
+        },
+        { signal },
+      );
+      menu.addEventListener('click', (event) => {
+        if ((event.target as HTMLElement).closest('a')) setOpen(false);
+      }, { signal });
+    }
+
+    document.addEventListener('astro:page-load', setupMenu);
   </script>
 </BaseLayout>

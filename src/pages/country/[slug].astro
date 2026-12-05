@@ -17,45 +17,54 @@ const { id, name, name_localised: nameLocalised, country_code: countryCode } = c
     title: `${name} | Manhole Gallery`,
   }}
 >
-  <div class="container mb-16 md:mb-20 lg:mb-24">
-    <div class="mx-auto max-w-4xl text-center">
-      <div class="mb-8 flex justify-center">
-        {
-          countryCode && (
-            <CountryShape
-              countryCode={countryCode}
-              class:list="mx-auto max-w-full"
-              transition:name={`country_${id}`}
-            />
-          )
-        }
-      </div>
-      <div class="space-y-3">
-        <h1 class="type-h1" transition:name={`country-title-${id}`} {...country.edit.name}>
+  <section class="pattern-seigaiha border-b border-ink/10">
+    <div class="container grid items-center gap-10 py-14 md:grid-cols-[1fr_auto] md:py-20">
+      <div>
+        <p class="type-label mb-5 text-rust-deep">Country collection</p>
+        <h1 class="type-hero mb-3" transition:name={`country-title-${id}`} {...country.edit.name}>
           {name}
         </h1>
         {
           nameLocalised && (
-            <p class="type-h3" transition:name={`country-subtitle-${id}`}>
+            <p
+              class="font-display text-2xl italic text-ink/70 lg:text-3xl"
+              transition:name={`country-subtitle-${id}`}
+            >
               {nameLocalised}
             </p>
           )
         }
+        <p class="mt-8 text-sm text-ink/70">
+          <span class="font-display text-2xl font-bold text-ink">{posts.length}</span>
+          {posts.length === 1 ? ' cover' : ' covers'} in the collection
+        </p>
       </div>
+      {
+        countryCode && (
+          <CountryShape
+            countryCode={countryCode}
+            size="base"
+            class="max-w-full text-slate"
+            transition:name={`country_${id}`}
+          />
+        )
+      }
     </div>
-  </div>
+  </section>
 
   {
     posts.length > 0 && (
-      <div class="gallery-grid w-full" transition:name={`country-gallery-${id}`}>
-        {posts.map((post, index) => (
-          <PostTeaser
-            imageSizes="(max-width: 474px) 100vw, (max-width: 1023px) 50vw, (max-width: 125rem) 33.334vw, 40rem"
-            post={post}
-            lazy={index >= 6}
-          />
-        ))}
-      </div>
+      <section class="container pt-16 lg:pt-20">
+        <div class="gallery-grid" transition:name={`country-gallery-${id}`}>
+          {posts.map((post, index) => (
+            <PostTeaser
+              imageSizes="(max-width: 639px) 100vw, (max-width: 1023px) 50vw, 400px"
+              post={post}
+              lazy={index >= 6}
+            />
+          ))}
+        </div>
+      </section>
     )
   }
 </PageLayout>

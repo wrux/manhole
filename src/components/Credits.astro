@@ -24,7 +24,7 @@ const credits = bylineCredits.map(({ byline, roleLabel }) => {
     credits.length > 0 ? (
       credits.map((credit) => (
         <div class="flex items-start gap-2">
-          <span class="mt-0.5 text-current/60" aria-hidden="true">
+          <span class="mt-0.5 text-rust" aria-hidden="true">
             {credit.type === 'author' && (
               <svg
                 class="h-5 w-5"
@@ -81,11 +81,12 @@ const credits = bylineCredits.map(({ byline, roleLabel }) => {
             )}
           </span>
           <div class="flex-1">
-            <p class="type-sm">
+            <p class="type-label mb-1.5 text-ink/55">{credit.type === 'photo' ? 'Photography' : credit.type === 'edit' ? 'Edited by' : 'Words'}</p>
+            <p class="type-sm font-medium">
               {credit.website ? (
                 <a
                   href={credit.website}
-                  class="link-reverse"
+                  class="link"
                   target="_blank"
                   rel="noreferrer"
                 >
@@ -97,13 +98,13 @@ const credits = bylineCredits.map(({ byline, roleLabel }) => {
               )}
             </p>
             {credit.note && (
-              <p class="type-sm text-current/60 mt-1">{credit.note}</p>
+              <p class="type-sm text-ink/60 mt-1">{credit.note}</p>
             )}
           </div>
         </div>
       ))
     ) : (
-      <p class="type-sm text-current/60">No credits.</p>
+      <p class="type-sm text-ink/60">No credits.</p>
     )
   }
 </div>

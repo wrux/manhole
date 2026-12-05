@@ -11,7 +11,9 @@
     "typecheck": "astro check",
     "deploy": "astro build && wrangler deploy",
     "cf-typegen": "wrangler types",
-    "migrate:import": "emdash site import migration/manhole.emdash"
+    "migrate:import": "emdash site import migration/manhole.emdash",
+    "brand:trace": "node scripts/trace-brand.mjs",
+    "brand:build": "node scripts/build-brand-assets.mjs"
   },
   "dependencies": {
     "@astrojs/cloudflare": "^14.4.10",
@@ -38,6 +40,7 @@
     "@cloudflare/workers-types": "^5.20261203.1",
     "@types/react": "^19.2.7",
     "@types/react-dom": "^19.2.3",
+    "sharp": "^0.35.6",
     "typescript": "^5.9.3",
     "wrangler": "^4.171.0"
   }

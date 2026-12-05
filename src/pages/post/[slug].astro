@@ -3,7 +3,7 @@ import { decodeSlug } from 'emdash';
 import { toPlainText } from 'astro-portabletext';
 import { Image } from 'emdash/ui';
 import { getPost } from '~/lib/content';
-import { CountryShape, Credits, PortableText, PostTeaser } from '~/components';
+import { CountryShape, Credits, Icon, PortableText, PostTeaser } from '~/components';
 import PageLayout from '~/layouts/PageLayout.astro';
 
 const slug = decodeSlug(Astro.params.slug);
@@ -78,127 +78,106 @@ const schema = {
     image: imageUrl,
   }}
 >
-  <article
-    class="container mb-20 lg:mb-24"
-    transition:name={`post-article-${id}`}
-  >
-    <div class="mx-auto">
-      <div class="mb-12 grid gap-12 lg:grid-cols-2 lg:items-start">
-        <div class="order-2 lg:order-1">
-          {
-            mainImage && (
-              <figure
-                class="relative overflow-hidden bg-surface shadow-xl"
-                transition:name={`post-image-${id}`}
-                {...post.edit.main_image}
-              >
-                <Image
-                  image={mainImage}
-                  alt={mainImage.alt || title}
-                  title={mainImage.alt || title}
-                  class="aspect-square w-full object-cover"
-                  sizes="(max-width: 1023px) 100vw, 50vw"
-                  width={1024}
-                  height={1024}
-                  formats={['webp']}
-                  priority
-                />
-              </figure>
-            )
-          }
-        </div>
+  <article class="container pt-8 lg:pt-14" transition:name={`post-article-${id}`}>
+    <nav aria-label="Breadcrumb" class="mb-8 text-sm text-ink/60">
+      <ol class="flex flex-wrap items-center gap-2">
+        <li><a href="/" class="link-reverse">Gallery</a></li>
+        {
+          country && (
+            <>
+              <li aria-hidden="true">/</li>
+              <li><a href={`/country/${country.id}`} class="link-reverse">{country.data.name}</a></li>
+            </>
+          )
+        }
+      </ol>
+    </nav>
 
-        <div class="order-1 space-y-8 lg:order-2 lg:sticky lg:top-24">
-          {
-            locations.length > 0 && (
-              <div class="flex flex-wrap items-center gap-2">
-                {country?.data.country_code && (
-                  <CountryShape
-                    countryCode={country.data.country_code}
-                    size="xs"
-                    transition:name={`country_${country.data.id}`}
-                  />
-                )}
-
-                {(
-                  <div
-                    class="flex flex-wrap items-center gap-2"
-                    transition:name={`post-locations-${id}`}
-                  >
-                    <span class="sr-only">Locations:</span>
-                    {locations.map((location) =>
-                      location.data.kind === 'country' ? (
-                        <a
-                          href={`/country/${location.id}`}
-                          class="text-xs font-semibold uppercase tracking-wider rounded-full px-2.5 py-1 transition-all duration-300 backdrop-blur-sm bg-current/20 hover:bg-current/30 text-white"
-                        >
-                          {location.data.name}
-                        </a>
-                      ) : (
-                        <span class="text-xs font-semibold uppercase tracking-wider text-current/70">
-                          {location.data.name}
-                        </span>
-                      )
-                    )}
-                  </div>
-                )}
-              </div>
-            )
-          }
-
-          <h1
-            class="type-h1 mb-6"
-            transition:name={`post-title-${id}`}
-            {...post.edit.title}
+    <div class="grid gap-10 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:items-start lg:gap-16">
+      {
+        mainImage && (
+          <figure
+            class="overflow-hidden rounded-lg bg-paper shadow-card ring-1 ring-ink/10"
+            transition:name={`post-image-${id}`}
+            {...post.edit.main_image}
           >
-            {title}
-          </h1>
+            <Image
+              image={mainImage}
+              alt={mainImage.alt || title}
+              class="aspect-square w-full object-cover"
+              sizes="(max-width: 1023px) 100vw, 58vw"
+              width={1024}
+              height={1024}
+              formats={['webp']}
+              priority
+            />
+          </figure>
+        )
+      }
 
-          {
-            (body?.length || summary?.length) && (
-              <div
-                class="prose prose-lg max-w-none text-current/80 prose-headings:font-bold prose-headings:text-current prose-a:link-reverse prose-strong:text-current"
-                transition:name={`post-description-${id}`}
-              >
-                <PortableText
-                  value={body?.length ? body : summary}
-                  components={{}}
+      <div class="space-y-8 lg:sticky lg:top-28">
+        {
+          locations.length > 0 && (
+            <div class="flex flex-wrap items-center gap-3" transition:name={`post-locations-${id}`}>
+              {country?.data.country_code && (
+                <CountryShape
+                  countryCode={country.data.country_code}
+                  size="xs"
+                  class="text-slate"
+                  transition:name={`country_${country.data.id}`}
                 />
-              </div>
-            )
-          }
+              )}
+              <span class="sr-only">Locations:</span>
+              {locations.map((location) =>
+                location.data.kind === 'country' ? (
+                  <a href={`/country/${location.id}`} class="label-ticket">
+                    {location.data.name}
+                  </a>
+                ) : (
+                  <span class="label-location">
+                    <Icon name="location" class="h-4 w-4" />
+                    {location.data.name}
+                  </span>
+                ),
+              )}
+            </div>
+          )
+        }
 
-          {
-            credits.length > 0 && (
-              <Credits
-                credits={credits}
-                transition:name={`post-credits-${id}`}
-              />
-            )
-          }
-        </div>
+        <h1 class="type-h1 text-balance" transition:name={`post-title-${id}`} {...post.edit.title}>
+          {title}
+        </h1>
+
+        {
+          (body?.length || summary?.length) && (
+            <div class="max-w-prose text-ink/80" transition:name={`post-description-${id}`}>
+              <PortableText value={body?.length ? body : summary} components={{}} />
+            </div>
+          )
+        }
+
+        {
+          credits.length > 0 && (
+            <div class="border-t border-ink/10 pt-6">
+              <Credits credits={credits} transition:name={`post-credits-${id}`} />
+            </div>
+          )
+        }
       </div>
     </div>
   </article>
 
   {
     morePosts.length > 0 && (
-      <section class="mb-20 lg:mb-24" transition:name="more-posts-section">
-        <div class="container mb-6">
-          <h2 class="type-h4 mb-2" transition:name="more-posts-title">
-            More from the Gallery
-          </h2>
-          <p
-            class="type-sm text-current/70"
-            transition:name="more-posts-subtitle"
-          >
-            Discover more manhole cover designs
-          </p>
+      <section class="container pt-section" transition:name="more-posts-section">
+        <div class="mb-8">
+          <p class="type-label mb-3 text-ink/60">Keep exploring</p>
+          <h2 class="type-h2">More from the gallery</h2>
         </div>
-        <div class="gallery-grid w-full" transition:name="more-posts-grid">
+        <div class="gallery-grid" transition:name="more-posts-grid">
           {morePosts.map((post) => (
             <PostTeaser
-              imageSizes="(max-width: 474px) 100vw, (max-width: 1023px) 50vw, 20.625rem"
+              imageSizes="(max-width: 639px) 100vw, (max-width: 1023px) 50vw, 400px"
               lazy
               post={post}
             />

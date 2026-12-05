@@ -1,5 +1,6 @@
 ---
 import { SEO } from 'astro-seo';
+import { Font } from 'astro:assets';
 import { ClientRouter } from 'astro:transitions';
 
 import '~/styles/app.css';
@@ -16,18 +17,20 @@ export type Props = {
 
 const { meta } = Astro.props;
 
-const title = meta?.title || 'Manhole Gallery';
+const title = meta?.title || 'Manhole Gallery · A world of art beneath your feet';
 const description =
   meta?.description ||
-  'Mahole Gallery, the Pavement Chronicles. An image gallery of manhole covers from around the world.';
+  'Discover extraordinary manhole covers from around the world. Explore their designs, locations, history and the stories beneath our streets.';
 const image =
   meta?.image || 'https://manhole.gallery/manhole-gallery-social-image.webp';
 ---
 
-<html lang="en" class="flex min-h-full flex-col">
+<html lang="en-GB" class="flex min-h-full flex-col">
   <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <Font cssVariable="--font-fraunces" preload={[{ weight: 700, style: 'normal' }]} />
+    <Font cssVariable="--font-inter" preload={[{ weight: 400, style: 'normal' }]} />
     <link rel="sitemap" href="/sitemap.xml" />
 
     <SEO
@@ -36,7 +39,7 @@ const image =
       openGraph={{
         basic: {
           title,
-          type: 'A type.',
+          type: 'website',
           image,
         },
       }}
@@ -60,38 +63,15 @@ const image =
     <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png" />
     <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png" />
     <link rel="manifest" href="/site.webmanifest" />
-    <link rel="mask-icon" href="/safari-pinned-tab.svg" color="#f39f5a" />
-    <meta name="msapplication-TileColor" content="#f39f5a" />
-    <meta name="theme-color" content="#000000" />
+    <link rel="mask-icon" href="/safari-pinned-tab.svg" color="#1F2933" />
+    <meta name="msapplication-TileColor" content="#F8F4E9" />
+    <meta name="theme-color" content="#F8F4E9" />
 
     <ClientRouter />
 
-    <script>
-      // Check if view transitions are supported
-      if (typeof document.startViewTransition === 'undefined') {
-        console.warn(
-          'View Transitions API is not supported in this browser. View transitions will not work.'
-        );
-      }
-
-      // Debug view transitions in development
-      if (import.meta.env.DEV) {
-        document.addEventListener('astro:page-load', () => {
-          console.log('✅ View transition completed');
-        });
-
-        document.addEventListener('astro:before-preparation', () => {
-          console.log('🔄 View transition starting');
-        });
-
-        document.addEventListener('astro:after-swap', () => {
-          console.log('✨ View transition swap completed');
-        });
-      }
-    </script>
   </head>
   <body
-    class="flex min-h-full max-w-[100vw] flex-1 flex-col bg-surface text-white antialiased"
+    class="flex min-h-full max-w-[100vw] flex-1 flex-col"
   >
     <slot />
   </body>

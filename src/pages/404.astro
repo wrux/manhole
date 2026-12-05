@@ -1,38 +1,33 @@
 ---
 import { getPostTeasers } from '~/lib/content';
 import PageLayout from '~/layouts/PageLayout.astro';
-import { PostTeaser } from '~/components';
+import { Mascot, PostTeaser } from '~/components';
 
 const posts = await getPostTeasers(6);
 ---
 
-<PageLayout>
-  <div class="container mb-16 md:mb-20 lg:mb-24">
-    <div class="mx-auto max-w-2xl text-center">
-      <div class="mb-8 flex justify-center">
-        <div class="manhole-accent">
-          <div class="h-24 w-24 rounded-full border-8 border-current"></div>
-        </div>
-      </div>
-      <h1 class="type-h1 mb-6">404: Manhole not found!</h1>
-      <p class="type-lg mb-8 text-current/80">
-        Looks like our cover got away. While we search, enjoy more hole-some
-        content on our site!
+<PageLayout meta={{ title: 'Page not found | Manhole Gallery' }}>
+  <section class="pattern-seigaiha border-b border-ink/10">
+    <div class="container py-16 text-center md:py-24">
+      <Mascot expression="map" class="mx-auto mb-8 h-36 md:h-44" />
+      <p class="type-label mb-5 text-rust-deep">Error 404</p>
+      <h1 class="type-h1 mx-auto mb-5 max-w-2xl text-balance">Even our collector is lost.</h1>
+      <p class="type-lg mx-auto mb-10 max-w-xl text-ink/75">
+        We couldn't find the page you were after. While we look for it, there's plenty more to
+        discover in the gallery.
       </p>
-      <a class="button" href="/">
-        <span>Return to Gallery</span>
-      </a>
+      <a class="button" href="/">Back to the gallery</a>
     </div>
-  </div>
+  </section>
 
-  <div class="gallery-grid w-full">
-    {
-      posts.map((post) => (
-        <PostTeaser
-          imageSizes="(max-width: 474px) 100vw, (max-width: 1023px) 50vw, (max-width: 125rem) 33.334vw, 40rem"
-          post={post}
-        />
-      ))
-    }
-  </div>
+  <section class="container pt-16">
+    <h2 class="type-h3 mb-8">Recent discoveries</h2>
+    <div class="gallery-grid">
+      {
+        posts.map((post) => (
+          <PostTeaser imageSizes="(max-width: 639px) 100vw, (max-width: 1023px) 50vw, 400px" post={post} />
+        ))
+      }
+    </div>
+  </section>
 </PageLayout>

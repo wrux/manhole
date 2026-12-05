@@ -1,85 +1,74 @@
 ---
-import { getPostTeasers } from '~/lib/content';
+import { getCountryList, getPostTeasers } from '~/lib/content';
 import PageLayout from '~/layouts/PageLayout.astro';
-import { PostTeaser } from '~/components';
+import { Mascot, PostTeaser } from '~/components';
 
-const posts = await getPostTeasers();
+const [posts, countries] = await Promise.all([getPostTeasers(), getCountryList()]);
 ---
 
 <PageLayout>
-  <div class="container mb-16 md:mb-20 lg:mb-24">
-    <div class="mx-auto max-w-4xl text-center">
-      <h1 class="type-h1 mb-6 md:mb-8" transition:name="home-title">
-        <span class="sr-only">Manhole Gallery</span>
-        <span class="block">The Pavement</span>
-        <span
-          class="block bg-linear-to-r from-secondary to-tertiary bg-clip-text text-transparent"
-          >Chronicles</span
-        >
-      </h1>
-      <p class="type-lg mb-8 leading-relaxed text-current/80 md:mb-12" transition:name="home-description">
-        Discover the <em class="not-italic font-semibold text-secondary"
-          >unseen</em
-        > artistry of manhole covers from cities around the world. Each design tells
-        a story of culture, craftsmanship, and the beauty found in everyday infrastructure.
-      </p>
-    </div>
-  </div>
-
-  <div class="gallery-grid w-full" transition:name="home-gallery-grid">
-    {
-      posts.map((post, index) => (
-        <PostTeaser
-          imageSizes="(max-width: 474px) 100vw, (max-width: 1023px) 50vw, (max-width: 125rem) 33.334vw, 40rem"
-          post={post}
-          lazy={index >= 6}
-        />
-      ))
-    }
-    {
-      posts.length % 3 !== 0 && (
-        <div class="col-span-[-1] teaser-placeholder hidden flex-col items-center justify-center space-y-6 rounded-lg border-2 border-dashed border-current/20 bg-surface/50 p-12 text-center">
-          <div class="manhole-accent">
-            <div class="h-16 w-16 rounded-full border-4 border-current" />
-          </div>
-          <p class="type-h4">Feel free to contribute</p>
-          <p class="type-sm text-current/70 max-w-md">
-            Have a manhole cover design you'd like to share? We'd love to
-            feature it!
-          </p>
-          <a href="mailto:callum@wrux.com" class="button">
-            <span>Get in Touch</span>
-          </a>
+  <section class="pattern-seigaiha border-b border-ink/10">
+    <div class="container py-16 md:py-24 lg:py-28">
+      <div class="max-w-3xl">
+        <p class="type-label mb-6 text-rust-deep">An international visual archive</p>
+        <h1 class="type-hero mb-6 text-ink text-balance" transition:name="home-title">
+          A world of art beneath your feet.
+        </h1>
+        <p class="type-lg mb-10 max-w-2xl text-ink/75 text-pretty" transition:name="home-description">
+          Discover extraordinary manhole covers from around the world. Explore their designs,
+          locations, history and the stories beneath our streets.
+        </p>
+        <div class="flex flex-wrap items-center gap-x-8 gap-y-4">
+          <a class="button" href="#latest">Explore the gallery</a>
+          <dl class="flex gap-6 text-sm text-ink/70">
+            <div>
+              <dt class="sr-only">Covers</dt>
+              <dd><span class="font-display text-2xl font-bold text-ink">{posts.length}</span> covers</dd>
+            </div>
+            <div>
+              <dt class="sr-only">Countries</dt>
+              <dd><span class="font-display text-2xl font-bold text-ink">{countries.length}</span> countries</dd>
+            </div>
+          </dl>
         </div>
-      )
-    }
-  </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="latest" class="container scroll-mt-24 pt-16 lg:pt-24">
+    <div class="mb-8 flex items-end justify-between gap-6 lg:mb-10">
+      <div>
+        <p class="type-label mb-3 text-ink/60">The collection</p>
+        <h2 class="type-h2">Latest discoveries</h2>
+      </div>
+    </div>
+
+    <div class="gallery-grid" transition:name="home-gallery-grid">
+      {
+        posts.map((post, index) => (
+          <PostTeaser
+            imageSizes="(max-width: 639px) 100vw, (max-width: 1023px) 50vw, 400px"
+            post={post}
+            number={posts.length - index}
+            lazy={index >= 6}
+          />
+        ))
+      }
+    </div>
+  </section>
+
+  <section class="container pt-section">
+    <div class="rounded-lg bg-paper px-6 py-12 text-center md:px-12 md:py-16">
+      <Mascot expression="camera" class="mx-auto mb-6 h-28 md:h-32" />
+      <p class="type-label mb-4 text-rust-deep">Community submissions</p>
+      <h2 class="type-h2 mx-auto mb-4 max-w-2xl text-balance">
+        Spotted something remarkable underfoot?
+      </h2>
+      <p class="type-md mx-auto mb-8 max-w-xl text-ink/75">
+        Every manhole cover has a story worth discovering. Send us your photographs and we'll add
+        them to the collection.
+      </p>
+      <a href="mailto:callum@wrux.com" class="button-secondary">Share a discovery</a>
+    </div>
+  </section>
 </PageLayout>
-
-<style>
-  .teaser-placeholder:nth-child(3n):nth-last-of-type(1) {
-    @screen xs {
-      display: flex;
-    }
-  }
-
-  .teaser-placeholder:nth-child(3n-1):nth-last-of-type(1) {
-    grid-column: span 1;
-
-    @screen xs {
-      display: flex;
-    }
-
-    @screen lg {
-      grid-column: span 2;
-    }
-  }
-
-  .teaser-placeholder:nth-child(3n-2):nth-last-of-type(1) {
-    grid-column: span 3;
-
-    @screen xs {
-      display: flex;
-    }
-  }
-</style>

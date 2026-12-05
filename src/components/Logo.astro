@@ -1,0 +1,35 @@
+---
+/**
+ * Manhole Gallery logo, traced from design/brand-board.png.
+ *
+ * Variants: `primary` (mascot | wordmark, site header), `stacked` (mascot
+ * above wordmark, square layouts), `mark` (mascot alone), `wordmark`.
+ * Tone: `ink` on cream (default) or `reversed` for cream on ink.
+ * Size it with a height class, e.g. `class="h-10"`.
+ */
+import Primary from '~/assets/brand/logo-primary.svg';
+import Stacked from '~/assets/brand/logo-stacked.svg';
+import Mark from '~/assets/brand/mascot-mark.svg';
+import Wordmark from '~/assets/brand/wordmark.svg';
+
+const variants = { primary: Primary, stacked: Stacked, mark: Mark, wordmark: Wordmark };
+
+export type Props = {
+  variant?: keyof typeof variants;
+  tone?: 'ink' | 'reversed';
+  class?: string;
+};
+
+const { variant = 'primary', tone = 'ink', class: className } = Astro.props;
+const Svg = variants[variant];
+---
+
+<Svg
+  class:list={[
+    'block w-auto',
+    tone === 'reversed' ? 'text-cream [--mg-plate:var(--mg-ink)]' : 'text-ink [--mg-plate:var(--mg-cream)]',
+    className,
+  ]}
+  role="img"
+  aria-label="Manhole Gallery"
+/>
