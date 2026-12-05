@@ -34,8 +34,8 @@ const path = JSON.stringify(`/post/${post.id}`);
 ---
 
 <article class:list={['cover-card', className]} data-country={country?.id ?? ''}>
-  <a href={`/post/${post.id}`} class="cover-card-link" data-on:click={`$morph = ${path}`}>
-    <div class="cover-card-media" data-style:view-transition-name={`$morph === ${path} && 'cover-photo'`}>
+  <a href={`/post/${post.id}`} class="cover-card-link" data-on:click={`$_morph = ${path}`}>
+    <div class="cover-card-media" data-style:view-transition-name={`$_morph === ${path} && 'cover-photo'`}>
       {
         mainImage && (
           <Image
@@ -130,7 +130,9 @@ const path = JSON.stringify(`/post/${post.id}`);
     }
   }
 
+  /* Always two lines tall, so every card (and its skeleton) is the same height. */
   .cover-card-title {
+    min-height: 2lh;
     margin-top: 0.85rem;
     padding-inline: 0.125rem;
     color: var(--mg-ink);

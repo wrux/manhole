@@ -1,5 +1,5 @@
 ---
-import { CountryShape, Logo } from '~/components';
+import { CountryShape, Icon, Logo } from '~/components';
 import BaseLayout from './BaseLayout.astro';
 import { getCatalogue } from '~/lib/content';
 
@@ -11,7 +11,7 @@ type meta = {
 
 export type Props = {
   meta?: meta;
-  /** The page's first section runs under the floating header (the homepage street). */
+  /** The page's first section (a PageHero) runs up behind the floating header. */
   fullBleed?: boolean;
 };
 
@@ -34,14 +34,14 @@ const year = new Date().getFullYear();
   <header
     id="site-header"
     class="site-header"
-    data-signals="{ menuOpen: false, headerScrolled: false }"
-    data-init="$headerScrolled = scrollY > 8"
-    data-on:scroll__window="$headerScrolled = scrollY > 8"
-    data-on:keydown__window="evt.key === 'Escape' && $menuOpen && ($menuOpen = false, $menuToggle.focus())"
-    data-class:is-scrolled="$headerScrolled"
-    data-class:is-menu-open="$menuOpen"
+    data-signals="{ _menuOpen: false, _headerScrolled: false }"
+    data-init="$_headerScrolled = scrollY > 8"
+    data-on:scroll__window="$_headerScrolled = scrollY > 8"
+    data-on:keydown__window="evt.key === 'Escape' && $_menuOpen && ($_menuOpen = false, $_menuToggle.focus())"
+    data-class:is-scrolled="$_headerScrolled"
+    data-class:is-menu-open="$_menuOpen"
   >
-    <div class="container pt-3 lg:pt-4" data-on:click__outside="$menuOpen = false">
+    <div class="container pt-3 lg:pt-4" data-on:click__outside="$_menuOpen = false">
       <div class="header-bar">
         <a href="/" class="header-logo" aria-label="Manhole Gallery, home">
           <Logo variant="mark" class="h-8 lg:h-10" />
@@ -59,9 +59,9 @@ const year = new Date().getFullYear();
                 class:list={['nav-link', onCountryPage && 'is-active']}
                 aria-expanded="false"
                 aria-controls="country-menu"
-                data-ref:menu-toggle
-                data-on:click="$menuOpen = !$menuOpen"
-                data-attr:aria-expanded="$menuOpen ? 'true' : 'false'"
+                data-ref="_menuToggle"
+                data-on:click="$_menuOpen = !$_menuOpen"
+                data-attr:aria-expanded="$_menuOpen ? 'true' : 'false'"
               >
                 <span class="sm:hidden">Menu</span>
                 <span class="hidden sm:inline">Countries</span>
@@ -82,6 +82,7 @@ const year = new Date().getFullYear();
             )
           }
           <a href="mailto:callum@wrux.com?subject=A%20manhole%20cover%20for%20the%20gallery" class="button header-cta hidden md:inline-flex">
+            <Icon name="camera" class="h-4 w-4" />
             Share a cover
           </a>
         </nav>
@@ -92,11 +93,11 @@ const year = new Date().getFullYear();
           <div
             id="country-menu"
             class="country-menu"
-            data-class:is-open="$menuOpen"
-            data-on:click="evt.target.closest('a') && ($menuOpen = false)"
+            data-class:is-open="$_menuOpen"
+            data-on:click="evt.target.closest('a') && ($_menuOpen = false)"
           >
             <div class="flex items-center justify-between gap-4 px-1 pb-4">
-              <p class="type-label text-ink/60">Explore by country</p>
+              <p class="type-label flex items-center gap-2 text-ink/60"><Icon name="map" class="h-4 w-4" />Explore by country</p>
               <a href="/catalogue" class="link-reverse text-sm font-semibold sm:hidden">
                 Catalogue
               </a>
@@ -141,7 +142,7 @@ const year = new Date().getFullYear();
   <main
     id="main"
     class:list={['page-main w-full flex-1', !fullBleed && 'pt-24 lg:pt-32']}
-    data-signals__ifmissing="{ morph: '' }"
+    data-signals__ifmissing="{ _morph: '' }"
   >
     <slot />
   </main>
@@ -156,7 +157,7 @@ const year = new Date().getFullYear();
         </div>
 
         <nav aria-labelledby="footer-explore" class="space-y-4">
-          <p id="footer-explore" class="type-label text-mustard">Explore</p>
+          <p id="footer-explore" class="footer-heading"><Icon name="compass" class="h-4 w-4" />Explore</p>
           <ul class="space-y-2.5 text-cream/80">
             <li><a href="/" class="link-reverse hover:text-cream">The gallery</a></li>
             <li><a href="/catalogue" class="link-reverse hover:text-cream">The catalogue</a></li>
@@ -173,7 +174,7 @@ const year = new Date().getFullYear();
         </nav>
 
         <nav aria-labelledby="footer-countries" class="space-y-4">
-          <p id="footer-countries" class="type-label text-mustard">Countries</p>
+          <p id="footer-countries" class="footer-heading"><Icon name="globe" class="h-4 w-4" />Countries</p>
           <ul class="grid grid-cols-2 gap-x-4 gap-y-2.5 text-cream/80 lg:grid-cols-1">
             {
               countries.map(({ country }) => (
@@ -188,7 +189,7 @@ const year = new Date().getFullYear();
         </nav>
 
         <div class="space-y-4">
-          <p class="type-label text-mustard">About</p>
+          <p class="footer-heading"><Icon name="info" class="h-4 w-4" />About</p>
           <p class="text-cream/80">
             An international visual archive of manhole covers, photographed where they lie and catalogued one by one.
           </p>
@@ -413,6 +414,18 @@ const year = new Date().getFullYear();
   footer .link-reverse:hover {
     color: var(--mg-cream);
     text-decoration-color: var(--mg-rust);
+  }
+
+  .footer-heading {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 11px;
+    font-weight: 700;
+    line-height: 1;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--mg-mustard);
   }
 
   .footer-wave {

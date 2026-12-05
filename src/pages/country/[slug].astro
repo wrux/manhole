@@ -2,7 +2,7 @@
 import { decodeSlug } from 'emdash';
 import { getCountry } from '~/lib/content';
 import PageLayout from '~/layouts/PageLayout.astro';
-import { CountryCard, CoverCard } from '~/components';
+import { CountryCard, CoverCard, Icon, Mascot } from '~/components';
 import PageHero from '~/components/PageHero.astro';
 
 const slug = decodeSlug(Astro.params.slug);
@@ -46,10 +46,16 @@ const { name, name_localised: nameLocalised } = country.data;
   {
     otherCountries.length > 0 && (
       <section class="container pt-section" aria-labelledby="other-countries">
-        <p class="type-label mb-3 text-ink/60">Keep wandering</p>
-        <h2 id="other-countries" class="type-h2 mb-8">
-          Other countries
-        </h2>
+        <div class="mb-8 flex items-end justify-between gap-6 border-t-2 border-ink pt-10">
+          <div>
+            <p class="type-label mb-3 flex items-center gap-2 text-ink/60">
+              <Icon name="compass" class="h-4 w-4" />
+              Keep wandering
+            </p>
+            <h2 id="other-countries" class="type-h2">Other countries</h2>
+          </div>
+          <Mascot expression="explorer" class="h-24 shrink-0 sm:h-28" />
+        </div>
         <div class="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
           {otherCountries.slice(0, 4).map((entry) => (
             <CountryCard entry={entry} />

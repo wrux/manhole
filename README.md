@@ -59,18 +59,19 @@ npm run brand:build   # traced SVGs → favicons, OG image, patterns in public/
 ```
 
 Use `<Logo>`, `<Mascot>` and `<Icon>` from `~/components` rather than the files directly. Colour tokens, type
-scale and graphic elements (`.label-ticket`, `.label-location`, `.stamp`, `.pattern-seigaiha`) live in
+scale and graphic elements (`.label-ticket`, `.label-location`, `.stamp`) live in
 `src/styles/app.css`.
 
-## 🛣️ The street
+## 🧭 Pages and interactivity
 
-The homepage hero is an endless WebGL2 pavement of every cover in the collection (`src/components/Street.astro`,
-`src/scripts/street/`). It uses no 3D library: photos stream into one texture atlas, the ground is ray-cast per
-pixel with a seigaiha pattern, and covers are instanced quads (three draw calls in all). Covers lift to face the
-camera on hover and open their page on click; the pavement drags with inertia. It pauses when off-screen, starts
-paused for `prefers-reduced-motion`, has a pause button, and falls back to the static pattern without WebGL2.
+Every page opens with the same pattern band (`src/components/PageHero.astro`): the homepage and country pages list
+covers as `CoverCard`s, `/catalogue` lists them in a table, and a cover's own page shows the photograph beside its
+story.
 
-Tune the camera, fog and drift at the top of `src/scripts/street/street.ts`.
+Browser behaviour is written as [sigmx](https://github.com/wrux/sigmx) attributes in the markup (the Countries
+menu, the header's scrolled state, arrow-key previous/next on cover pages); there are no hand-written page scripts.
+Astro's `<ClientRouter />` handles navigation, and the view transitions between pages are styled in
+`src/styles/_animations.css`.
 
 ## ☁️ Deploying
 

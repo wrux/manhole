@@ -1,0 +1,134 @@
+---
+/**
+ * One stretch of the homepage's cover grid, followed by whatever comes next:
+ * skeleton cards standing in for the following page, which is fetched as the
+ * first of them scrolls into view and swapped in where they were (same cells,
+ * same size, so nothing moves), or the closing note once every cover is out.
+ *
+ * Rendered by the homepage for the first page(s) and by /covers/[page] for
+ * the rest. Each page that arrives records itself in the address
+ * (`?page=3`), so coming back from a cover renders the same stretch again.
+ */
+import type { CatalogueItem } from '~/lib/content';
+import CoverCard from './CoverCard.astro';
+import EndNote from './EndNote.astro';
+import Icon from './Icon.astro';
+
+export const PAGE_SIZE = 12;
+
+export type Props = {
+  items: CatalogueItem[];
+  /** The last page these items complete, counting from 1. */
+  page: number;
+  total: number;
+  /** How many of these cards load their photos eagerly. */
+  eager?: number;
+};
+
+const { items, page, total, eager = 0 } = Astro.props;
+const hasMore = page * PAGE_SIZE < total;
+// The next page's cards, as placeholders of exactly the same size.
+const upcoming = Math.min(PAGE_SIZE, total - page * PAGE_SIZE);
+const remember = page > 1 ? `history.replaceState(history.state, '', '?page=${page}')` : undefined;
+---
+
+{items.map((item, index) => <CoverCard item={item} as="h2" lazy={index >= eager} />)}
+{
+  hasMore ? (
+    <div id="covers-more" class="covers-skeletons" data-init={remember}>
+      <p class="sr-only" role="status">Loading more covers</p>
+      {Array.from({ length: upcoming }, (_, index) => (
+        <div
+          class="cover-skeleton"
+          aria-hidden="true"
+          data-on-intersect__once={index === 0 ? `@get('/covers/${page + 1}')` : undefined}
+        >
+          <div class="cover-skeleton-media" />
+          <div class="cover-skeleton-title type-h5">
+            <span />
+          </div>
+        </div>
+      ))}
+      <a class="covers-fallback button-secondary" href={`/?page=${page + 1}`}>
+        More covers
+      </a>
+    </div>
+  ) : (
+    <EndNote id="covers-more" class="covers-more" expression="camera" title={`That's all ${total}, for now.`} data-init={remember}>
+      <p>Spotted one we're missing? Send us a photograph and where you found it.</p>
+      <a class="button mt-5" href="mailto:callum@wrux.com?subject=A%20manhole%20cover%20for%20the%20gallery">
+        Share a cover
+        <Icon name="camera" class="h-4 w-4" />
+      </a>
+    </EndNote>
+  )
+}
+
+<style>
+  /* Global: the closing note is another component's root element. */
+  :global(.covers-more) {
+    grid-column: 1 / -1;
+  }
+
+  /* The wrapper has no box of its own: each skeleton takes a cell in the grid. */
+  .covers-skeletons {
+    display: contents;
+  }
+
+  /* Without scripting nothing will fetch the next page: offer it as a link instead. */
+  .covers-fallback {
+    display: none;
+  }
+
+  @media (scripting: none) {
+    .cover-skeleton {
+      display: none;
+    }
+
+    .covers-fallback {
+      display: inline-flex;
+      grid-column: 1 / -1;
+      justify-self: center;
+    }
+  }
+
+  /* Mirrors CoverCard: a square photo, then a two-line title. */
+  .cover-skeleton-media {
+    aspect-ratio: 1;
+    border-radius: var(--mg-radius-lg);
+    background-color: var(--color-paper);
+    background-image: url('/brand/pattern-seigaiha-subtle.svg');
+    background-size: 80px 40px;
+  }
+
+  .cover-skeleton-title {
+    min-height: 2lh;
+    margin-top: 0.85rem;
+    padding-inline: 0.125rem;
+  }
+
+  .cover-skeleton-title span {
+    display: block;
+    width: 70%;
+    height: 0.7lh;
+    margin-top: 0.15lh;
+    border-radius: 999px;
+    background: var(--color-paper);
+  }
+
+  .cover-skeleton {
+    animation: skeleton-pulse 1.4s ease-in-out infinite alternate;
+  }
+
+  @keyframes skeleton-pulse {
+    to {
+      opacity: 0.55;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .cover-skeleton {
+      animation: none;
+    }
+  }
+</style>

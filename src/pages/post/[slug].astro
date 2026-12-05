@@ -118,8 +118,8 @@ const neighbours: { item: CatalogueItem; rel: 'prev' | 'next'; label: string }[]
         mainImage && (
           <figure
             class="specimen lg:sticky lg:top-28"
-            data-init={`$morph = ${morphPath}`}
-            data-style:view-transition-name={`$morph === ${morphPath} ? 'cover-photo' : 'none'`}
+            data-init={`$_morph = ${morphPath}`}
+            data-style:view-transition-name={`$_morph === ${morphPath} ? 'cover-photo' : 'none'`}
             {...post.edit.main_image}
           >
             <Image
@@ -157,7 +157,7 @@ const neighbours: { item: CatalogueItem; rel: 'prev' | 'next'; label: string }[]
           {
             number && (
               <div>
-                <dt>Catalogue</dt>
+                <dt><Icon name="grid" class="h-4 w-4" />Catalogue</dt>
                 <dd>
                   {catalogueNumber(number)} <span class="text-ink/50">of {total}</span>
                 </dd>
@@ -167,7 +167,7 @@ const neighbours: { item: CatalogueItem; rel: 'prev' | 'next'; label: string }[]
           {
             country && (
               <div>
-                <dt>Country</dt>
+                <dt><Icon name="globe" class="h-4 w-4" />Country</dt>
                 <dd>
                   <a href={`/country/${country.id}`} class="link">
                     {country.data.name}
@@ -179,19 +179,22 @@ const neighbours: { item: CatalogueItem; rel: 'prev' | 'next'; label: string }[]
           {
             cities.length > 0 && (
               <div>
-                <dt>{cities.length === 1 ? 'City' : 'Cities'}</dt>
+                <dt><Icon name="location" class="h-4 w-4" />{cities.length === 1 ? 'City' : 'Cities'}</dt>
                 <dd>{cities.map((c) => c.data.name).join(', ')}</dd>
               </div>
             )
           }
           <div>
-            <dt>Catalogued</dt>
+            <dt><Icon name="bookmark" class="h-4 w-4" />Catalogued</dt>
             <dd><time datetime={datePublished.substring(0, 10)}>{dateLabel}</time></dd>
           </div>
           {
             credits.map((credit) => (
               <div>
-                <dt>{(credit.roleLabel ?? 'Author').split(':')[0].trim() || 'Author'}</dt>
+                <dt>
+                  <Icon name={(credit.roleLabel ?? '').startsWith('Photo') ? 'camera' : 'info'} class="h-4 w-4" />
+                  {(credit.roleLabel ?? 'Author').split(':')[0].trim() || 'Author'}
+                </dt>
                 <dd>
                   {credit.byline.websiteUrl ? (
                     <a href={credit.byline.websiteUrl} class="link" target="_blank" rel="noreferrer">
@@ -302,11 +305,18 @@ const neighbours: { item: CatalogueItem; rel: 'prev' | 'next'; label: string }[]
   }
 
   .specimen-data dt {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
     font-size: 0.6875rem;
     font-weight: 700;
     letter-spacing: 0.14em;
     text-transform: uppercase;
     color: rgb(31 41 51 / 0.6);
+  }
+
+  .specimen-data dt :global(svg) {
+    color: var(--mg-rust);
   }
 
   .specimen-data dd {

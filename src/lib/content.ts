@@ -29,8 +29,8 @@ export type Catalogue = {
 
 const PAGE_SIZE = 100;
 
-/** Latest published posts, newest first. Omit `limit` for every post. */
-export async function getPostTeasers(limit?: number): Promise<PostEntry[]> {
+/** Every published post, newest first. */
+async function getPosts(): Promise<PostEntry[]> {
   const posts: PostEntry[] = [];
   let cursor: string | undefined;
 
@@ -38,13 +38,13 @@ export async function getPostTeasers(limit?: number): Promise<PostEntry[]> {
     const { entries, nextCursor, error } = await getEmDashCollection('posts', {
       status: 'published',
       orderBy: { published_at: 'desc', created_at: 'desc' },
-      limit: limit ? Math.min(limit - posts.length, PAGE_SIZE) : PAGE_SIZE,
+      limit: PAGE_SIZE,
       cursor,
     });
     if (error) throw error;
     posts.push(...entries);
     cursor = nextCursor;
-  } while (cursor && (!limit || posts.length < limit));
+  } while (cursor);
 
   return posts;
 }
@@ -84,7 +84,7 @@ export function getCatalogue(locals: object): Promise<Catalogue> {
 }
 
 async function loadCatalogue(): Promise<Catalogue> {
-  const [posts, locations] = await Promise.all([getPostTeasers(), getLocations()]);
+  const [posts, locations] = await Promise.all([getPosts(), getLocations()]);
 
   // The post ↔ location relation is read from the location end: one query per
   // location rather than one per post.
@@ -168,7 +168,6 @@ export async function getPost(slug: string, locals: object) {
     post,
     number: item?.number,
     total: catalogue.items.length,
-    locations,
     country,
     cities,
     newer,

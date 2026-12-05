@@ -1,4 +1,8 @@
 @import 'tailwindcss';
+
+/* Path data in the traced SVGs and country outlines reads like utility classes (`m-1005`); don't scan it. */
+@source not '../assets';
+@source not '../lib/countries.ts';
 @import './_animations.css';
 @import './_links.css';
 
@@ -82,11 +86,6 @@
     font-variation-settings: 'SOFT' 50, 'WONK' 1;
   }
 
-  .type-hero {
-    @apply font-display text-[2.75rem] leading-[1.02] font-bold tracking-[-0.02em] sm:text-[3.25rem] lg:text-[4rem];
-    font-variation-settings: 'SOFT' 50, 'WONK' 1;
-  }
-
   .type-h1 {
     @apply font-display text-[2.25rem] leading-[1.08] font-bold tracking-[-0.015em] lg:text-5xl;
   }
@@ -119,10 +118,6 @@
     @apply font-sans text-base leading-relaxed;
   }
 
-  .type-sm {
-    @apply font-sans text-sm leading-relaxed;
-  }
-
   .type-label {
     @apply font-sans text-[11px] leading-none font-bold tracking-[0.14em] uppercase;
   }
@@ -145,19 +140,6 @@
     .gallery-grid {
       gap: 3rem 2rem;
     }
-  }
-
-  /* Seigaiha fan pattern: the signature brand texture. Subtle behind text. */
-  .pattern-seigaiha {
-    background-color: var(--mg-cream);
-    background-image: url('/brand/pattern-seigaiha-subtle.svg');
-    background-size: 120px 60px;
-  }
-
-  .pattern-seigaiha-bold {
-    background-color: var(--mg-cream);
-    background-image: url('/brand/pattern-seigaiha.svg');
-    background-size: 120px 60px;
   }
 
   /* Country label: a ticket with notched ends. */

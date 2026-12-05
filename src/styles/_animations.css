@@ -1,72 +1,8 @@
-@keyframes fadeIn {
-  0% {
-    opacity: 0;
-  }
-  100% {
-    opacity: 1;
-  }
-}
-
-/* View Transition Animations */
-@keyframes fade {
-  from {
-    opacity: 0;
-  }
-  to {
-    opacity: 1;
-  }
-}
-
-@keyframes slideFromRight {
-  from {
-    opacity: 0;
-    transform: translateX(20px);
-  }
-  to {
-    opacity: 1;
-    transform: translateX(0);
-  }
-}
-
-@keyframes slideFromLeft {
-  from {
-    opacity: 0;
-    transform: translateX(-20px);
-  }
-  to {
-    opacity: 1;
-    transform: translateX(0);
-  }
-}
-
-@keyframes slideFromBottom {
-  from {
-    opacity: 0;
-    transform: translateY(20px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-@keyframes scaleIn {
-  from {
-    opacity: 0;
-    transform: scale(0.95);
-  }
-  to {
-    opacity: 1;
-    transform: scale(1);
-  }
-}
-
 /*
  * View transitions between pages.
  *
  * The header and the pattern band behave as if they never left: the header's
- * two pills hold still (the Countries pill cross-fades when its label
- * changes), the band changes height with its ink rule sliding to the new
+ * two pills hold still with no effect, the band changes height with its ink rule sliding to the new
  * position, and the title swaps inside it. The content below fades up, and a
  * cover's photo travels from its card to its page and back.
  */
@@ -107,23 +43,24 @@
   animation-timing-function: ease;
 }
 
-/* Header: both pills keep their own height; only the pill that changed fades. */
+/*
+ * Header: no effect at all. The two pills are named only so they are drawn
+ * above the page while it changes; the old snapshot is dropped and the new
+ * one shown as it is, so nothing fades or flashes.
+ */
+::view-transition-group(header-logo),
+::view-transition-group(header-nav) {
+  animation: none;
+}
+
 ::view-transition-old(header-logo),
 ::view-transition-old(header-nav) {
-  animation: 0.2s ease both vt-fade-out;
+  display: none;
 }
 
 ::view-transition-new(header-logo),
 ::view-transition-new(header-nav) {
-  animation: 0.2s ease both vt-fade-in;
-}
-
-::view-transition-old(header-nav),
-::view-transition-new(header-nav) {
-  right: 0;
-  left: auto;
-  inline-size: auto;
-  block-size: 100%;
+  animation: none;
 }
 
 /* The band: the new one is simply there, revealed or cropped as its box resizes. */
@@ -174,7 +111,7 @@
 
 /*
  * A cover's photo, travelling between its card and its page. Only the card
- * you clicked (or are returning to) takes part: the `$morph` signal names one
+ * you clicked (or are returning to) takes part: the `$_morph` signal names one
  * cover, and that cover's card and page photo take the name from it.
  */
 ::view-transition-group(cover-photo) {

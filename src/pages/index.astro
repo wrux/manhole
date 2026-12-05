@@ -1,10 +1,16 @@
 ---
 import { getCatalogue } from '~/lib/content';
 import PageLayout from '~/layouts/PageLayout.astro';
-import { CoverCard } from '~/components';
+import CoverPage, { PAGE_SIZE } from '~/components/CoverPage.astro';
 import PageHero from '~/components/PageHero.astro';
 
 const { items, countries } = await getCatalogue(Astro.locals);
+
+// The grid loads a page at a time as you scroll. `?page=3` (set as pages
+// arrive) renders that far straight away, so returning from a cover lands
+// where you left.
+const pages = Math.ceil(items.length / PAGE_SIZE) || 1;
+const page = Math.min(pages, Math.max(1, Math.floor(Number(Astro.url.searchParams.get('page'))) || 1));
 ---
 
 <PageLayout fullBleed>
@@ -16,11 +22,7 @@ const { items, countries } = await getCatalogue(Astro.locals);
       where they lie and catalogued one by one. Pick a cover to read its story.
     </p>
     <div class="gallery-grid">
-      {
-        items.map((item, index) => (
-          <CoverCard item={item} as="h2" lazy={index >= 8} />
-        ))
-      }
+      <CoverPage items={items.slice(0, page * PAGE_SIZE)} page={page} total={items.length} eager={8} />
     </div>
   </section>
 </PageLayout>

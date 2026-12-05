@@ -1,0 +1,44 @@
+---
+/**
+ * A closing note for the end of a list: the mascot, a line or two, and an
+ * optional action (as slot content). Per the brand guidelines the mascot
+ * only turns up at moments like these, never beside the photographs.
+ */
+import Mascot from './Mascot.astro';
+
+export type Props = astroHTML.JSX.HTMLAttributes & {
+  expression: 'peek' | 'wink' | 'camera' | 'map' | 'explorer' | 'sleepy';
+  title: string;
+  class?: string;
+};
+
+const { expression, title, class: className, ...rest } = Astro.props;
+---
+
+<div class:list={['end-note', className]} {...rest}>
+  <Mascot expression={expression} class="h-24 shrink-0 sm:h-28" />
+  <div>
+    <p class="type-h3 text-balance">{title}</p>
+    <div class="mt-2 text-ink/70"><slot /></div>
+  </div>
+</div>
+
+<style>
+  .end-note {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 1.25rem;
+    border-top: 2px solid var(--mg-ink);
+    padding-top: 2.5rem;
+    text-align: center;
+  }
+
+  @media (min-width: 40rem) {
+    .end-note {
+      flex-direction: row;
+      gap: 2rem;
+      text-align: left;
+    }
+  }
+</style>
