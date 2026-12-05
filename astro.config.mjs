@@ -1,16 +1,16 @@
 import { defineConfig } from 'astro/config';
-import node from '@astrojs/node';
+import cloudflare from '@astrojs/cloudflare';
 import react from '@astrojs/react';
 import tailwindcss from '@tailwindcss/vite';
-import emdash, { local } from 'emdash/astro';
-import { sqlite } from 'emdash/db';
+import { d1, r2 } from '@emdash-cms/cloudflare';
+import emdash from 'emdash/astro';
 
 // https://astro.build/config
 export default defineConfig({
   site: 'https://manhole.gallery',
   // EmDash serves content through live collections, so pages render on the server.
   output: 'server',
-  adapter: node({ mode: 'standalone' }),
+  adapter: cloudflare(),
   image: {
     layout: 'constrained',
     responsiveStyles: true,
@@ -18,11 +18,9 @@ export default defineConfig({
   integrations: [
     react(),
     emdash({
-      database: sqlite({ url: 'file:./data.db' }),
-      storage: local({
-        directory: './uploads',
-        baseUrl: '/_emdash/api/media/file',
-      }),
+      // Bindings are declared in wrangler.jsonc.
+      database: d1({ binding: 'DB', session: 'auto', coalesce: true }),
+      storage: r2({ binding: 'MEDIA' }),
     }),
   ],
   vite: {

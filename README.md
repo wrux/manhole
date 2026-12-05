@@ -1,6 +1,6 @@
 # 🕳️ Website for Manhole · Gallery
 
-An image gallery of manhole covers from around the world, built with [Astro](https://astro.build) and the [EmDash](https://github.com/emdash-cms/emdash) CMS.
+An image gallery of manhole covers from around the world, built with [Astro](https://astro.build) and the [EmDash](https://github.com/emdash-cms/emdash) CMS, running on Cloudflare Workers with D1 (database) and R2 (media).
 
 Feel free to fork this project or take code as you please.
 
@@ -8,31 +8,54 @@ Feel free to fork this project or take code as you please.
 
 Requires Node.js 24 (see `.node-version`). All commands are run from the root of the project:
 
-| Command                  | Action                                                      |
-| :----------------------- | :---------------------------------------------------------- |
-| `npm install`            | Installs dependencies                                       |
-| `npm run dev`            | Starts the dev server at `localhost:4321`                   |
-| `npm run build`          | Builds the server to `./dist/`                              |
-| `npm start`              | Runs the built server                                       |
-| `npm run typecheck`      | Type-checks the project with `astro check`                  |
+| Command              | Action                                                          |
+| :------------------- | :-------------------------------------------------------------- |
+| `npm install`        | Installs dependencies                                           |
+| `npm run dev`        | Starts the dev server at `localhost:4321` with local D1 and R2  |
+| `npm run build`      | Builds the Worker to `./dist/`                                  |
+| `npm run preview`    | Builds and runs the Worker locally with Wrangler                |
+| `npm run deploy`     | Builds and deploys to Cloudflare                                |
+| `npm run typecheck`  | Type-checks the project with `astro check`                      |
+| `npm run cf-typegen` | Regenerates binding types after editing `wrangler.jsonc`        |
 
 The CMS admin lives at `/_emdash/admin`. In development,
 `/_emdash/api/setup/dev-bypass?content=0&redirect=/_emdash/admin` signs you in as a local admin.
+Local D1 and R2 data live in `.wrangler/state` (not committed).
 
 ## 🗄️ Content
 
-EmDash stores schema and content in a database (SQLite at `./data.db` locally) and media in `./uploads`.
-Neither is committed.
+EmDash keeps the schema (posts, locations, the post ↔ location relation) and content in D1, and media in R2.
+`src/lib/content.ts` holds the queries the pages use. `seed/seed.json` only sets the site title and tagline on a
+fresh database; it deliberately defines no collections, because a site package can only be imported into a site
+with no relations.
 
-- `seed/seed.json` — the schema (posts, locations, the post ↔ location relation). Applied automatically to a fresh database.
-- `seed/content.json` — the schema plus every post, location and credit exported from the old Sanity dataset.
-- `src/lib/content.ts` — the queries the pages use.
+### Loading the content into a fresh site
 
-### Importing the content into a fresh database
+The content was migrated from Sanity into an EmDash site package, `migration/manhole.emdash` (≈ 95 MB, not
+committed). It contains the schema, every entry with its original dates, credits, location links, and all images.
+To load it into an empty site (local dev server or a fresh deployment):
 
 ```bash
-npm run migrate:seed    # apply seed/content.json and download images
-npm run migrate:dates   # restore the original publish dates
+npx emdash login --url <site-url>
+npx emdash site import migration/manhole.emdash --url <site-url> --analyze
+npx emdash site import migration/manhole.emdash --url <site-url> --plan <planDigest> --confirm
 ```
 
-`npm run migrate:export` regenerates `seed/content.json` from Sanity, for as long as the Sanity dataset exists.
+To make a new package from any running copy of the site:
+
+```bash
+npx emdash site export --url <site-url> --output migration/manhole.emdash
+```
+
+## ☁️ Deploying
+
+The Worker is over the Workers Free plan's 3 MB compressed size limit, so it needs Workers Paid.
+
+```bash
+npx wrangler login
+npm run deploy
+```
+
+The first deploy creates the `manhole-gallery` D1 database, `manhole-gallery-media` R2 bucket and session KV
+namespace. Then open `/_emdash/admin` on the deployed site to create the admin account, and import the content
+package as above.

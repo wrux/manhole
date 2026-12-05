@@ -1,12 +1,39 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
-  "name": "manhole",
-  "main": "./dist/_worker.js/index.js",
-  "compatibility_date": "2026-11-01",
+  "name": "manhole-gallery",
+  "main": "./src/worker.ts",
+  "compatibility_date": "2026-12-05",
   "compatibility_flags": ["nodejs_compat"],
-  "assets": {
-    "binding": "ASSETS",
-    "directory": "./dist"
+  // EmDash content database. Wrangler creates it on the first deploy.
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "manhole-gallery",
+    },
+  ],
+  // EmDash media library. Wrangler creates it on the first deploy.
+  "r2_buckets": [
+    {
+      "binding": "MEDIA",
+      "bucket_name": "manhole-gallery-media",
+    },
+  ],
+  // Resizes and re-encodes media for the Image component.
+  "images": {
+    "binding": "IMAGES",
   },
-  "observability": { "enabled": true }
+  // Co-editing rooms, one Durable Object per entry being edited.
+  "durable_objects": {
+    "bindings": [{ "name": "EMDASH_ROOMS", "class_name": "EmDashRoom" }],
+  },
+  "exports": {
+    "EmDashRoom": { "type": "durable-object", "storage": "sqlite" },
+  },
+  // Scheduled publishing and general EmDash maintenance.
+  "triggers": {
+    "crons": ["* * * * *"],
+  },
+  "observability": {
+    "enabled": true,
+  },
 }
