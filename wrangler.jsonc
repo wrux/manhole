@@ -4,14 +4,11 @@
   // The wrux account, which holds the manhole.gallery zone.
   "account_id": "6a12adbe800ddda358220d2b4ccf4fd4",
   "main": "./src/worker.ts",
-  // Pre-launch address. At go-live, add { "pattern": "manhole.gallery", "custom_domain": true }
-  // (after detaching the domain from the old `manhole` Worker); see README.
-  "routes": [{ "pattern": "preview.manhole.gallery", "custom_domain": true }],
-  "vars": {
-    // Admin passkeys belong to manhole.gallery (siteUrl); this lets the preview
-    // subdomain sign in with them too.
-    "EMDASH_ALLOWED_ORIGINS": "https://preview.manhole.gallery",
-  },
+  // The site, plus www (redirected to the apex).
+  "routes": [
+    { "pattern": "manhole.gallery", "custom_domain": true },
+    { "pattern": "www.manhole.gallery", "custom_domain": true },
+  ],
   "compatibility_date": "2026-12-05",
   "compatibility_flags": ["nodejs_compat"],
   // EmDash content database (created by the first deploy, 2026-12-05).
@@ -33,6 +30,8 @@
       "bucket_name": "manhole-gallery-media",
     },
   ],
+  // Astro sessions (EmDash admin sign-in). Created by the first deploy, 2026-12-05.
+  "kv_namespaces": [{ "binding": "SESSION", "id": "b84c5240a011465c8a8993014b8757ca" }],
   // Resizes and re-encodes media for the Image component.
   "images": {
     "binding": "IMAGES",

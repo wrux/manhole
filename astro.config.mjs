@@ -24,8 +24,13 @@ const SITE = 'https://manhole.gallery';
  */
 const building = process.argv.includes('build');
 const target = building ? (process.env.MANHOLE_BUILD ?? 'production') : 'dev';
-// Where EmDash says its media lives; prerendered pages fetch photos from it to resize.
-const mediaOrigin = { production: SITE, bootstrap: SITE, local: 'http://localhost:4321' }[target];
+// Where EmDash says its media lives; prerendered pages fetch photos from it to
+// resize (a 404 fails the build). MEDIA_ORIGIN overrides it for a one-off build
+// while the domain points elsewhere, e.g. https://preview.manhole.gallery. It is
+// also EmDash's siteUrl, which sets the passkey domain, so rebuild without it after.
+const mediaOrigin =
+  (building && process.env.MEDIA_ORIGIN) ||
+  { production: SITE, bootstrap: SITE, local: 'http://localhost:4321' }[target];
 
 // https://astro.build/config
 export default defineConfig({

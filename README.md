@@ -89,25 +89,34 @@ Astro's `<ClientRouter />` handles navigation, and the view transitions between 
 
 ## ☁️ Deploying
 
-The Worker (`manhole-gallery`, wrux account) is over the Workers Free plan's 3 MB compressed limit, so it needs
-Workers Paid. Admin passkeys belong to `manhole.gallery` (EmDash's `siteUrl`); `EMDASH_ALLOWED_ORIGINS` in
-`wrangler.jsonc` lets `preview.manhole.gallery` use them before launch.
+Live since 2026-12-05 on the `manhole-gallery` Worker (wrux account), at `manhole.gallery`; `www` redirects to
+it. It is over the Workers Free plan's 3 MB compressed
+limit, so it needs Workers Paid. D1, R2 and the session KV are pinned in `wrangler.jsonc`.
+
+To publish changes made in the admin (`https://manhole.gallery/_emdash/admin`):
 
 ```bash
 npx wrangler login
 npm run deploy
 ```
 
-### First deploy and go-live
+Admin passkeys belong to `manhole.gallery` (EmDash's `siteUrl`). There is no Git-triggered build: deploys run
+from this machine.
 
-1. Enable R2 on the account (dashboard), then `npx wrangler r2 bucket create manhole-gallery-media`.
-2. `npm run deploy:bootstrap`: deploys to `preview.manhole.gallery` with empty pages, creating the D1 database
-   and session KV (the D1 `database_id` is already in `wrangler.jsonc`).
-3. Open `https://preview.manhole.gallery/_emdash/admin`, create the admin account (passkey), then import the
-   content package as above with `--url https://preview.manhole.gallery`.
-4. `npm run deploy`: rebuilds every page from production content. Until the domain moves, photos can't be
-   resized (they're fetched from `manhole.gallery`, still the old site), so pages use the original files.
-5. Go live: in the dashboard, remove the `manhole.gallery` custom domain from the old `manhole` Worker (and
-   disconnect its Git build), add `{ "pattern": "manhole.gallery", "custom_domain": true }` to `routes`,
-   then `npm run deploy` again, which also resizes the photos now that the media is served there.
-6. Once it's stable: retire the Sanity project and the old `manhole` Worker.
+### Rebuilding from nothing
+
+How the site first went up, for a new account or a disaster recovery:
+
+1. Enable R2 on the account, then `npx wrangler r2 bucket create manhole-gallery-media`.
+2. Remove the `database_id` and KV `id` from `wrangler.jsonc`, replace `routes` with a preview subdomain
+   (e.g. `preview.manhole.gallery`), add `"vars": { "EMDASH_ALLOWED_ORIGINS": "https://preview.manhole.gallery" }`
+   so it can use `manhole.gallery` passkeys, and run `npm run deploy:bootstrap`; it creates the D1 database and
+   KV (put their new ids back in the config).
+3. Open `/_emdash/admin` on the preview, create the admin account (passkey), and import the content package
+   as above.
+4. `MEDIA_ORIGIN=https://preview.manhole.gallery npm run deploy` builds every page with photos fetched from
+   the preview (a build fails if photos 404, and the main domain doesn't serve them yet).
+5. Add the `manhole.gallery` and `www` custom domains to `routes` and deploy again; wrangler offers to move
+   domains that belong to another Worker. Then `npm run deploy` without `MEDIA_ORIGIN`, which puts the passkey
+   domain back on `manhole.gallery`. Finally drop the preview route and variable, deploy, and detach the
+   preview domain.
