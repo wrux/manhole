@@ -5,7 +5,7 @@ import sigmx from '@sigmx/astro';
 import tailwindcss from '@tailwindcss/vite';
 import { d1, r2 } from '@emdash-cms/cloudflare';
 import emdash from 'emdash/astro';
-import stripCssPolyfills from './plugins/strip-css-polyfills.mjs';
+import stripCssPolyfills, { stripCssPolyfillsFromPages } from './plugins/strip-css-polyfills.mjs';
 
 const SITE = 'https://manhole.gallery';
 
@@ -39,16 +39,23 @@ export default defineConfig({
   output: 'static',
   // post/x.html, served at /post/x: the URLs in links, canonicals and sitemaps,
   // with no trailing-slash redirect.
-  build: { format: 'file' },
+  // inlineStylesheets: the whole stylesheet (a few KB compressed) goes in each
+  // page's <head>, so first paint waits on no CSS request.
+  build: { format: 'file', inlineStylesheets: 'always' },
   trailingSlash: 'never',
   adapter: cloudflare({
     // Only a production build reads the production database (`remote` in wrangler.jsonc).
     remoteBindings: target === 'production',
     ...(target === 'bootstrap' && { persistState: { path: '.wrangler/bootstrap' } }),
   }),
+  // `class`: components scope their styles with a short class rather than a
+  // data-astro-cid-* attribute on every element (smaller HTML and CSS).
+  scopedStyleStrategy: 'class',
   image: {
     layout: 'constrained',
-    responsiveStyles: true,
+    // Astro's generic responsive-image CSS (every object-fit/position variant)
+    // is left out; the reset and component styles cover what the site uses.
+    responsiveStyles: false,
     // Photos are resized at build time; a short list keeps that to a few files per
     // photo (each in AVIF and WebP). A photo gets the widths up to twice its
     // declared width: cards (480) up to 960, the cover page photo (720) up to 1440.
@@ -58,6 +65,7 @@ export default defineConfig({
     react(),
     // Browser interactivity: sigmx attributes in the markup; only the plugins in use are shipped.
     sigmx({ plugins: 'auto' }),
+    stripCssPolyfillsFromPages(),
     emdash({
       // Bindings are declared in wrangler.jsonc.
       database: d1({ binding: 'DB', session: 'auto', coalesce: true }),

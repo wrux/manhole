@@ -1,8 +1,16 @@
-@import 'tailwindcss';
-
-/* Path data in the traced SVGs and country outlines reads like utility classes (`m-1005`); don't scan it. */
-@source not '../assets';
-@source not '../lib/countries.ts';
+/*
+ * Kept small enough to inline in every page's <head>:
+ * - Tailwind's theme and utilities only. Preflight is replaced by the short
+ *   reset below, covering what this site's markup needs.
+ * - Classes are read from .astro templates only (not the README, scripts or
+ *   path data), and words in comments that happen to name utilities are
+ *   excluded, so no unused utility, or the @property rules it drags in, ships.
+ */
+@layer theme, base, components, utilities;
+@import 'tailwindcss/theme.css' layer(theme) theme(inline);
+@import 'tailwindcss/utilities.css' layer(utilities) source(none);
+@source '../**/*.astro';
+@source not inline('transition ring outline shadow blur filter transform');
 @import './_animations.css';
 @import './_links.css';
 
@@ -26,9 +34,18 @@
 
   --mg-content-width: 1280px;
   --mg-spacing-section: 96px;
+
+  /* Read directly by component styles (the theme below is inlined into utilities). */
+  --color-paper: #f1ead8;
+  --color-rust-deep: #b8432d;
+  --shadow-card: 0 1px 0 rgb(31 41 51 / 0.06), 0 8px 24px -12px rgb(31 41 51 / 0.25);
 }
 
-@theme {
+/*
+ * `inline`: utilities use the literal values, so `text-ink/70` compiles to one
+ * colour instead of a fallback plus a color-mix() override.
+ */
+@theme inline {
   --color-ink: #1f2933;
   --color-cream: #f8f4e9;
   --color-rust: #d5543c;
@@ -49,14 +66,6 @@
   --container-content: 1280px;
   --spacing-section: 96px;
 
-  --shadow-card: 0 1px 0 rgb(31 41 51 / 0.06), 0 8px 24px -12px rgb(31 41 51 / 0.25);
-  --shadow-card-hover: 0 1px 0 rgb(31 41 51 / 0.06), 0 18px 40px -16px rgb(31 41 51 / 0.35);
-  /* The header's floating pills: resting, hovered, and lifted (scrolled or menu open). */
-  --shadow-pill: 0 10px 22px -14px rgb(31 41 51 / 0.55);
-  --shadow-pill-hover: 0 14px 24px -14px rgb(31 41 51 / 0.6);
-  --shadow-pill-raised: 0 16px 30px -16px rgb(31 41 51 / 0.7);
-  --shadow-menu: 0 30px 60px -30px rgb(31 41 51 / 0.55);
-
   --animate-menu-in: menu-in 0.22s cubic-bezier(0.2, 0.8, 0.2, 1);
 
   @keyframes menu-in {
@@ -67,18 +76,109 @@
   }
 }
 
+/*
+ * Plain-property utilities for the header pills. Tailwind's shadow-* and
+ * translate-* go through its ring/inset-shadow/translate variable stack (and
+ * a dozen @property rules); these are a single declaration each.
+ */
+@utility elevate-pill {
+  box-shadow: 0 10px 22px -14px rgb(31 41 51 / 0.55);
+}
+@utility elevate-pill-hover {
+  box-shadow: 0 14px 24px -14px rgb(31 41 51 / 0.6);
+}
+@utility elevate-pill-raised {
+  box-shadow: 0 16px 30px -16px rgb(31 41 51 / 0.7);
+}
+@utility elevate-menu {
+  box-shadow: 0 30px 60px -30px rgb(31 41 51 / 0.55);
+}
+/* The active nav item's outline. */
+@utility ring-cream {
+  box-shadow: inset 0 0 0 2px rgb(248 244 233 / 0.35);
+}
+@utility lift {
+  translate: 0 -1px;
+}
+
+/* Reset: just what this site's markup relies on (in place of Tailwind preflight). */
 @layer base {
+  *,
+  ::before,
+  ::after {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    border: 0 solid;
+  }
+
   html {
+    line-height: 1.5;
     color-scheme: light;
     -webkit-text-size-adjust: 100%;
   }
 
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
+    font-size: inherit;
+    font-weight: inherit;
+  }
+
+  a {
+    color: inherit;
+    text-decoration: inherit;
+  }
+
+  b,
+  strong {
+    font-weight: bolder;
+  }
+
+  ol,
+  ul {
+    list-style: none;
+  }
+
+  img,
+  svg {
+    display: block;
+    max-width: 100%;
+  }
+
+  img {
+    height: auto;
+  }
+
+  button {
+    font: inherit;
+    color: inherit;
+    background: none;
+    cursor: pointer;
+  }
+
+  table {
+    border-collapse: collapse;
+  }
+
+  [hidden]:where(:not([hidden='until-found'])) {
+    display: none !important;
+  }
+
   body {
-    @apply bg-cream font-sans text-ink antialiased;
+    background: var(--mg-cream);
+    color: var(--mg-ink);
+    font-family: var(--mg-font-body);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
   }
 
   ::selection {
-    @apply bg-mustard text-ink;
+    background: var(--mg-mustard);
+    color: var(--mg-ink);
   }
 
   :focus-visible {
@@ -87,53 +187,91 @@
   }
 }
 
+/*
+ * Components are plain CSS rather than @apply: one `font:` shorthand instead of
+ * five expanded Tailwind declarations each, which keeps the inlined CSS small.
+ * Breakpoints match Tailwind's sm (40rem) and lg (64rem).
+ */
 @layer components {
   .container {
-    @apply mx-auto w-full max-w-content px-5 sm:px-8 lg:px-10;
+    width: 100%;
+    max-width: 1280px;
+    margin-inline: auto;
+    padding-inline: 1.25rem;
   }
 
   /* Typography: Fraunces for headings, Inter for everything else. */
   .type-display {
-    @apply font-display font-black tracking-[-0.03em];
-    font-size: clamp(2.9rem, 1.6rem + 5.4vw, 6.75rem);
-    line-height: 0.95;
-    font-variation-settings: 'SOFT' 50, 'WONK' 1;
+    font: 900 clamp(2.9rem, 1.6rem + 5.4vw, 6.75rem) / 0.95 var(--mg-font-display);
+    letter-spacing: -0.03em;
   }
 
   .type-h1 {
-    @apply font-display text-[2.25rem] leading-[1.08] font-bold tracking-[-0.015em] lg:text-5xl;
+    font: 700 2.25rem / 1.08 var(--mg-font-display);
+    letter-spacing: -0.015em;
   }
 
   .type-h2 {
-    @apply font-display text-[1.75rem] leading-[1.15] font-semibold tracking-[-0.01em] lg:text-4xl;
+    font: 600 1.75rem / 1.15 var(--mg-font-display);
+    letter-spacing: -0.01em;
   }
 
   .type-h3 {
-    @apply font-display text-[1.375rem] leading-[1.2] font-semibold lg:text-[1.625rem];
+    font: 600 1.375rem / 1.2 var(--mg-font-display);
   }
 
   .type-h4 {
-    @apply font-display text-xl leading-tight font-semibold;
+    font: 600 1.25rem / 1.25 var(--mg-font-display);
   }
 
   .type-h5 {
-    @apply font-display text-lg leading-tight font-semibold;
+    font: 600 1.125rem / 1.25 var(--mg-font-display);
   }
 
   .type-h6 {
-    @apply font-sans text-base leading-tight font-semibold;
+    font: 600 1rem / 1.25 var(--mg-font-body);
   }
 
   .type-lg {
-    @apply font-sans text-lg leading-relaxed lg:text-xl;
+    font: 1.125rem / 1.625 var(--mg-font-body);
   }
 
   .type-md {
-    @apply font-sans text-base leading-relaxed;
+    font: 1rem / 1.625 var(--mg-font-body);
   }
 
   .type-label {
-    @apply font-sans text-[11px] leading-none font-bold tracking-[0.14em] uppercase;
+    font: 700 11px / 1 var(--mg-font-body);
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+  }
+
+  @media (min-width: 40rem) {
+    .container {
+      padding-inline: 2rem;
+    }
+  }
+
+  @media (min-width: 64rem) {
+    .container {
+      padding-inline: 2.5rem;
+    }
+
+    .type-h1 {
+      font-size: 3rem;
+    }
+
+    .type-h2 {
+      font-size: 2.25rem;
+    }
+
+    .type-h3 {
+      font-size: 1.625rem;
+    }
+
+    .type-lg {
+      font-size: 1.25rem;
+    }
   }
 
   /* Gallery grid: large photographs with generous spacing. */
@@ -167,8 +305,22 @@
    * (a 9-slice SVG, so the corners keep their shape at any width) and a fine
    * rule above and below the name.
    */
+  .label-ticket,
+  .label-location,
+  .stamp {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+    font: 800 0.875rem / 1 var(--mg-font-body);
+    color: var(--mg-ink);
+    text-transform: uppercase;
+  }
+
   .label-ticket {
-    @apply relative inline-flex items-center gap-1.5 px-4 py-2.5 font-sans text-sm leading-none font-extrabold tracking-[0.04em] text-ink uppercase transition-colors duration-200;
+    position: relative;
+    padding: 0.625rem 1rem;
+    letter-spacing: 0.04em;
+    transition: color 0.2s;
     border: 0 solid;
     border-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Cpath d='M10.5 1.5H37.5A9 9 0 0 0 46.5 10.5V37.5A9 9 0 0 0 37.5 46.5H10.5A9 9 0 0 0 1.5 37.5V10.5A9 9 0 0 0 10.5 1.5Z' fill='%23F8F4E9' stroke='%231F2933' stroke-width='3'/%3E%3C/svg%3E")
       16 fill / 14px;
@@ -192,13 +344,17 @@
   }
 
   a.label-ticket:hover {
-    @apply text-cream;
+    color: var(--mg-cream);
     border-image-source: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Cpath d='M10.5 1.5H37.5A9 9 0 0 0 46.5 10.5V37.5A9 9 0 0 0 37.5 46.5H10.5A9 9 0 0 0 1.5 37.5V10.5A9 9 0 0 0 10.5 1.5Z' fill='%231F2933' stroke='%231F2933' stroke-width='3'/%3E%3C/svg%3E");
   }
 
   /* City label: a rounded outline with a solid pin. */
   .label-location {
-    @apply inline-flex items-center gap-1.5 rounded-full border-[2.5px] border-ink bg-cream py-1.5 pr-3.5 pl-2.5 font-sans text-sm leading-none font-extrabold tracking-[0.02em] text-ink uppercase;
+    border: 2.5px solid var(--mg-ink);
+    border-radius: 9999px;
+    background: var(--mg-cream);
+    padding: 0.375rem 0.875rem 0.375rem 0.625rem;
+    letter-spacing: 0.02em;
   }
 
   /*
@@ -206,14 +362,16 @@
    * Deep rust keeps the cream number at 4.8:1 (brand rust is 3.7:1).
    */
   .stamp {
-    --scallop: 3px;
-    @apply inline-flex items-center bg-rust-deep font-sans text-sm leading-none font-extrabold tracking-[0.01em] text-cream;
-    padding: calc(var(--scallop) + 0.4rem) calc(var(--scallop) + 0.55rem);
-    /* Half-circles punched along every edge, evenly spaced (`round`). */
+    background: var(--color-rust-deep);
+    color: var(--mg-cream);
+    letter-spacing: 0.01em;
+    /* "No.0054", as on the brand board; the labels above are capitals. */
+    text-transform: none;
+    padding: calc(3px + 0.4rem) calc(3px + 0.55rem);
+    /* 3px half-circles punched along every edge, evenly spaced (`round`). */
     mask:
-      radial-gradient(var(--scallop), #0000 98%, #000) round calc(-1.25 * var(--scallop)) calc(-1.25 * var(--scallop)) /
-        calc(2.5 * var(--scallop)) calc(2.5 * var(--scallop)),
-      linear-gradient(#000 0 0) 50% / calc(100% - 2.5 * var(--scallop)) calc(100% - 2.5 * var(--scallop)) no-repeat;
+      radial-gradient(3px, #0000 98%, #000) round -3.75px -3.75px / 7.5px 7.5px,
+      linear-gradient(#000 0 0) 50% / calc(100% - 7.5px) calc(100% - 7.5px) no-repeat;
   }
 
   .line-clamp-2 {

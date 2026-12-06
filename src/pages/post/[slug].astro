@@ -122,6 +122,8 @@ const neighbours: { item: CatalogueItem; rel: 'prev' | 'next'; label: string }[]
   >
     <Fragment slot="eyebrow">
       {number && <span class="stamp hero-stamp">{catalogueNumber(number)}</span>}
+      {/* Phones: the stamp on its own line, city and country together below it. */}
+      <span class="basis-full sm:hidden" aria-hidden="true"></span>
       {
         cities.map((city) => (
           <span class="label-location">
@@ -355,8 +357,10 @@ const neighbours: { item: CatalogueItem; rel: 'prev' | 'next'; label: string }[]
     font-weight: 600;
   }
 
+  /* minmax(0, …): a long title truncates instead of widening the page. */
   .neighbours {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: 1rem;
     margin-top: 4rem;
     border-top: 2px solid var(--mg-ink);
@@ -365,7 +369,7 @@ const neighbours: { item: CatalogueItem; rel: 'prev' | 'next'; label: string }[]
 
   @media (min-width: 48rem) {
     .neighbours {
-      grid-template-columns: 1fr 1fr;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
     }
   }
 

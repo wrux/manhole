@@ -1,34 +1,64 @@
 /*
- * In the components layer, so utilities on the same element win: `hidden
- * md:inline-flex` can hide a button, `hover:text-cream` can recolour a link.
+ * Buttons and links, in plain CSS (see app.css). In the components layer, so
+ * utilities on the same element win: `hidden md:inline-flex` can hide a
+ * button, `hover:text-cream` can recolour a link.
  */
 @layer components {
-/*
- * Buttons: rust primary, ink outline secondary. Rounded but restrained.
- * Primary uses the deep rust: cream on brand rust is 3.7:1, under WCAG AA
- * for button-sized text; on deep rust it is 4.8:1.
- */
-.button {
-  @apply inline-flex items-center justify-center gap-2 rounded-full px-6 py-3.5 font-sans text-sm leading-none font-semibold transition-colors duration-200;
-  @apply bg-rust-deep text-cream hover:bg-ink;
-  cursor: pointer;
-}
+  /*
+   * Buttons: rust primary, ink outline secondary. Rounded but restrained.
+   * Primary uses the deep rust: cream on brand rust is 3.7:1, under WCAG AA
+   * for button-sized text; on deep rust it is 4.8:1.
+   */
+  .button,
+  .button-secondary {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    border-radius: 9999px;
+    padding: 0.875rem 1.5rem;
+    font: 600 0.875rem / 1 var(--mg-font-body);
+    cursor: pointer;
+    transition:
+      color 0.2s,
+      background-color 0.2s;
+  }
 
-.button-secondary {
-  @apply inline-flex items-center justify-center gap-2 rounded-full border-2 border-ink px-6 py-3 font-sans text-sm leading-none font-semibold text-ink transition-colors duration-200;
-  @apply hover:bg-ink hover:text-cream;
-  cursor: pointer;
-}
+  .button {
+    background: var(--color-rust-deep);
+    color: var(--mg-cream);
+  }
 
-/* Inline text link: underlined, rust on hover. */
-.link {
-  @apply text-current underline decoration-current/30 decoration-2 underline-offset-[0.25em] transition-colors duration-200;
-  @apply hover:text-rust-deep hover:decoration-rust;
-}
+  .button-secondary {
+    border: 2px solid var(--mg-ink);
+    padding-block: 0.75rem;
+    color: var(--mg-ink);
+  }
 
-/* Quiet link that gains an underline on hover. */
-.link-reverse {
-  @apply text-current underline decoration-transparent decoration-2 underline-offset-[0.25em] transition-colors duration-200;
-  @apply hover:text-rust-deep hover:decoration-rust;
-}
+  .button:hover,
+  .button-secondary:hover {
+    background: var(--mg-ink);
+    color: var(--mg-cream);
+  }
+
+  /* Inline text link: underlined, rust on hover. Quiet links gain the underline on hover. */
+  .link,
+  .link-reverse {
+    /* Ink at 30%: .link only appears on cream. */
+    text-decoration: underline 2px rgb(31 41 51 / 0.3);
+    text-underline-offset: 0.25em;
+    transition:
+      color 0.2s,
+      text-decoration-color 0.2s;
+  }
+
+  .link-reverse {
+    text-decoration-color: transparent;
+  }
+
+  .link:hover,
+  .link-reverse:hover {
+    color: var(--color-rust-deep);
+    text-decoration-color: var(--mg-rust);
+  }
 }
