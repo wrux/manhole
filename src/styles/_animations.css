@@ -6,6 +6,11 @@
  * position, and the title swaps inside it. The content below fades up, and a
  * cover's photo travels from its card to its page and back.
  */
+/* Animate between ordinary page loads (cross-document view transitions). */
+@view-transition {
+  navigation: auto;
+}
+
 @keyframes vt-out {
   to {
     opacity: 0;
@@ -111,8 +116,8 @@
 
 /*
  * A cover's photo, travelling between its card and its page. Only the card
- * you clicked (or are returning to) takes part: the `$_morph` signal names one
- * cover, and that cover's card and page photo take the name from it.
+ * opened (or returned to) takes part: BaseLayout's pageswap/pagereveal script
+ * gives it, and the cover page's photo, the name for that one navigation.
  */
 ::view-transition-group(cover-photo) {
   animation-duration: 0.5s;
