@@ -1,5 +1,5 @@
 ---
-import { decodeSlug } from 'emdash';
+import { decodeSlug, getContentSeo, getSeoMeta } from 'emdash';
 import { toPlainText } from 'astro-portabletext';
 import { Image } from 'emdash/ui';
 import { catalogueNumber, getPost, type CatalogueItem } from '~/lib/content';
@@ -26,7 +26,7 @@ const credits = post.data.bylines ?? [];
 const summaryText = toPlainText(summary ?? []);
 const pageUrl = new URL(`/post/${post.id}`, Astro.site).href;
 
-// Absolute URL of the stored (square, 2048px) original for social cards.
+// Absolute URL of the stored (square, 2048px) original, for structured data.
 const imageUrl = mainImage ? new URL(mediaUrl(mainImage, Astro), Astro.site).href : undefined;
 
 const author = credits.find((c) => (c.roleLabel ?? 'Author').startsWith('Author'))?.byline;
@@ -51,6 +51,20 @@ const photoAlt =
       ? `${title}: a manhole cover in ${placeLine}`
       : `${title}: a manhole cover`;
 
+// The entry's SEO panel (EmDash admin → the cover → SEO) wins over values
+// derived from the cover. Search shows ~60 characters of a title, so the site
+// name is only appended when it fits.
+const seo = getContentSeo(post);
+const seoMeta = getSeoMeta(post, { siteUrl: Astro.site!.origin });
+const searchTitle = seo?.title || (placeLine ? `${title}, ${country?.data.name ?? placeLine}` : title);
+const fullTitle = `${searchTitle} | Manhole Gallery`;
+const description =
+  seo?.description || summaryText || (placeLine ? `${title}: a manhole cover in ${placeLine}.` : undefined);
+// A 1200 × 630 share card made from the photo (plugins/social-cards.mjs),
+// unless the SEO panel names an image.
+const shareImage = seoMeta.ogImage ?? (mainImage ? new URL(`/og/post/${post.id}.jpg`, Astro.site).href : undefined);
+const tags = ['Manhole covers', ...(country ? [country.data.name] : []), ...cities.map((c) => c.data.name)];
+
 const schema = [
   {
     '@context': 'https://schema.org',
@@ -60,7 +74,8 @@ const schema = [
     url: pageUrl,
     headline: title,
     name: number ? `${catalogueNumber(number)} ${title}` : title,
-    description: summaryText,
+    description: description ?? summaryText,
+    ...(summaryText && summaryText !== description && { abstract: summaryText }),
     inLanguage: 'en-GB',
     datePublished,
     ...(dateModified !== datePublished && { dateModified }),
@@ -72,6 +87,7 @@ const schema = [
         ...(mainImage?.width && { width: mainImage.width }),
         ...(mainImage?.height && { height: mainImage.height }),
         caption: placeLine ? `${title}, a manhole cover in ${placeLine}` : title,
+        description: photoAlt,
         ...(photographer && { creator: person(photographer) }),
         ...(location && { contentLocation: location }),
       },
@@ -79,7 +95,8 @@ const schema = [
     // The photograph's subject: a cover in the street, at this place.
     ...(location && { contentLocation: location }),
     about: { '@type': 'Thing', name: 'Manhole cover', sameAs: 'https://en.wikipedia.org/wiki/Manhole_cover' },
-    ...(country && { keywords: ['manhole cover', country.data.name, ...cities.map((c) => c.data.name)].join(', ') }),
+    keywords: tags.join(', '),
+    ...(shareImage && shareImage !== imageUrl && { thumbnailUrl: shareImage }),
     position: number,
     isPartOf: { '@id': references.website },
     publisher: { '@id': references.publisher },
@@ -104,13 +121,20 @@ const neighbours: { item: CatalogueItem; rel: 'prev' | 'next'; label: string }[]
 <PageLayout
   fullBleed
   meta={{
-    title: `${title} | Manhole Gallery`,
-    description: summaryText || (placeLine ? `${title}: a manhole cover in ${placeLine}.` : undefined),
-    image: imageUrl,
-    imageAlt: photoAlt,
+    title: fullTitle.length <= 60 ? fullTitle : searchTitle,
+    description,
+    shareTitle: seo?.title || title,
+    shareDescription: summaryText || description,
+    image: shareImage,
+    imageAlt: seoMeta.ogImage ? photoAlt : `${photoAlt}, beside the Manhole Gallery logo`,
+    ...(!seoMeta.ogImage && shareImage && { imageWidth: 1200, imageHeight: 630 }),
     type: 'article',
     publishedTime: datePublished,
     modifiedTime: dateModified,
+    section: country?.data.name,
+    tags,
+    canonical: seoMeta.canonical ?? undefined,
+    noindex: seo?.noIndex,
   }}
   schema={schema}
 >

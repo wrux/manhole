@@ -6,6 +6,7 @@ import tailwindcss from '@tailwindcss/vite';
 import { d1, r2 } from '@emdash-cms/cloudflare';
 import emdash from 'emdash/astro';
 import stripCssPolyfills, { stripCssPolyfillsFromPages } from './plugins/strip-css-polyfills.mjs';
+import socialCards from './plugins/social-cards.mjs';
 
 const SITE = 'https://manhole.gallery';
 
@@ -66,6 +67,8 @@ export default defineConfig({
     // Browser interactivity: sigmx attributes in the markup; only the plugins in use are shipped.
     sigmx({ plugins: 'auto' }),
     stripCssPolyfillsFromPages(),
+    // A 1200 × 630 share card per cover, made from its photo after the build.
+    socialCards(),
     emdash({
       // Bindings are declared in wrangler.jsonc.
       database: d1({ binding: 'DB', session: 'auto', coalesce: true }),

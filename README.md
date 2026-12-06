@@ -55,6 +55,21 @@ npx emdash site import migration/manhole.emdash --url <site-url> --analyze
 npx emdash site import migration/manhole.emdash --url <site-url> --plan <planDigest> --confirm
 ```
 
+### SEO and sharing
+
+Posts use EmDash's built-in SEO panel (admin → a cover → SEO): its title and description win over the defaults
+(title + country, and the summary), and it can set a canonical URL, an image or noindex. The summary is the
+link-preview text. Each cover gets a 1200 × 630 share card at `/og/post/<slug>.jpg`, made after the build by
+`plugins/social-cards.mjs` from the cover's photo.
+
+The cover copy (summary, body, alt text, SEO title and description) lives in `content/post-copy.json`. To write
+it to a site, then rebuild:
+
+```bash
+node scripts/apply-post-copy.mjs --url http://localhost:4322 --dry-run    # an `astro dev` server; drop --dry-run to write
+npx emdash login --url https://manhole.gallery && node scripts/apply-post-copy.mjs --url https://manhole.gallery
+```
+
 To make a new package from any running copy of the site:
 
 ```bash
