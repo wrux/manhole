@@ -58,7 +58,7 @@ const path = `/country/${country.id}`;
         </h2>
         <div class="gallery-grid">
           {items.map((item, index) => (
-            <CoverCard item={item} lazy={index >= 8} />
+            <CoverCard item={item} priority={index < 2} />
           ))}
         </div>
       </section>

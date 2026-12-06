@@ -52,7 +52,14 @@ function clip(text: string, max = 155) {
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <Font cssVariable="--font-fraunces" preload={[{ weight: 700, style: 'normal' }]} />
+    <Font
+      cssVariable="--font-fraunces"
+      preload={[
+        { weight: 700, style: 'normal' },
+        // The hero eyebrow, above the fold on the homepage and country pages.
+        { weight: 600, style: 'italic' },
+      ]}
+    />
     <Font cssVariable="--font-inter" preload={[{ weight: 400, style: 'normal' }]} />
     <link rel="sitemap" href="/sitemap.xml" />
 

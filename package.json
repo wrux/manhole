@@ -16,7 +16,8 @@
     "cf-typegen": "wrangler types",
     "migrate:import": "emdash site import migration/manhole.emdash",
     "brand:trace": "node scripts/trace-brand.mjs",
-    "brand:build": "node scripts/build-brand-assets.mjs"
+    "brand:build": "node scripts/build-brand-assets.mjs",
+    "fonts:build": "node scripts/build-fonts.mjs"
   },
   "dependencies": {
     "@astrojs/cloudflare": "^14.4.10",
@@ -46,6 +47,7 @@
     "@types/react": "^19.2.7",
     "@types/react-dom": "^19.2.3",
     "sharp": "^0.35.6",
+    "subset-font": "^2.10.0",
     "typescript": "^6.0.3",
     "wrangler": "^4.171.0"
   }

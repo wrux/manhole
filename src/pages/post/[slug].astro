@@ -154,11 +154,11 @@ const neighbours: { item: CatalogueItem; rel: 'prev' | 'next'; label: string }[]
               image={mainImage}
               alt={photoAlt}
               class="aspect-square w-full object-cover"
-              sizes="(max-width: 1023px) 100vw, 50vw"
+              sizes="(min-width: 80rem) 556px, (min-width: 64rem) calc(50vw - 4.5rem), (min-width: 40rem) calc(100vw - 4rem), calc(100vw - 2.5rem)"
               width={720}
               height={720}
-              formats={['webp']}
-              quality={75}
+              formats={['avif', 'webp']}
+              quality={65}
               priority
             />
           </figure>
@@ -252,10 +252,10 @@ const neighbours: { item: CatalogueItem; rel: 'prev' | 'next'; label: string }[]
                     alt=""
                     class="h-full w-full object-cover"
                     sizes="96px"
-                    width={192}
-                    height={192}
-                    formats={['webp']}
-                    quality={75}
+                    width={96}
+                    height={96}
+                    formats={['avif', 'webp']}
+                    quality={65}
                   />
                 )}
               </span>

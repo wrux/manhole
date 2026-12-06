@@ -5,6 +5,7 @@ import sigmx from '@sigmx/astro';
 import tailwindcss from '@tailwindcss/vite';
 import { d1, r2 } from '@emdash-cms/cloudflare';
 import emdash from 'emdash/astro';
+import stripCssPolyfills from './plugins/strip-css-polyfills.mjs';
 
 const SITE = 'https://manhole.gallery';
 
@@ -49,8 +50,9 @@ export default defineConfig({
     layout: 'constrained',
     responsiveStyles: true,
     // Photos are resized at build time; a short list keeps that to a few files per
-    // photo. Photos are declared at most 720 wide, so 1440 covers 2x screens.
-    breakpoints: [480, 720, 960, 1440],
+    // photo (each in AVIF and WebP). A photo gets the widths up to twice its
+    // declared width: cards (480) up to 960, the cover page photo (720) up to 1440.
+    breakpoints: [320, 480, 640, 960, 1440],
   },
   integrations: [
     react(),
@@ -67,27 +69,34 @@ export default defineConfig({
   // Caddy proxies http://manhole.localhost to this port (see Caddyfile), so it must not drift.
   server: { port: 4321 },
   vite: {
-    plugins: [tailwindcss()],
+    plugins: [tailwindcss(), stripCssPolyfills()],
     server: { strictPort: true },
   },
-  // Brand typefaces: Fraunces for display, Inter for the interface.
+  // Brand typefaces: Fraunces for display, Inter for the interface. Subset files
+  // made by scripts/build-fonts.mjs (`npm run fonts:build`) from design/fonts.
   fonts: [
     {
-      provider: fontProviders.google(),
+      provider: fontProviders.local(),
       name: 'Fraunces',
       cssVariable: '--font-fraunces',
-      weights: [600, 700, 900],
-      styles: ['normal', 'italic'],
       fallbacks: ['Georgia', 'serif'],
+      options: {
+        variants: [
+          { src: ['./src/assets/fonts/fraunces-roman.woff2'], weight: '600 900', style: 'normal' },
+          // Static 600: every italic is unweighted, which resolves to it.
+          { src: ['./src/assets/fonts/fraunces-italic.woff2'], weight: 600, style: 'italic' },
+        ],
+      },
     },
     {
-      provider: fontProviders.google(),
+      provider: fontProviders.local(),
       name: 'Inter',
       cssVariable: '--font-inter',
-      // 800 for the brand labels (ticket, location, stamp).
-      weights: [400, 500, 600, 700, 800],
-      styles: ['normal'],
       fallbacks: ['ui-sans-serif', 'system-ui', 'sans-serif'],
+      options: {
+        // 800 is for the brand labels (ticket, location, stamp).
+        variants: [{ src: ['./src/assets/fonts/inter.woff2'], weight: '400 800', style: 'normal' }],
+      },
     },
   ],
   devToolbar: { enabled: false },
