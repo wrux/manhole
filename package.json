@@ -15,7 +15,6 @@
     "deploy:bootstrap": "MANHOLE_BUILD=bootstrap astro build && wrangler deploy",
     "cf-typegen": "wrangler types",
     "migrate:import": "emdash site import migration/manhole.emdash",
-    "brand:trace": "node scripts/trace-brand.mjs",
     "brand:build": "node scripts/build-brand-assets.mjs",
     "fonts:build": "node scripts/build-fonts.mjs"
   },

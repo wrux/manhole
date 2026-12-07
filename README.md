@@ -45,14 +45,19 @@ with no relations.
 
 ### Loading the content into a fresh site
 
-The content was migrated from Sanity into an EmDash site package, `migration/manhole.emdash` (≈ 95 MB, not
-committed). It contains the schema, every entry with its original dates, credits, location links, and all images.
+The content is kept as an EmDash site package, `migration/manhole.emdash` (≈ 95 MB, not committed). It contains the schema, every entry with its original dates, credits, location links, and all images.
 To load it into an empty site (local dev server or a fresh deployment):
 
 ```bash
 npx emdash login --url <site-url>
 npx emdash site import migration/manhole.emdash --url <site-url> --analyze
 npx emdash site import migration/manhole.emdash --url <site-url> --plan <planDigest> --confirm
+```
+
+To make a new package from any running copy of the site:
+
+```bash
+npx emdash site export --url <site-url> --output migration/manhole.emdash
 ```
 
 ### SEO and sharing
@@ -62,29 +67,14 @@ Posts use EmDash's built-in SEO panel (admin → a cover → SEO): its title and
 link-preview text. Each cover gets a 1200 × 630 share card at `/og/post/<slug>.jpg`, made after the build by
 `plugins/social-cards.mjs` from the cover's photo.
 
-The cover copy (summary, body, alt text, SEO title and description) lives in `content/post-copy.json`. To write
-it to a site, then rebuild:
-
-```bash
-node scripts/apply-post-copy.mjs --url http://localhost:4322 --dry-run    # an `astro dev` server; drop --dry-run to write
-npx emdash login --url https://manhole.gallery && node scripts/apply-post-copy.mjs --url https://manhole.gallery
-```
-
-To make a new package from any running copy of the site:
-
-```bash
-npx emdash site export --url <site-url> --output migration/manhole.emdash
-```
 
 ## 🎨 Brand assets
 
-The logo, mascot expressions and badges in `src/assets/brand/` are traced from `design/brand-board.png`
-(requires `brew install potrace`). Favicons, app icons, the Open Graph image and the seigaiha pattern tiles in
-`public/` are generated from them.
+The logo, mascot expressions and badges in `src/assets/brand/` were traced from `design/brand-board.png`.
+Favicons, app icons, the Open Graph image and the seigaiha pattern tiles in `public/` are generated from them.
 
 ```bash
-npm run brand:trace   # board → src/assets/brand/*.svg (TRACE_SCALE=6 for print-grade detail)
-npm run brand:build   # traced SVGs → favicons, OG image, patterns in public/
+npm run brand:build   # src/assets/brand/*.svg → favicons, OG image, patterns in public/
 ```
 
 Use `<Logo>`, `<Mascot>` and `<Icon>` from `~/components` rather than the files directly. Colour tokens, type

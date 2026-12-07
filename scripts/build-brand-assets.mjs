@@ -4,10 +4,10 @@
  *
  * - the seigaiha (fan) pattern tiles, generated geometrically so they repeat
  *   seamlessly (bold for print, subtle for page backgrounds);
- * - favicons, app icons and tiles from the mascot mark;
+ * - favicons and app icons from the mascot mark;
  * - the Open Graph image.
  *
- * Run after scripts/trace-brand.mjs. Usage: node scripts/build-brand-assets.mjs
+ * Usage: node scripts/build-brand-assets.mjs
  */
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import sharp from 'sharp';
@@ -111,15 +111,6 @@ function squircleTile(svg, background, inset = 8) {
 `);
 }
 
-/** A wide tile: the art at the tile's height (less padding), centred. */
-async function wideTile(svg, width, height, background, padding) {
-  const art = await icon(svg, height, { r: 0, g: 0, b: 0, alpha: 0 }, padding);
-  return sharp({ create: { width, height, channels: 4, background } })
-    .composite([{ input: art, gravity: 'centre' }])
-    .png()
-    .toBuffer();
-}
-
 /** Packs square PNGs into an .ico container (PNG-compressed entries). */
 function ico(pngs) {
   const header = Buffer.alloc(6);
@@ -178,17 +169,12 @@ await writeFile(pub('favicon.svg'), faviconTile);
 const clear = { r: 0, g: 0, b: 0, alpha: 0 };
 await writeFile(pub('favicon-16x16.png'), await icon(faviconTile, 16, clear, 0));
 await writeFile(pub('favicon-32x32.png'), await icon(faviconTile, 32, clear, 0));
-await writeFile(pub('favicon.png'), await icon(faviconTile, 48, clear, 0));
 
-// App icons and tiles: mascot on cream with room for masking.
+// App icons: mascot on cream with room for masking.
 await writeFile(pub('apple-touch-icon.png'), await icon(favicon, 180, CREAM, 0.12));
 for (const size of [192, 512]) {
   await writeFile(pub(`android-chrome-${size}x${size}.png`), await icon(favicon, size, CREAM, 0.14));
 }
-for (const size of [70, 144, 150, 310]) {
-  await writeFile(pub(`mstile-${size}x${size}.png`), await icon(favicon, size, CREAM, 0.18));
-}
-await writeFile(pub('mstile-310x150.png'), await wideTile(favicon, 310, 150, CREAM, 0.18));
 
 // favicon.ico for browsers and tools that ask for it directly: 16, 32 and 48px PNGs in one file.
 await writeFile(pub('favicon.ico'), ico(await Promise.all([16, 32, 48].map((size) => icon(faviconTile, size, clear, 0)))));
@@ -216,9 +202,7 @@ const social = sharp({ create: { width: 1200, height: 630, channels: 3, backgrou
   { input: logo, top: 70, left: Math.round((1200 - logoWidth) / 2) },
   { input: band, top: 540, left: 0 },
 ]);
-// JPEG is what the pages share: every link-preview crawler reads it. The WebP
-// stays for links shared before the switch.
+// JPEG: every link-preview crawler reads it.
 await social.clone().jpeg({ quality: 88, mozjpeg: true }).toFile(pub('manhole-gallery-social-image.jpg').pathname);
-await social.clone().webp({ quality: 90 }).toFile(pub('manhole-gallery-social-image.webp').pathname);
 
 console.log('Brand assets written to public/.');
