@@ -7,16 +7,30 @@ import { pagePath } from '~/lib/path';
 import '~/styles/app.css';
 
 export type Meta = {
+  /** The <title>: what search results show. */
   title?: string;
+  /** Meta description for search results (clipped to ~155 characters). */
   description?: string;
+  /** Title for link previews, when it should differ from <title> (no site-name suffix). */
+  shareTitle?: string;
+  /** Blurb for link previews, when it should differ from the search description. */
+  shareDescription?: string;
   /** Absolute URL of the share image. */
   image?: string;
   imageAlt?: string;
+  /** Pixel size of the share image, so previews lay out before it loads. */
+  imageWidth?: number;
+  imageHeight?: number;
   /** `article` for a cover's own page. */
   type?: 'website' | 'article';
   publishedTime?: string;
   modifiedTime?: string;
-  /** Keep the page out of search results (error pages). */
+  /** article:section and article:tag on a cover's page. */
+  section?: string;
+  tags?: string[];
+  /** Absolute canonical URL, when an editor set one in the SEO panel. */
+  canonical?: string;
+  /** Keep the page out of search results (error pages, or set in the SEO panel). */
   noindex?: boolean;
 };
 
@@ -34,10 +48,15 @@ const description = clip(
   meta?.description ||
     'Discover extraordinary manhole covers from around the world. Explore their designs, locations, history and the stories beneath our streets.',
 );
+const shareTitle = meta?.shareTitle || title;
+const shareDescription = clip(meta?.shareDescription || description, 200);
+// The default image is 1200 × 630 (scripts/build-brand-assets.mjs).
 const image = meta?.image || new URL('/manhole-gallery-social-image.jpg', Astro.site).href;
+const imageWidth = meta?.image ? meta.imageWidth : 1200;
+const imageHeight = meta?.image ? meta.imageHeight : 630;
 const imageAlt = meta?.imageAlt || 'The Manhole Gallery logo over a seigaiha wave pattern';
 // Always the production address, whichever host served the request.
-const canonical = meta?.noindex ? null : new URL(pagePath(Astro.url), Astro.site).href;
+const canonical = meta?.noindex ? null : meta?.canonical || new URL(pagePath(Astro.url), Astro.site).href;
 const schemas = schema ? (Array.isArray(schema) ? schema : [schema]) : [];
 
 /** Search results show about 155 characters; cut at a word and mark the cut. */
@@ -52,7 +71,14 @@ function clip(text: string, max = 155) {
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <Font cssVariable="--font-fraunces" preload={[{ weight: 700, style: 'normal' }]} />
+    <Font
+      cssVariable="--font-fraunces"
+      preload={[
+        { weight: 700, style: 'normal' },
+        // The hero eyebrow, above the fold on the homepage and country pages.
+        { weight: 600, style: 'italic' },
+      ]}
+    />
     <Font cssVariable="--font-inter" preload={[{ weight: 400, style: 'normal' }]} />
     <link rel="sitemap" href="/sitemap.xml" />
 
@@ -61,28 +87,41 @@ function clip(text: string, max = 155) {
       description={description}
       canonical={canonical}
       noindex={meta?.noindex}
+      // max-image-preview:large lets Google show large photo previews (Search, Images, Discover).
+      robotsExtras={meta?.noindex ? undefined : 'max-image-preview:large'}
       openGraph={{
         basic: {
-          title,
+          title: shareTitle,
           type: meta?.type ?? 'website',
           image,
           url: canonical ?? undefined,
         },
         optional: {
-          description,
+          description: shareDescription,
           siteName: SITE_NAME,
           locale: 'en_GB',
         },
-        image: { alt: imageAlt },
+        image: {
+          alt: imageAlt,
+          type: image.endsWith('.jpg') ? 'image/jpeg' : undefined,
+          width: imageWidth,
+          height: imageHeight,
+        },
         ...(meta?.type === 'article' && {
-          article: { publishedTime: meta.publishedTime, modifiedTime: meta.modifiedTime },
+          article: {
+            publishedTime: meta.publishedTime,
+            modifiedTime: meta.modifiedTime,
+            section: meta.section,
+            tags: meta.tags,
+          },
         }),
       }}
       twitter={{
         card: 'summary_large_image',
+        site: '@wrux',
         creator: '@wrux',
-        title,
-        description,
+        title: shareTitle,
+        description: shareDescription,
         image,
         imageAlt,
       }}

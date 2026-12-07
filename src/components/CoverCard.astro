@@ -13,7 +13,8 @@ import Icon from './Icon.astro';
 export type Props = {
   item: CatalogueItem;
   sizes?: string;
-  lazy?: boolean;
+  /** Load the photo straight away with high priority (the first row only). */
+  priority?: boolean;
   /** Heading level for the title, to fit the page outline. */
   as?: 'h2' | 'h3';
   class?: string;
@@ -21,8 +22,10 @@ export type Props = {
 
 const {
   item,
-  sizes = '(max-width: 639px) 100vw, (max-width: 1023px) 50vw, (max-width: 1279px) 33vw, 300px',
-  lazy = true,
+  // Matches .gallery-grid: two columns on phones (inside 1.25rem gutters and a
+  // 1rem gap), then auto-fill columns of 220–300px.
+  sizes = '(min-width: 40rem) 300px, calc(50vw - 1.75rem)',
+  priority = false,
   as: Heading = 'h3',
   class: className,
 } = Astro.props;
@@ -43,11 +46,11 @@ const path = JSON.stringify(`/post/${post.id}`);
             alt=""
             class="cover-card-img"
             sizes={sizes}
-            width={720}
-            height={720}
-            formats={['webp']}
-            quality={75}
-            priority={!lazy}
+            width={480}
+            height={480}
+            formats={['avif', 'webp']}
+            quality={65}
+            priority={priority}
           />
         )
       }

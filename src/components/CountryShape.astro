@@ -1,46 +1,45 @@
 ---
+/**
+ * A country's outline in the current text colour. Drawn as a CSS mask over
+ * /shapes/<code>.svg (src/pages/shapes/[code].svg.ts) rather than inline SVG,
+ * so pages carry no path data and an outline inside a hidden menu is only
+ * fetched once the menu opens. Hover colour changes work as before.
+ */
 import { cva, cx, type VariantProps } from 'class-variance-authority';
 import getCountryShape, { type countryIDs } from '~/lib/countries';
 
-const countryShapeVariants = cva(
-  ['block', 'w-auto', 'pointer-events-none', 'transition-colors'],
-  {
-    variants: {
-      size: {
-        xs: ['h-8', 'md:h-10', 'lg:h-16'],
-        sm: ['h-16', 'md:h-24', 'lg:h-32'],
-        base: ['h-32', 'md:h-48', 'lg:h-64'],
-        lg: ['h-64', 'md:h-72', 'lg:h-96'],
-      },
-    },
-    defaultVariants: {
-      size: 'base',
+const countryShapeVariants = cva(['block', 'w-auto', 'pointer-events-none', 'bg-current', 'transition-colors'], {
+  variants: {
+    size: {
+      xs: ['h-8', 'md:h-10', 'lg:h-16'],
+      sm: ['h-16', 'md:h-24', 'lg:h-32'],
+      base: ['h-32', 'md:h-48', 'lg:h-64'],
+      lg: ['h-64', 'md:h-72', 'lg:h-96'],
     },
   },
-);
+  defaultVariants: {
+    size: 'base',
+  },
+});
 
-export type Props = VariantProps<typeof countryShapeVariants> &
-  astroHTML.JSX.SVGAttributes & {
-    countryCode: countryIDs | unknown | undefined;
-  };
+export type Props = VariantProps<typeof countryShapeVariants> & {
+  countryCode: countryIDs | unknown | undefined;
+  class?: string;
+};
 
-const { countryCode, size = 'base', ...props } = Astro.props;
-const countryShape = countryCode
-  ? getCountryShape(countryCode as countryIDs)
-  : null;
+const { countryCode, size = 'base', class: className } = Astro.props;
+const code = typeof countryCode === 'string' ? countryCode.toUpperCase() : undefined;
+const countryShape = code ? getCountryShape(code as countryIDs) : null;
+const [, , width, height] = countryShape?.viewBox.split(/\s+/).map(Number) ?? [];
+const mask = `url(/shapes/${code}.svg) center / contain no-repeat`;
 ---
 
 {
   countryShape && (
-    <svg
-      xmlns="http://www.w3.org/2000/svg"
-      viewBox={countryShape.viewBox}
-      class:list={cx(countryShapeVariants({ size: size }), props?.class)}
+    <span
+      class={cx(countryShapeVariants({ size }), className)}
+      style={`aspect-ratio: ${width} / ${height}; -webkit-mask: ${mask}; mask: ${mask};`}
       aria-hidden="true"
-      role="presentation"
-      {...props}
-    >
-      <path d={countryShape.shape} fill="currentColor" />
-    </svg>
+    />
   )
 }

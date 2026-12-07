@@ -23,11 +23,11 @@ const year = new Date().getFullYear();
 // lift when the page scrolls or the menu opens: sigmx toggles `is-scrolled`
 // and `is-menu-open` on the header (`group/header`).
 const pill =
-  'pointer-events-auto flex h-13 items-center rounded-full border-2 border-ink shadow-pill transition-[box-shadow,translate] duration-300 lg:h-15 group-[.is-scrolled]/header:shadow-pill-raised group-[.is-menu-open]/header:shadow-pill-raised';
+  'pointer-events-auto flex h-13 items-center rounded-full border-2 border-ink elevate-pill transition-[box-shadow,translate] duration-300 lg:h-15 group-[.is-scrolled]/header:elevate-pill-raised group-[.is-menu-open]/header:elevate-pill-raised';
 // Nav items sit 4px (6px on large screens) inside the pill all round.
 const navItem = 'h-10 focus-visible:outline-mustard focus-visible:outline-offset-2 lg:h-11';
 const navLink = `${navItem} inline-flex cursor-pointer items-center gap-1.5 rounded-full px-[1.1rem] text-sm leading-none font-semibold text-cream transition-colors hover:bg-cream/15 aria-expanded:bg-cream aria-expanded:text-ink`;
-const navActive = 'shadow-[inset_0_0_0_2px_rgb(248_244_233/0.35)]';
+const navActive = 'ring-cream';
 const menuItem =
   'group flex items-center gap-3 rounded-md px-3 py-[0.7rem] transition-colors hover:bg-paper aria-[current=page]:bg-ink aria-[current=page]:text-cream';
 const menuName = 'block truncate font-display text-lg leading-tight font-bold';
@@ -59,7 +59,7 @@ const footerHeading = 'flex items-center gap-2 text-[11px] leading-none font-bol
           href="/"
           class:list={[
             pill,
-            'shrink-0 gap-2.5 bg-cream pr-[1.15rem] pl-[0.9rem] [view-transition-name:header-logo] hover:-translate-y-px hover:shadow-pill-hover lg:pr-[1.4rem] lg:pl-[1.1rem]',
+            'shrink-0 gap-2.5 bg-cream pr-[1.15rem] pl-[0.9rem] [view-transition-name:header-logo] hover:lift hover:elevate-pill-hover lg:pr-[1.4rem] lg:pl-[1.1rem]',
           ]}
           aria-label="Manhole Gallery, home"
         >
@@ -111,7 +111,7 @@ const footerHeading = 'flex items-center gap-2 text-[11px] leading-none font-bol
         countries.length > 0 && (
           <div
             id="country-menu"
-            class="pointer-events-auto mt-2 hidden max-h-[calc(100svh-6rem)] origin-top-right overflow-auto rounded-lg border-2 border-ink bg-cream p-2 shadow-menu sm:p-5 [&.is-open]:block [&.is-open]:animate-menu-in motion-reduce:[&.is-open]:animate-none"
+            class="pointer-events-auto mt-2 hidden max-h-[calc(100svh-6rem)] origin-top-right overflow-auto rounded-lg border-2 border-ink bg-cream p-2 elevate-menu sm:p-5 [&.is-open]:block [&.is-open]:animate-menu-in motion-reduce:[&.is-open]:animate-none"
             data-class:is-open="$_menuOpen"
             data-on:click="evt.target.closest('a') && ($_menuOpen = false)"
           >
@@ -178,14 +178,14 @@ const footerHeading = 'flex items-center gap-2 text-[11px] leading-none font-bol
     </div>
     <div class="bg-ink text-cream">
       <div class="container grid gap-12 py-16 md:grid-cols-2 lg:grid-cols-[1.3fr_1fr_1fr_1.2fr] lg:py-20">
-        <div class="space-y-5">
+        <div class="grid content-start justify-items-start gap-5">
           <Logo variant="outline-stacked" class="w-40 lg:w-48" />
           <p class="max-w-xs font-display text-xl italic text-cream/80">The Pavement Chronicles.</p>
         </div>
 
-        <nav aria-labelledby="footer-explore" class="space-y-4">
+        <nav aria-labelledby="footer-explore" class="grid content-start gap-4">
           <p id="footer-explore" class={footerHeading}><Icon name="compass" class="h-4 w-4" />Explore</p>
-          <ul class="space-y-2.5 text-cream/80">
+          <ul class="grid gap-2.5 text-cream/80">
             <li><a href="/" class="link-reverse hover:text-cream">The gallery</a></li>
             <li><a href="/catalogue" class="link-reverse hover:text-cream">The catalogue</a></li>
             {
@@ -200,7 +200,7 @@ const footerHeading = 'flex items-center gap-2 text-[11px] leading-none font-bol
           </ul>
         </nav>
 
-        <nav aria-labelledby="footer-countries" class="space-y-4">
+        <nav aria-labelledby="footer-countries" class="grid content-start gap-4">
           <p id="footer-countries" class={footerHeading}><Icon name="globe" class="h-4 w-4" />Countries</p>
           <ul class="grid grid-cols-2 gap-x-4 gap-y-2.5 text-cream/80 lg:grid-cols-1">
             {
@@ -215,7 +215,7 @@ const footerHeading = 'flex items-center gap-2 text-[11px] leading-none font-bol
           </ul>
         </nav>
 
-        <div class="space-y-4">
+        <div class="grid content-start justify-items-start gap-4">
           <p class={footerHeading}><Icon name="info" class="h-4 w-4" />About</p>
           <p class="text-cream/80">
             An international visual archive of manhole covers, photographed where they lie and catalogued one by one.

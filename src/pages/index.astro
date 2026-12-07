@@ -8,8 +8,9 @@ import { CoverCard, EndNote, Icon } from '~/components';
 const { items, countries } = await getCatalogue(Astro.locals);
 
 const intro = `An international visual archive of ${items.length} manhole covers from ${countries.length} countries, photographed where they lie and catalogued one by one.`;
-// The first row loads straight away; the rest as they near the viewport.
-const EAGER = 4;
+// The first two covers (the top row on phones, the likely LCP) load straight
+// away with high priority; the rest lazily as they near the viewport.
+const PRIORITY = 2;
 ---
 
 <PageLayout
@@ -26,7 +27,7 @@ const EAGER = 4;
       {intro} Pick a cover to read its story.
     </p>
     <div class="gallery-grid">
-      {items.map((item, index) => <CoverCard item={item} as="h2" lazy={index >= EAGER} />)}
+      {items.map((item, index) => <CoverCard item={item} as="h2" priority={index < PRIORITY} />)}
       <EndNote class="col-span-full" expression="camera" title={`That's all ${items.length}, for now.`}>
         <p>Spotted one we're missing? Send us a photograph and where you found it.</p>
         <a class="button mt-5" href="mailto:callum@wrux.com?subject=A%20manhole%20cover%20for%20the%20gallery">
