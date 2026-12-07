@@ -1,6 +1,7 @@
 ---
 import { SEO } from 'astro-seo';
 import { Font } from 'astro:assets';
+import { ClientRouter } from 'astro:transitions';
 import { pagePath } from '~/lib/path';
 
 import '~/styles/app.css';
@@ -135,57 +136,8 @@ function clip(text: string, max = 155) {
     <link rel="mask-icon" href="/safari-pinned-tab.svg" color="#1F2933" />
     <meta name="theme-color" content="#F8F4E9" />
 
-    {/*
-      Navigation is ordinary page loads, made instant and animated by the browser:
-      - Speculation rules: Chromium prerenders a page when its link is hovered or
-        pressed, so the click shows it straight away.
-      - Cross-document view transitions (`@view-transition` in _animations.css)
-        animate between pages; browsers without them just load the page.
-      - The cover photo morph: on the page being left (`pageswap`) and the page
-        arriving (`pagereveal`), exactly one photo is named `cover-photo`: the
-        card of the cover being opened or returned to, and the cover page's
-        photo. Names are cleared afterwards, so pages restored from the
-        back/forward cache start clean.
-    */}
-    <script type="speculationrules" is:inline>
-      {
-        "prerender": [
-          {
-            "where": { "and": [{ "href_matches": "/*" }, { "not": { "href_matches": "/_emdash/*" } }] },
-            "eagerness": "moderate"
-          }
-        ]
-      }
-    </script>
-    <script is:inline>
-      (() => {
-        const cover = (path) => /^\/post\//.test(path) && path;
-        const card = (path) =>
-          document.querySelector(`.cover-card-media[data-cover="${path}"]`) ||
-          document.querySelector(`[data-cover="${path}"]`);
-        const morph = (el, transition) => {
-          if (!el || !transition) return;
-          el.style.viewTransitionName = 'cover-photo';
-          // A transition the browser abandons rejects; clear the name either way.
-          const clear = () => (el.style.viewTransitionName = '');
-          transition.finished.then(clear, clear);
-        };
-        const photo = (path) => document.querySelector(`[data-cover-photo="${path}"]`);
-        // Leaving: the card (or disc) of the cover being opened; else this cover page's photo.
-        addEventListener('pageswap', (event) => {
-          const to = event.activation && new URL(event.activation.entry.url).pathname;
-          const here = cover(location.pathname);
-          morph((cover(to) && card(to)) || (here && photo(here)), event.viewTransition);
-        });
-        // Arriving: this cover page's photo; on a listing, the card of the cover just left.
-        addEventListener('pagereveal', (event) => {
-          const entry = window.navigation?.activation?.from;
-          const from = entry && new URL(entry.url).pathname;
-          const here = cover(location.pathname);
-          morph(here ? photo(here) : cover(from) && card(from), event.viewTransition);
-        });
-      })();
-    </script>
+    <ClientRouter />
+
   </head>
   <body
     class="flex min-h-full max-w-[100vw] flex-1 flex-col"

@@ -165,6 +165,7 @@ const footerHeading = 'flex items-center gap-2 text-[11px] leading-none font-bol
   <main
     id="main"
     class:list={['w-full flex-1 [view-transition-name:page-main]', !fullBleed && 'pt-24 lg:pt-32']}
+    data-signals__ifmissing="{ _morph: '' }"
   >
     <slot />
   </main>

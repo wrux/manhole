@@ -24,6 +24,8 @@ const { post, number, total, country, cities, newer, older, related, relatedFrom
 const { title, title_localised: titleLocalised, main_image: mainImage, summary, body } = post.data;
 const credits = post.data.bylines ?? [];
 const summaryText = toPlainText(summary ?? []);
+// Shared with CoverCard: the cover whose photo travels in a view transition.
+const morphPath = JSON.stringify(`/post/${post.id}`);
 const pageUrl = new URL(`/post/${post.id}`, Astro.site).href;
 
 // Absolute URL of the stored (square, 2048px) original, for structured data.
@@ -170,7 +172,8 @@ const neighbours: { item: CatalogueItem; rel: 'prev' | 'next'; label: string }[]
         mainImage && (
           <figure
             class="specimen lg:sticky lg:top-28"
-            data-cover-photo={`/post/${post.id}`}
+            data-init={`$_morph = ${morphPath}`}
+            data-style:view-transition-name={`$_morph === ${morphPath} ? 'cover-photo' : 'none'`}
             {...post.edit.main_image}
           >
             <Image
@@ -268,7 +271,7 @@ const neighbours: { item: CatalogueItem; rel: 'prev' | 'next'; label: string }[]
         <nav aria-label="Catalogue" class="neighbours">
           {neighbours.map(({ item, rel, label }) => (
             <a href={`/post/${item.post.id}`} rel={rel} class:list={['neighbour group', rel === 'next' && 'is-next']} data-on:keydown__window={arrowKey(rel)}>
-              <span class="neighbour-disc" data-cover={`/post/${item.post.id}`}>
+              <span class="neighbour-disc">
                 {item.post.data.main_image && (
                   <Image
                     image={item.post.data.main_image}

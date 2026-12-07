@@ -88,17 +88,9 @@ covers as `CoverCard`s, `/catalogue` lists them in a table, and a cover's own pa
 story.
 
 Browser behaviour is written as [sigmx](https://github.com/wrux/sigmx) attributes in the markup (the Countries
-menu, the header's scrolled state, arrow-key previous/next on cover pages).
-
-Navigation is ordinary page loads, with no router script (all in `src/layouts/BaseLayout.astro`):
-
-- **Speculation rules** prerender a page when its link is hovered (about 200 ms) or pressed, so in Chromium
-  browsers the click shows it almost instantly.
-- **Cross-document view transitions** (`@view-transition` in `src/styles/_animations.css`) animate between
-  pages. Browsers without them simply load the page; it's a progressive enhancement.
-- **The cover photo morph**: a short inline script on `pageswap`/`pagereveal` names one photo `cover-photo`
-  for each navigation: the card (`data-cover`) of the cover being opened or returned to, and the cover page's
-  photo (`data-cover-photo`).
+menu, the header's scrolled state, arrow-key previous/next on cover pages); there are no hand-written page scripts.
+Astro's `<ClientRouter />` handles navigation, and the view transitions between pages are styled in
+`src/styles/_animations.css`.
 
 ## ☁️ Deploying
 

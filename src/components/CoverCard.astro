@@ -32,13 +32,13 @@ const {
 const { post, number, country } = item;
 const { title, main_image: mainImage } = post.data;
 const place = placeName(item);
-const path = `/post/${post.id}`;
+// The signal that says which cover's photo should travel in a view transition.
+const path = JSON.stringify(`/post/${post.id}`);
 ---
 
 <article class:list={['cover-card', className]} data-country={country?.id ?? ''}>
-  <a href={path} class="cover-card-link">
-    {/* data-cover: the view-transition script morphs this photo to and from the cover's page. */}
-    <div class="cover-card-media" data-cover={path}>
+  <a href={`/post/${post.id}`} class="cover-card-link" data-on:click={`$_morph = ${path}`}>
+    <div class="cover-card-media" data-style:view-transition-name={`$_morph === ${path} && 'cover-photo'`}>
       {
         mainImage && (
           <Image
