@@ -3,7 +3,7 @@ import { decodeSlug, getContentSeo, getSeoMeta } from 'emdash';
 import { toPlainText } from 'astro-portabletext';
 import { Image } from 'emdash/ui';
 import { catalogueNumber, getPost, type CatalogueItem } from '~/lib/content';
-import { mediaUrl } from '~/lib/media';
+import { mediaUrl, placeholderStyle } from '~/lib/media';
 import { breadcrumbs, place, references } from '~/lib/schema';
 import { CoverCard, Icon, PortableText } from '~/components';
 import PageHero from '~/components/PageHero.astro';
@@ -174,10 +174,12 @@ const neighbours: { item: CatalogueItem; rel: 'prev' | 'next'; label: string }[]
             class="specimen lg:sticky lg:top-28"
             data-init={`$_morph = ${morphPath}`}
             data-style:view-transition-name={`$_morph === ${morphPath} ? 'cover-photo' : 'none'`}
+            style={placeholderStyle(mainImage, { blur: true })}
             {...post.edit.main_image}
           >
             <Image
               image={mainImage}
+              placeholder={false}
               alt={photoAlt}
               class="aspect-square w-full object-cover"
               sizes="(min-width: 80rem) 556px, (min-width: 64rem) calc(50vw - 4.5rem), (min-width: 40rem) calc(100vw - 4rem), calc(100vw - 2.5rem)"
@@ -271,10 +273,14 @@ const neighbours: { item: CatalogueItem; rel: 'prev' | 'next'; label: string }[]
         <nav aria-label="Catalogue" class="neighbours">
           {neighbours.map(({ item, rel, label }) => (
             <a href={`/post/${item.post.id}`} rel={rel} class:list={['neighbour group', rel === 'next' && 'is-next']} data-on:keydown__window={arrowKey(rel)}>
-              <span class="neighbour-disc">
+              <span
+                class="neighbour-disc"
+                style={placeholderStyle(item.post.data.main_image)}
+              >
                 {item.post.data.main_image && (
                   <Image
                     image={item.post.data.main_image}
+                    placeholder={false}
                     alt=""
                     class="h-full w-full object-cover"
                     sizes="96px"

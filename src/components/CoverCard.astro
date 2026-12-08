@@ -8,6 +8,7 @@
  */
 import { Image } from 'emdash/ui';
 import { catalogueNumber, placeName, type CatalogueItem } from '~/lib/content';
+import { placeholderStyle } from '~/lib/media';
 import Icon from './Icon.astro';
 
 export type Props = {
@@ -38,7 +39,12 @@ const path = JSON.stringify(`/post/${post.id}`);
 
 <article class:list={['cover-card', className]} data-country={country?.id ?? ''}>
   <a href={`/post/${post.id}`} class="cover-card-link" data-on:click={`$_morph = ${path}`}>
-    <div class="cover-card-media" data-style:view-transition-name={`$_morph === ${path} && 'cover-photo'`}>
+    {/* The frame shows a placeholder until the photo loads: blurred for the first row, its colour below. */}
+    <div
+      class="cover-card-media"
+      data-style:view-transition-name={`$_morph === ${path} && 'cover-photo'`}
+      style={placeholderStyle(mainImage, { blur: priority })}
+    >
       {
         mainImage && (
           <Image
@@ -51,6 +57,7 @@ const path = JSON.stringify(`/post/${post.id}`);
             formats={['avif', 'webp']}
             quality={65}
             priority={priority}
+            placeholder={false}
           />
         )
       }

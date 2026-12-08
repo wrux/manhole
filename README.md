@@ -60,6 +60,14 @@ To make a new package from any running copy of the site:
 npx emdash site export --url <site-url> --output migration/manhole.emdash
 ```
 
+Photos show a placeholder while they load (LQIP: a blurhash for the first row, the average colour below).
+Admin uploads compute these; for media imported another way, fill them in and rebuild:
+
+```bash
+node scripts/backfill-placeholders.mjs                                    # local
+node scripts/backfill-placeholders.mjs --remote --base https://manhole.gallery   # production
+```
+
 ### SEO and sharing
 
 Posts use EmDash's built-in SEO panel (admin → a cover → SEO): its title and description win over the defaults
