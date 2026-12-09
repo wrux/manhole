@@ -45,6 +45,7 @@ const footerHeading = 'flex items-center gap-2 text-[11px] leading-none font-bol
 
   <header
     id="site-header"
+    transition:persist
     class="group/header pointer-events-none fixed inset-x-0 top-0 z-50"
     data-signals="{ _menuOpen: false, _headerScrolled: false }"
     data-init="$_headerScrolled = scrollY > 8"
@@ -68,7 +69,7 @@ const footerHeading = 'flex items-center gap-2 text-[11px] leading-none font-bol
         </a>
 
         <nav aria-label="Main" class:list={[pill, 'gap-1 bg-ink px-1 [view-transition-name:header-nav] lg:px-1.5']}>
-          <a href="/catalogue" class:list={[navLink, 'max-sm:hidden', currentPath === '/catalogue' && navActive]}>
+          <a href="/catalogue" class:list={[navLink, 'max-sm:hidden', currentPath === '/catalogue' && navActive]} data-page-state>
             Catalogue
           </a>
           {
@@ -81,10 +82,11 @@ const footerHeading = 'flex items-center gap-2 text-[11px] leading-none font-bol
                 data-ref="_menuToggle"
                 data-on:click="$_menuOpen = !$_menuOpen"
                 data-attr:aria-expanded="$_menuOpen ? 'true' : 'false'"
+                data-page-state
               >
                 <span class="sm:hidden">Menu</span>
                 <span class="hidden sm:inline">Countries</span>
-                {currentCountry && <span class="sr-only">, currently {currentCountry.country.data.name}</span>}
+                <span class="sr-only" data-page-state>{currentCountry && `, currently ${currentCountry.country.data.name}`}</span>
                 <svg
                   class="h-4 w-4 transition-transform duration-200 [[aria-expanded=true]_&]:rotate-180"
                   viewBox="0 0 24 24"
@@ -122,7 +124,7 @@ const footerHeading = 'flex items-center gap-2 text-[11px] leading-none font-bol
             {/* Phones: one plain list, catalogue first, then countries with their counts. */}
             <ul class="grid gap-0.5 sm:grid-cols-3 sm:gap-2 lg:grid-cols-4">
               <li class="sm:hidden">
-                <a class={menuItem} href="/catalogue" aria-current={currentPath === '/catalogue' ? 'page' : undefined}>
+                <a class={menuItem} href="/catalogue" aria-current={currentPath === '/catalogue' ? 'page' : undefined} data-page-state>
                   <span class={menuName}>Catalogue</span>
                   <span class:list={['ml-auto text-sm tabular-nums', menuMuted]}>{items.length}</span>
                 </a>
@@ -132,7 +134,7 @@ const footerHeading = 'flex items-center gap-2 text-[11px] leading-none font-bol
                 const href = `/country/${country.id}`;
                 return (
                   <li>
-                    <a class={menuItem} href={href} aria-current={currentPath === href ? 'page' : undefined}>
+                    <a class={menuItem} href={href} aria-current={currentPath === href ? 'page' : undefined} data-page-state>
                       <span class="hidden h-12 w-14 shrink-0 items-center justify-center sm:flex">
                         <CountryShape
                           countryCode={country.data.country_code}
@@ -247,3 +249,25 @@ const footerHeading = 'flex items-center gap-2 text-[11px] leading-none font-bol
   </footer>
 
 </BaseLayout>
+
+<script>
+  /*
+   * The header is kept across ClientRouter navigations (transition:persist), so
+   * it doesn't flash. What depends on the page (the active pill, the current
+   * country in the menu) is copied from the incoming page's header instead:
+   * every element marked data-page-state takes its class, aria-current and text.
+   */
+  document.addEventListener('astro:before-swap', ({ newDocument }) => {
+    const current = document.querySelectorAll('#site-header [data-page-state]');
+    const next = newDocument.querySelectorAll('#site-header [data-page-state]');
+    if (current.length !== next.length) return;
+    current.forEach((el, i) => {
+      const from = next[i];
+      el.className = from.className;
+      const page = from.getAttribute('aria-current');
+      if (page) el.setAttribute('aria-current', page);
+      else el.removeAttribute('aria-current');
+      if (!from.children.length && !el.children.length) el.textContent = from.textContent;
+    });
+  });
+</script>
